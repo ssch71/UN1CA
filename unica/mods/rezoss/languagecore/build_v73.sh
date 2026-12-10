@@ -349,7 +349,7 @@ D8=$(find "$ASDK/build-tools" -mindepth 2 -maxdepth 2 -name d8 2>/dev/null | sor
 ANDROID_JAR=$(find "$ASDK/platforms" -mindepth 2 -maxdepth 2 -name android.jar 2>/dev/null | sort -V | tail -1)
 [[ -x "$D8" && -f "$ANDROID_JAR" ]] || { echo "Android SDK d8/android.jar not found under $ASDK" >&2; exit 1; }
 mkdir -p dex/fit/classes dex/fit/dex
-javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -d dex/fit/classes \
+javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -cp "$ANDROID_JAR" -d dex/fit/classes \
     "$HERE/java/com/samsung/android/offline/languagemodel/rezoss/PromptFit.java"
 mapfile -t FIT_CLASSES < <(find dex/fit/classes -name '*.class')
 "$D8" --min-api 30 --lib "$ANDROID_JAR" --output dex/fit/dex "${FIT_CLASSES[@]}"
