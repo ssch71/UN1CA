@@ -1540,18 +1540,9 @@ APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
 LOG "- Patch services.jar AI notification priority/summary model gate"
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/notification-priority/services.jar/0001-Allow-dm1q-dm2q-dm3q-AI-notification-priority.patch"
-LOG "- Add property-gated local notification-summary test bridge"
-APPLY_PATCH "system" "system/framework/services.jar" \
-    "$MODPATH/notification-priority/services.jar/0002-Add-property-gated-local-summary-test-bridge.patch"
-LOG "- Route opt-in local notification summaries through the provider"
-APPLY_PATCH "system" "system/framework/services.jar" \
-    "$MODPATH/notification-priority/services.jar/0003-Call-opt-in-local-summary-provider.patch"
 LOG "- Log Now Nudge notification request gates"
 APPLY_PATCH "system" "system/framework/services.jar" \
     "$MODPATH/notification-priority/services.jar/0004-Log-Now-Nudge-notification-request-gates.patch"
-LOG "- Keeping bound Qwen inference on foreground CPUs"
-APPLY_PATCH "system" "system/framework/services.jar" \
-    "$MODPATH/notification-priority/services.jar/0005-Keep-bound-Qwen-on-foreground-CPUs.patch"
 
 LOG "- Patch SettingsProvider notification priority/summary defaults"
 APPLY_PATCH "system" "system/priv-app/SettingsProvider/SettingsProvider.apk" \
