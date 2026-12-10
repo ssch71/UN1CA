@@ -182,8 +182,11 @@ info = json.loads(strs[i])
 for e in info:
     # Call Assistant's OnDeviceFunctionChecker only looks at the first entry of
     # a HashMap keyed by language, so every entry has to list Summary.
-    if 'Summary' not in e['supportFunction']:
-        e['supportFunction'].append('Summary')
+    # services.jar NotiSummaryManager.checkSlcCapability wants ActionPointSummary
+    # before it sends screen-off notification summaries (action_point_summary).
+    for f in ('Summary', 'ActionPointSummary'):
+        if f not in e['supportFunction']:
+            e['supportFunction'].append(f)
 strs[i] = json.dumps(info, indent=4)
 pool = bytearray(); newoffs = []
 for s in strs:
@@ -196,7 +199,7 @@ chunk = hdr + struct.pack('<%dI' % cnt, *newoffs) + pool
 rest = b[p + sz:]
 nb = bytearray(struct.pack('<HHI', 3, 8, 8 + len(chunk) + len(rest)) + chunk + rest)
 open(out, 'wb').write(nb)
-print('  FUNCTION_INFO: Summary added for', [e['language'] for e in info if 'Summary' in e['supportFunction']])
+print('  FUNCTION_INFO: Summary/ActionPointSummary added for', [e['language'] for e in info if 'ActionPointSummary' in e['supportFunction']])
 PY
 
 # libsnap_qnn.so (QNN 2.22 client) cannot read the BinaryInfo V3 that the 2.52
@@ -312,6 +315,19 @@ assert m, 'SLLM.getNativeType: default branch'
 s = s[:m.start()] + m.group(1) + f'    iget-object p0, p0, {C}->TASK_SUGGESTION:Ljava/lang/String;\n' + s[m.end():]
 open(p, 'w').write(s)
 PY
+# AiCore sends screen-off notification summaries as "action_point_summary",
+# a request type this Language Core predates (Gson leaves it null). Rewrite it
+# to "summarize" before parsing (PromptFit.fixRequest).
+python3 - dex/src/smali/com/samsung/android/offline/languagemodel/util/JsonUtil.smali <<'PY'
+import sys
+p = sys.argv[1]; s = open(p).read()
+m = '.method public final parseRequest(Ljava/lang/String;)Lcom/samsung/android/offline/languagemodel/data/OnDeviceRequest;'
+i = s.index(m); j = s.index('    const-string p0, "json"\n', i)
+s = s[:j] + ('    invoke-static {p1}, Lcom/samsung/android/offline/languagemodel/rezoss/PromptFit;'
+             '->fixRequest(Ljava/lang/String;)Ljava/lang/String;\n\n    move-result-object p1\n\n') + s[j:]
+open(p, 'w').write(s)
+PY
+
 # Language Core copies assets/ssgen/data (lora_config.json, ...) into its data
 # directory once and only recopies when the saved model version changes, so a
 # phone that ever ran the stock 2.0.00.04 kept the stock LoRA mapping. Tag the

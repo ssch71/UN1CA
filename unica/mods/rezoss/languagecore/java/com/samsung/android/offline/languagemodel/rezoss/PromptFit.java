@@ -165,4 +165,16 @@ public final class PromptFit {
             if (w.endsWith(p) && w.length() > p.length()) return w.substring(0, w.length() - p.length());
         return w;
     }
+
+    /**
+     * Screen-off notification summaries reach this Language Core as
+     * "action_point_summary", which its Type enum does not know; run them as
+     * a plain summarize request instead. Called first in JsonUtil.parseRequest.
+     */
+    public static String fixRequest(String json) {
+        if (json == null || json.indexOf("action_point_summary") < 0) return json;
+        String out = json.replaceAll("(\"type\"\\s*:\\s*\")action_point_summary\"", "$1summarize\"");
+        if (!out.equals(json)) android.util.Log.i("RezossPromptFit", "action_point_summary -> summarize: " + json);
+        return out;
+    }
 }
