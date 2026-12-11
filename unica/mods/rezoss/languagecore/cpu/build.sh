@@ -19,6 +19,22 @@ if [[ ! -f "$SRC/.ok" ]]; then
     git -C "$SRC" checkout -q "$LLAMA_REV"
     touch "$SRC/.ok"
 fi
+# ss_llm_1b's tokenizer is a ByteLevel BPE with the GPT-2 split regex, but its
+# hash is not in convert_hf_to_gguf's list of known pre-tokenizers.
+sed -i 's|^\( *\)raise NotImplementedError("BPE pre-tokenizer was not recognized - update get_vocab_base_pre()")|\1res = "gpt-2"  # Samsung ss_llm_1b (ssch71)|' \
+    "$SRC/conversion/base.py"
+
+# Run a step quietly, showing its output only when it fails.
+quiet() {
+    local log
+    log=$(mktemp)
+    if ! "$@" > "$log" 2>&1; then
+        tail -n 40 "$log" >&2
+        rm -f "$log"
+        return 1
+    fi
+    rm -f "$log"
+}
 
 # convert_hf_to_gguf needs torch; gguf-py itself wants numpy>=2 (the QAIRT venv pins 1.26)
 VENV=$CACHE/llama-venv-$LLAMA_REV
@@ -37,12 +53,12 @@ model)
     HF=$1 OUT=$2
     venv
     if [[ ! -x "$SRC/build-host/bin/llama-quantize" ]]; then
-        cmake -S "$SRC" -B "$SRC/build-host" -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF \
-            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF > /dev/null
-        cmake --build "$SRC/build-host" --target llama-quantize -j"$(nproc)" > /dev/null
+        quiet cmake -S "$SRC" -B "$SRC/build-host" -DCMAKE_BUILD_TYPE=Release -DLLAMA_CURL=OFF \
+            -DLLAMA_BUILD_TESTS=OFF -DLLAMA_BUILD_EXAMPLES=OFF -DLLAMA_BUILD_SERVER=OFF
+        quiet cmake --build "$SRC/build-host" --target llama-quantize -j"$(nproc)"
     fi
-    "$VENV/bin/python3" "$SRC/convert_hf_to_gguf.py" "$HF" --outtype f16 --outfile "$OUT.f16" > /dev/null 2>&1
-    "$SRC/build-host/bin/llama-quantize" "$OUT.f16" "$OUT" Q4_0 4 > /dev/null 2>&1
+    quiet "$VENV/bin/python3" "$SRC/convert_hf_to_gguf.py" "$HF" --outtype f16 --outfile "$OUT.f16"
+    quiet "$SRC/build-host/bin/llama-quantize" "$OUT.f16" "$OUT" Q4_0 4
     rm -f "$OUT.f16"
     ;;
 lib)
@@ -53,10 +69,10 @@ lib)
     fi
     [[ -f "$NDK/build/cmake/android.toolchain.cmake" ]] || { echo "Android NDK not found" >&2; exit 1; }
     B=$(mktemp -d "${TMPDIR:-/tmp}/sllm-cpu.XXXXXX")
-    cmake -S "$HERE" -B "$B" -DLLAMA_SRC="$SRC" -DCMAKE_BUILD_TYPE=Release \
+    quiet cmake -S "$HERE" -B "$B" -DLLAMA_SRC="$SRC" -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
-        -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DANDROID_STL=c++_static > /dev/null
-    cmake --build "$B" --target sllm-native -j"$(nproc)" > /dev/null
+        -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DANDROID_STL=c++_static
+    quiet cmake --build "$B" --target sllm-native -j"$(nproc)"
     STRIP=("$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip)
     "${STRIP[0]}" --strip-unneeded -o "$OUT" "$B/libsllm-native.so"
     rm -rf "$B"
