@@ -11,6 +11,11 @@
 #   4. swap the context and the QNN runtime (V73 stub/skel) inside the APK
 # The Java/Kotlin code and every other asset of the stock APK stay untouched.
 #
+# LC_BACKEND=cpu builds for SoCs without a usable NPU (SM8250) instead: steps
+# 2-4 become a Q4_0 GGUF of the same weights run by a llama.cpp
+# libsllm-native.so (cpu/), with the LoRAs converted to GGUF adapters. The
+# model files go to <dir of OUTPUT_APK>/sllm, outside the APK.
+#
 # usage: build_v73.sh STOCK_APK OUTPUT_APK
 set -euo pipefail
 : "${SRC_DIR:?Source buildenv.sh <target> first}"
@@ -23,8 +28,12 @@ GRAPHS=(bert_graph_v1_1_of_1 kv_graph_v1_1_of_1 kv_graph_v2_1_of_1)
 CACHE=${LANGUAGECORE_CACHE:-$SRC_DIR/out/archived/languagecore}
 # LC_MLP_BITS=8 keeps the MLP gate/up weights at W8 (embedding table stays 8-bit).
 MLP_BITS=${LC_MLP_BITS:-4}
+BACKEND=${LC_BACKEND:-v73}
 PIPE_ID=$( (cat "$T"/*; echo "mlp$MLP_BITS") | sha256sum | cut -c1-16)
 CTX_CACHE=$CACHE/ctx-v73-$PIPE_ID.bin
+GGUF_CACHE=$CACHE/sslm-q4_0-$( (cat "$T/ctx2hf.py" "$T/ssllm_recipe.json" "$HERE/cpu/build.sh") | sha256sum | cut -c1-16).gguf
+SLLM_DIR=$(dirname -- "$OUT")/sllm
+[[ "$BACKEND" == v73 || "$BACKEND" == cpu ]] || { echo "LC_BACKEND must be v73 or cpu" >&2; exit 1; }
 
 echo "$STOCK_SHA  $IN" | sha256sum -c - >/dev/null || { echo "Unexpected Language Core APK (want 2.0.00.4)" >&2; exit 1; }
 mkdir -p "$CACHE"
@@ -39,7 +48,20 @@ unzip -q "$IN" "$MODEL" assets/prompts.json assets/ssgen/data/tokenizer.json ass
     assets/ssgen/models/lora_flatbuffer_correction_v0_14_correction_lora_pcj_1606.bin -d stock
 qnn-context-binary-utility --context_binary "stock/$MODEL" --json_file ctx_info.json > /dev/null
 
-if [[ -f "$CTX_CACHE" ]]; then
+if [[ "$BACKEND" == cpu ]]; then
+    mkdir -p "$SLLM_DIR"
+    if [[ -f "$GGUF_CACHE" ]]; then
+        echo "- Using cached Q4_0 GGUF ${GGUF_CACHE##*/}"
+    else
+        echo "- Rebuilding ss_llm_1b weights from the stock context"
+        python3 "$T/ctx2hf.py" "stock/$MODEL" "$T/ssllm_recipe.json" stock/assets/ssgen/data/tokenizer.json hf
+        echo "- Converting ss_llm_1b to a Q4_0 GGUF"
+        bash "$HERE/cpu/build.sh" model "$CACHE" "$WORK/hf" "$GGUF_CACHE.tmp"
+        mv "$GGUF_CACHE.tmp" "$GGUF_CACHE"
+        rm -rf hf
+    fi
+    cp "$GGUF_CACHE" "$SLLM_DIR/model.gguf"
+elif [[ -f "$CTX_CACHE" ]]; then
     echo "- Using cached V73 context ${CTX_CACHE##*/}"
     cp "$CTX_CACHE" ctx_v73.bin
 else
@@ -77,6 +99,7 @@ JSON
     cp ctx_v73.bin "$CTX_CACHE.tmp" && mv "$CTX_CACHE.tmp" "$CTX_CACHE"
 fi
 
+if [[ "$BACKEND" == v73 ]]; then
 echo "- Checking the V73 context against the stock graph I/O"
 qnn-context-binary-utility --context_binary ctx_v73.bin --json_file ctx_v73.json > /dev/null
 python3 - ctx_info.json ctx_v73.json stock/assets/ssgen/data/executor_config.json executor_config.json <<'PY'
@@ -107,6 +130,7 @@ cfg['spill_buffer_size'] = max(int(cfg['spill_buffer_size']), int(spill))
 json.dump(cfg, open(cfg_out, 'w'), indent=4)
 print('  I/O contract identical; spill buffer', cfg['spill_buffer_size'])
 PY
+fi
 
 # The ROM AIOS backend sends ready-made ss_llm_1b prompts as type "generic";
 # the stock prompt table has no template for it, so pass the content through.
@@ -260,6 +284,39 @@ json.dump(cfg, open(cfg_out, 'w', encoding='utf-8'), ensure_ascii=False)
 print(f'  "health": summary LoRA ({ns} tensors) for ko, zero LoRA ({n} B tensors) otherwise')
 PY
 
+# CPU: every LoRA lora_config.json routes to becomes a GGUF adapter next to the
+# model, and sllm.cfg tells the llama.cpp libsllm-native which one an
+# operation/language pair uses ("-" = plain ss_llm_1b, also for LoRAs the APK
+# does not ship).
+if [[ "$BACKEND" == cpu ]]; then
+    echo "- Converting the LoRAs to GGUF adapters"
+    python3 - "$WORK/lora_config.json" > lora_map.txt <<'PY'
+import json, sys
+cfg = json.load(open(sys.argv[1], encoding='utf-8'))
+for op, langs in cfg.items():
+    for lang, f in langs.items(): print(op, lang, f)
+PY
+    : > "$SLLM_DIR/sllm.cfg"
+    declare -A LORA_GGUF=()
+    while read -r op lang f; do
+        if [[ -z "${LORA_GGUF[$f]+x}" ]]; then
+            LORA_GGUF[$f]=-
+            src=
+            if [[ "$f" != lora_rezoss_base.bin && -f "$WORK/$f" ]]; then
+                src=$WORK/$f
+            elif [[ "$f" != lora_rezoss_base.bin ]] && unzip -q -o "$IN" "assets/ssgen/models/$f" -d stock 2>/dev/null; then
+                src=stock/assets/ssgen/models/$f
+            fi
+            if [[ -n "$src" ]]; then
+                LORA_GGUF[$f]=${f%.bin}.gguf
+                bash "$HERE/cpu/build.sh" lora "$CACHE" ctx_info.json "$T/lora_xscale.json" "$SLLM_DIR/${LORA_GGUF[$f]}" "$src"
+                [[ "$src" == "$WORK/$f" ]] || rm -f "$src"
+            fi
+        fi
+        echo "$op $lang ${LORA_GGUF[$f]}" >> "$SLLM_DIR/sllm.cfg"
+    done < lora_map.txt
+fi
+
 # 2.0.00.4 only splits the answer into separate replies for type "reply";
 # "reply_config" (One UI 9 Smart Suggestions) got the whole multi-line answer
 # as one suggestion. Route reply_config through the same split/dedupe branch
@@ -379,6 +436,10 @@ PY
 java -jar "$APKTOOL_JAR" b -o dex/rebuilt.apk dex/src > /dev/null
 unzip -p dex/rebuilt.apk classes.dex > "$WORK/classes2.dex"
 
+if [[ "$BACKEND" == cpu ]]; then
+echo "- Building the llama.cpp libsllm-native"
+bash "$HERE/cpu/build.sh" lib "$CACHE" "$WORK/libsllm-native.so"
+else
 echo "- Building the libQnnSystem shim"
 if ! command -v ld.lld >/dev/null || ! command -v clang >/dev/null; then
     sudo apt-get install -yq clang lld >&2
@@ -400,12 +461,13 @@ assert soname is not None and bytes(b[soname:soname + len(old)]) == old, 'libQnn
 b[soname:soname + len(new)] = new
 open(sys.argv[2], 'wb').write(b)
 PY
+fi
 
 echo "- Repacking the APK"
-python3 - "$IN" "$WORK" "$SDK" "$MODEL" <<'PY'
+python3 - "$IN" "$WORK" "$SDK" "$MODEL" "$BACKEND" <<'PY'
 import sys, zipfile, shutil
 from pathlib import Path
-src, work, sdk, model = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4]
+src, work, sdk, model, backend = sys.argv[1], Path(sys.argv[2]), Path(sys.argv[3]), sys.argv[4], sys.argv[5]
 A = sdk / 'lib/aarch64-android'
 repl = {model: work / 'ctx_v73.bin',
         'assets/ssgen/data/executor_config.json': work / 'executor_config.json',
@@ -421,6 +483,15 @@ add = {'lib/arm64-v8a/libQnnHtpV73Stub.so': A / 'libQnnHtpV73Stub.so',
        'assets/ssgen/models/lora_rezoss_base.bin': work / 'lora_rezoss_base.bin',
        'assets/ssgen/models/lora_rezoss_summary.bin': work / 'lora_rezoss_summary.bin',
        'assets/ssgen/libs/libQnnHtpV73Skel.so': sdk / 'lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so'}
+drop = ()
+if backend == 'cpu':
+    # The QNN context and LoRA flatbuffers are only read by the stock native
+    # library; the GGUF files live in sllm/ next to the APK.
+    for n in (model, 'assets/ssgen/data/executor_config.json', 'lib/arm64-v8a/libQnnHtp.so',
+              'lib/arm64-v8a/libQnnSystem.so'): repl.pop(n)
+    repl['lib/arm64-v8a/libsllm-native.so'] = work / 'libsllm-native.so'
+    add = {}
+    drop = ('assets/ssgen/models/',)
 def fresh(n, like=None):
     zi = zipfile.ZipInfo(n, date_time=like.date_time if like else (1980, 1, 1, 0, 0, 0))
     zi.compress_type = like.compress_type if like else zipfile.ZIP_STORED
@@ -430,6 +501,7 @@ with zipfile.ZipFile(src) as z, zipfile.ZipFile(work / 'unsigned.apk', 'w', allo
     for info in z.infolist():
         n = info.filename
         if n.startswith('META-INF/') and n.upper().endswith(('.SF', '.RSA', '.DSA', '.EC', 'MANIFEST.MF')): continue
+        if n.startswith(drop): continue
         p = repl.get(n)
         with (p.open('rb') if p else z.open(info)) as a, o.open(fresh(n, info), 'w', force_zip64=False) as b:
             shutil.copyfileobj(a, b, 1 << 20)
