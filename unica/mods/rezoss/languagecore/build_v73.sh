@@ -138,9 +138,10 @@ fi
 # which 2.0.00.4 resolves to suggested_replies_v2 {short,long}. The 1B table
 # lacks it ("Not supported task"), so point both lengths at the stock "reply"
 # template, which already takes the same "Others:/User:" dialogue.
-python3 - stock/assets/prompts.json prompts.json <<'PY'
+python3 - stock/assets/prompts.json prompts.json "$HERE/lora/prompts_summary.json" <<'PY'
 import json, sys
 d = json.load(open(sys.argv[1], encoding='utf-8'))
+S = json.load(open(sys.argv[3], encoding='utf-8'))
 for e in d['prompts']:
     if e.get('model') != 'Sllm': continue
     e.setdefault('generic', '%s')
@@ -151,12 +152,10 @@ for e in d['prompts']:
     T = '[{<(Task)>}]\n%s\n\n[{<(Input)>}]\n%%s\n\n[{<(Summary)>}]\n'
     # summarization.call (Call Assistant and Voice Recorder) asks for the
     # "Keywords:/Summary:" layout those apps parse; {NUM} is count_of_summary_lines.
-    S = {'ko': ('통화 내용을 {NUM}줄로 요약하고 핵심 키워드 2개를 뽑는다.', '입력 내용을 간략하게 요약한다.',
-                '입력 내용에 어울리는 짧은 제목을 만든다.', '입력 내용의 핵심 키워드를 쉼표로 나열한다.'),
-         'en': ('Summarize the call in {NUM} lines and pick 2 keywords.', 'Summarize the input briefly.',
-                'Write a short title for the input.', 'List the key keywords of the input, separated by commas.')}
+    # The task lines (lora/prompts_summary.json) are the ones the summary LoRA
+    # was trained with, one set per ss_llm_1b language.
     if e.get('language') in S:
-        c, n, t, k = (T % x for x in S[e['language']])
+        c, n, t, k = (T % S[e['language']][x] for x in ('call', 'note', 'title', 'keywords'))
         e.setdefault('summarization', {'call': c, 'voice_recorder': c, 'note': n, 'title': t, 'keywords': k})
 json.dump(d, open(sys.argv[2], 'w', encoding='utf-8'), ensure_ascii=False, indent=2)
 PY
@@ -236,13 +235,14 @@ PY
 # extraction_4w and custom; anything else is "Not supported operation". The
 # Java side is patched below to send reply_config as smart_reply and
 # summarize/generic as health (Samsung Health suggestions are not used on
-# these). "health" gets the summary LoRA for Korean (lora/summary_ko_v10.npz:
+# these). "health" gets the summary LoRA (lora/summary_v11.npz:
 # r32 q/k/v/o trained by ssch71 on call/recording/note summaries in the
 # "Keywords:/Summary:" layout, already quantized to the context's LoRA input
-# encodings) and an all-zero LoRA, i.e. the plain ss_llm_1b weights, elsewhere.
+# encodings) in every language it was trained on (ko, en, zh, ja, es, fr, de,
+# it, pt); lora_rezoss_base.bin, an all-zero LoRA, is kept for any other.
 echo "- Pointing the health operation at the summary LoRA"
 python3 - "$IN" ctx_info.json "$WORK/lora_rezoss_base.bin" <(unzip -p "$IN" assets/ssgen/data/lora_config.json) "$WORK/lora_config.json" \
-    "$HERE/lora/summary_ko_v10.npz" "$WORK/lora_rezoss_summary.bin" <<'PY'
+    "$HERE/lora/summary_v11.npz" "$WORK/lora_rezoss_summary.bin" <<'PY'
 import sys, json, re, struct, zipfile
 import numpy as np
 src_apk, ctx_info, out_lora, cfg_in, cfg_out, sum_npz, out_sum = sys.argv[1:8]
@@ -279,9 +279,10 @@ assert n == 4 * 28, n
 open(out_lora, 'wb').write(b)
 cfg = json.load(open(cfg_in, encoding='utf-8'))
 assert set(cfg['health']) == set(cfg['smart_reply'])
-cfg['health'] = {l: 'lora_rezoss_summary.bin' if l == 'ko' else 'lora_rezoss_base.bin' for l in cfg['health']}
+SUM = {'ko', 'en', 'zh', 'ja', 'es', 'fr', 'de', 'it', 'pt'}
+cfg['health'] = {l: 'lora_rezoss_summary.bin' if l in SUM else 'lora_rezoss_base.bin' for l in cfg['health']}
 json.dump(cfg, open(cfg_out, 'w', encoding='utf-8'), ensure_ascii=False)
-print(f'  "health": summary LoRA ({ns} tensors) for ko, zero LoRA ({n} B tensors) otherwise')
+print(f'  "health": summary LoRA ({ns} tensors) for', ', '.join(sorted(SUM & set(cfg['health']))))
 PY
 
 # CPU: every LoRA lora_config.json routes to becomes a GGUF adapter next to the

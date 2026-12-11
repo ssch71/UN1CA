@@ -1,0 +1,11 @@
+{
+ "ko": {"call": "통화 내용을 {NUM}줄로 요약하고 핵심 키워드 2개를 뽑는다.", "note": "입력 내용을 간략하게 요약한다.", "title": "입력 내용에 어울리는 짧은 제목을 만든다.", "keywords": "입력 내용의 핵심 키워드를 쉼표로 나열한다."},
+ "en": {"call": "Summarize the call in {NUM} lines and pick 2 keywords.", "note": "Summarize the input briefly.", "title": "Write a short title for the input.", "keywords": "List the key keywords of the input, separated by commas."},
+ "zh": {"call": "将通话内容总结为{NUM}行，并提取2个关键词。", "note": "简要总结输入内容。", "title": "为输入内容写一个简短的标题。", "keywords": "列出输入内容的关键词，用逗号分隔。"},
+ "ja": {"call": "通話内容を{NUM}行で要約し、キーワードを2つ挙げる。", "note": "入力内容を簡潔に要約する。", "title": "入力内容に合う短いタイトルを付ける。", "keywords": "入力内容の主要なキーワードをカンマ区切りで挙げる。"},
+ "es": {"call": "Resume la llamada en {NUM} líneas y elige 2 palabras clave.", "note": "Resume brevemente el texto.", "title": "Escribe un título breve para el texto.", "keywords": "Enumera las palabras clave del texto, separadas por comas."},
+ "fr": {"call": "Résume l'appel en {NUM} lignes et choisis 2 mots-clés.", "note": "Résume brièvement le texte.", "title": "Écris un titre court pour le texte.", "keywords": "Liste les mots-clés du texte, séparés par des virgules."},
+ "de": {"call": "Fasse das Telefonat in {NUM} Zeilen zusammen und wähle 2 Schlüsselwörter.", "note": "Fasse den Text kurz zusammen.", "title": "Schreibe einen kurzen Titel für den Text.", "keywords": "Nenne die wichtigsten Schlüsselwörter des Textes, durch Kommas getrennt."},
+ "it": {"call": "Riassumi la chiamata in {NUM} righe e scegli 2 parole chiave.", "note": "Riassumi brevemente il testo.", "title": "Scrivi un titolo breve per il testo.", "keywords": "Elenca le parole chiave del testo, separate da virgole."},
+ "pt": {"call": "Resuma a chamada em {NUM} linhas e escolha 2 palavras-chave.", "note": "Resuma brevemente o texto.", "title": "Escreva um título curto para o texto.", "keywords": "Liste as palavras-chave do texto, separadas por vírgulas."}
+}

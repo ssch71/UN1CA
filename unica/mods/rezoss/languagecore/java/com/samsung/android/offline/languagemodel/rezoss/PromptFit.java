@@ -135,7 +135,7 @@ public final class PromptFit {
             Object type = call(request, "getType");
             if (type == null || !"summarize".equals(type.toString())) return out;
             String prompt = (String) call(policy, "getPrompt");
-            if (prompt == null || !(prompt.contains("키워드 2개") || prompt.contains("2 keywords"))) return out;
+            if (prompt == null || !isCallSummary(prompt)) return out;
             String t = out.trim();
             // a second "Keywords:" means the model started over; keep the first answer
             int k = t.indexOf("Keywords:"), again = k < 0 ? -1 : t.indexOf("Keywords:", k + 1);
@@ -155,6 +155,17 @@ public final class PromptFit {
         } catch (Throwable e) {
             return out;
         }
+    }
+
+    // The "2 keywords" part of each summarization.call task line
+    // (lora/prompts_summary.json): only those answers use "Keywords:/Summary:".
+    private static final String[] CALL_MARKERS = {"키워드 2개", "2 keywords", "2个关键词",
+            "キーワードを2つ", "2 palabras clave", "2 mots-clés", "2 Schlüsselwörter",
+            "2 parole chiave", "2 palavras-chave"};
+
+    private static boolean isCallSummary(String prompt) {
+        for (String m : CALL_MARKERS) if (prompt.contains(m)) return true;
+        return false;
     }
 
     private static final String[] PARTICLES = {"에서", "으로", "은", "는", "이", "가",
