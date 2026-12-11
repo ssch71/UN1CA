@@ -171,10 +171,21 @@ public final class PromptFit {
      * "action_point_summary", which its Type enum does not know; run them as
      * a plain summarize request instead. Called first in JsonUtil.parseRequest.
      */
+    // Ss_llm_1b summary languages; AiCore tags notification summaries with the
+    // language detected from the notification text, so an English message on a
+    // Korean phone would be summarized in English.
+    private static final Set<String> SUMMARY_LANGS = new HashSet<>(java.util.Arrays.asList(
+            "ko", "en", "zh", "ja", "es", "fr", "de", "it", "pt"));
+
     public static String fixRequest(String json) {
         if (json == null || json.indexOf("action_point_summary") < 0) return json;
         String out = json.replaceAll("(\"type\"\\s*:\\s*\")action_point_summary\"", "$1summarize\"");
-        if (!out.equals(json)) android.util.Log.i("RezossPromptFit", "action_point_summary -> summarize: " + json);
+        if (out.equals(json)) return json;
+        String sys = java.util.Locale.getDefault().getLanguage();
+        if (SUMMARY_LANGS.contains(sys)) {
+            out = out.replaceAll("(\"lang\"\\s*:\\s*\")[^\"]*\"", "$1" + sys + "\"");
+        }
+        android.util.Log.i("RezossPromptFit", "action_point_summary -> summarize (" + sys + "): " + json);
         return out;
     }
 }

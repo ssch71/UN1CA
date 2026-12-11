@@ -57,7 +57,8 @@ lib)
         -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
         -DANDROID_ABI=arm64-v8a -DANDROID_PLATFORM=android-30 -DANDROID_STL=c++_static > /dev/null
     cmake --build "$B" --target sllm-native -j"$(nproc)" > /dev/null
-    "$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip --strip-unneeded -o "$OUT" "$B/libsllm-native.so"
+    STRIP=("$NDK"/toolchains/llvm/prebuilt/*/bin/llvm-strip)
+    "${STRIP[0]}" --strip-unneeded -o "$OUT" "$B/libsllm-native.so"
     rm -rf "$B"
     ;;
 lora)
