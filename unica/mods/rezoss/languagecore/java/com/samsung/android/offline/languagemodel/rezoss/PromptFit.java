@@ -228,7 +228,102 @@ public final class PromptFit {
         if (SUMMARY_LANGS.contains(sys)) {
             out = out.replaceAll("(\"lang\"\\s*:\\s*\")[^\"]*\"", "$1" + sys + "\"");
         }
+        out = unwrapContent(out);
         android.util.Log.i("RezossPromptFit", "action_point_summary -> summarize (" + sys + "): " + json);
         return out;
+    }
+
+    // Lines that only say a sticker/photo was sent: nothing to summarize.
+    private static final String[] PLACEHOLDERS = {"이모티콘을 보냈습니다.", "사진을 보냈습니다.",
+            "동영상을 보냈습니다.", "파일을 보냈습니다.", "음성메시지를 보냈습니다.", "삭제된 메시지입니다."};
+
+    /**
+     * AiCore's action_point_summary "content" is itself JSON:
+     * {"type":"group","conversation":"name: text\n..."}. Hand the model the
+     * conversation lines instead of the escaped JSON, without sticker-only
+     * lines (unless that is all there is).
+     */
+    static String unwrapContent(String json) {
+        try {
+            int k = json.indexOf("\"content\"");
+            if (k < 0) return json;
+            int q = json.indexOf('"', json.indexOf(':', k + 9));
+            int[] end = new int[1];
+            String content = readString(json, q, end);
+            String c = content.trim();
+            if (!c.startsWith("{")) return json;
+            int ck = c.indexOf("\"conversation\"");
+            if (ck < 0) return json;
+            String conv = readString(c, c.indexOf('"', c.indexOf(':', ck + 14)), new int[1]);
+            List<String> kept = new ArrayList<String>(), all = new ArrayList<String>();
+            for (String line : conv.split("\n")) {
+                String l = line.trim();
+                if (l.isEmpty()) continue;
+                all.add(l);
+                boolean ph = false;
+                for (String p : PLACEHOLDERS) if (l.endsWith(": " + p) || l.equals(p)) { ph = true; break; }
+                if (!ph) kept.add(shortNick(l));
+            }
+            String text = join(kept.isEmpty() ? all : kept);
+            return json.substring(0, q) + quote(text) + json.substring(end[0]);
+        } catch (Throwable t) {
+            return json;
+        }
+    }
+
+    /**
+     * KakaoTalk nicknames carry "name/device/role" tags ("우덕잉/RTX5070/M5아패프로",
+     * "M1 / 아이폰16프로, 13프로") that the 1B model mixes into what was said.
+     * Keep the name before the first slash and drop a trailing "(...)".
+     */
+    static String shortNick(String line) {
+        int c = line.indexOf(": ");
+        if (c <= 0 || c > 40) return line;
+        String nick = line.substring(0, c), rest = line.substring(c);
+        int sl = nick.indexOf('/');
+        if (sl > 0) nick = nick.substring(0, sl);
+        nick = nick.replaceAll("\\s*\\([^)]*\\)\\s*$", "").trim();
+        return nick.isEmpty() ? line : nick + rest;
+    }
+
+    // Decode the JSON string literal starting at the quote s[q]; end[0] = index after it.
+    private static String readString(String s, int q, int[] end) {
+        StringBuilder b = new StringBuilder();
+        int i = q + 1;
+        for (; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            if (ch == '"') break;
+            if (ch != '\\') { b.append(ch); continue; }
+            char e = s.charAt(++i);
+            switch (e) {
+                case 'n': b.append('\n'); break;
+                case 'r': b.append('\r'); break;
+                case 't': b.append('\t'); break;
+                case 'b': b.append('\b'); break;
+                case 'f': b.append('\f'); break;
+                case 'u': b.append((char) Integer.parseInt(s.substring(i + 1, i + 5), 16)); i += 4; break;
+                default: b.append(e);
+            }
+        }
+        end[0] = i + 1;
+        return b.toString();
+    }
+
+    private static String quote(String s) {
+        StringBuilder b = new StringBuilder("\"");
+        for (int i = 0; i < s.length(); i++) {
+            char ch = s.charAt(i);
+            switch (ch) {
+                case '"': b.append("\\\""); break;
+                case '\\': b.append("\\\\"); break;
+                case '\n': b.append("\\n"); break;
+                case '\r': b.append("\\r"); break;
+                case '\t': b.append("\\t"); break;
+                default:
+                    if (ch < 0x20) b.append(String.format("\\u%04x", (int) ch));
+                    else b.append(ch);
+            }
+        }
+        return b.append('"').toString();
     }
 }
