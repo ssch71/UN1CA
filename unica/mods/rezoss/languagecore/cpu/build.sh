@@ -63,11 +63,23 @@ model)
     ;;
 lib)
     OUT=$1
-    NDK=${ANDROID_NDK_LATEST_HOME:-${ANDROID_NDK_HOME:-}}
+    # The runner image presets ANDROID_NDK_LATEST_HOME, but the CI frees disk
+    # by deleting that SDK and installs ndk;27.2 through setup-android, so take
+    # the first candidate that actually has a toolchain.
+    NDK=
+    CANDIDATES=("${ANDROID_NDK_HOME:-}" "${ANDROID_NDK_LATEST_HOME:-}")
+    for sdk in "${ANDROID_HOME:-}" "${ANDROID_SDK_ROOT:-}" "$HOME/Android/Sdk" /usr/local/lib/android/sdk; do
+        [[ -n "$sdk" && -d "$sdk/ndk" ]] || continue
+        while IFS= read -r d; do CANDIDATES+=("$d"); done < <(find "$sdk/ndk" -mindepth 1 -maxdepth 1 -type d | sort -Vr)
+    done
+    for d in "${CANDIDATES[@]}"; do
+        if [[ -n "$d" && -f "$d/build/cmake/android.toolchain.cmake" ]]; then NDK=$d; break; fi
+    done
     if [[ -z "$NDK" ]]; then
-        NDK=$(find "${ANDROID_HOME:-$HOME/Android/Sdk}/ndk" -mindepth 1 -maxdepth 1 -type d 2>/dev/null | sort -V | tail -1)
+        echo "Android NDK not found (ANDROID_HOME=${ANDROID_HOME:-<unset>}, tried: ${CANDIDATES[*]})" >&2
+        exit 1
     fi
-    [[ -f "$NDK/build/cmake/android.toolchain.cmake" ]] || { echo "Android NDK not found" >&2; exit 1; }
+    echo "  NDK: $NDK"
     B=$(mktemp -d "${TMPDIR:-/tmp}/sllm-cpu.XXXXXX")
     quiet cmake -S "$HERE" -B "$B" -DLLAMA_SRC="$SRC" -DCMAKE_BUILD_TYPE=Release \
         -DCMAKE_TOOLCHAIN_FILE="$NDK/build/cmake/android.toolchain.cmake" \
