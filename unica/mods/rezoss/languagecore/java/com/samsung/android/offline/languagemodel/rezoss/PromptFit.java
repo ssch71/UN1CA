@@ -38,7 +38,8 @@ public final class PromptFit {
             Object params = call(pack, "getParameterManager");
             int max = Math.min(384, ((Number) call(params, "getMaxToken", type)).intValue()) - MARGIN;
             String head = prompt.substring(0, a + IN.length()), tail = prompt.substring(b);
-            List<String> lines = dedupe(prompt.substring(a + IN.length(), b).split("\n"));
+            // AiCore hands over nicknames with JSON-escaped slashes ("M1 \/ ...")
+            List<String> lines = dedupe(prompt.substring(a + IN.length(), b).replace("\\/", "/").split("\n"));
             String out = head + join(lines) + tail;
             int count = tokens(engine, out);
             for (int guard = 0; count > max && guard < 200; guard++) {
@@ -135,7 +136,8 @@ public final class PromptFit {
             Object type = call(request, "getType");
             if (type == null || !"summarize".equals(type.toString())) return out;
             String prompt = (String) call(policy, "getPrompt");
-            if (prompt == null || !isCallSummary(prompt)) return out;
+            if (prompt == null) return out;
+            if (!isCallSummary(prompt)) return cleanNote(out);
             String t = out.trim();
             // a second "Keywords:" means the model started over; keep the first answer
             int k = t.indexOf("Keywords:"), again = k < 0 ? -1 : t.indexOf("Keywords:", k + 1);
@@ -155,6 +157,36 @@ public final class PromptFit {
         } catch (Throwable e) {
             return out;
         }
+    }
+
+    /**
+     * Notification and note summaries: the model sometimes starts a second
+     * take after a blank line, or restates a sentence it already wrote. Keep
+     * the first take and drop sentences that repeat an earlier one.
+     */
+    static String cleanNote(String out) {
+        String t = out.replace("\\/", "/").trim();
+        if (t.isEmpty()) return out;
+        t = t.split("\\n\\s*\\n")[0].trim();
+        List<String> seen = new ArrayList<String>();
+        StringBuilder b = new StringBuilder();
+        for (String line : t.split("\n")) {
+            StringBuilder l = new StringBuilder();
+            for (String sentence : line.trim().split("(?<=[.?!。？！])\\s+")) {
+                String n = norm(sentence);
+                if (n.isEmpty()) continue;
+                boolean dup = false;
+                for (String o : seen) if (n.equals(o) || similar(n, o) || o.contains(n)) { dup = true; break; }
+                if (dup) continue;
+                seen.add(n);
+                if (l.length() > 0) l.append(' ');
+                l.append(sentence.trim());
+            }
+            if (l.length() == 0) continue;
+            if (b.length() > 0) b.append('\n');
+            b.append(l);
+        }
+        return b.length() > 0 ? b.toString() : t;
     }
 
     // The "2 keywords" part of each summarization.call task line
