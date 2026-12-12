@@ -55,6 +55,12 @@ if [[ "$BACKEND" == cpu ]]; then
     else
         echo "- Rebuilding ss_llm_1b weights from the stock context"
         python3 "$T/ctx2hf.py" "stock/$MODEL" "$T/ssllm_recipe.json" stock/assets/ssgen/data/tokenizer.json hf
+        # Without it transformers picks LlamaTokenizerFast and adds its own
+        # <s>/</s>/<unk> past the 96000-token vocab.
+        cat > hf/tokenizer_config.json << 'JSON'
+{"tokenizer_class": "PreTrainedTokenizerFast", "eos_token": "<|endoftext|>", "pad_token": "[PAD]",
+ "unk_token": "[UNK]", "bos_token": null, "add_bos_token": false, "model_max_length": 2048}
+JSON
         echo "- Converting ss_llm_1b to a Q4_0 GGUF"
         bash "$HERE/cpu/build.sh" model "$CACHE" "$WORK/hf" "$GGUF_CACHE.tmp"
         mv "$GGUF_CACHE.tmp" "$GGUF_CACHE"
