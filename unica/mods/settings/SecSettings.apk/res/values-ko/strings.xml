@@ -86,6 +86,7 @@
     <string name="unica_menu_item_reboot_fastboot_title">Fastboot로 재부팅</string>
     <string name="unica_menu_item_reboot_recovery_title">Recovery로 재부팅</string>
     <string name="unica_menu_item_reboot_title">재부팅</string>
+    <string name="unica_menu_item_restart_systemui_title">시스템 UI 다시 시작</string>
     <string name="unica_menu_reboot_title">재부팅 메뉴</string>
     <string name="unica_mock_location_summary">GNSS 위치 수신을 차단합니다. 모의 위치 표시와 권한은 그대로 유지됩니다.</string>
     <string name="unica_mock_location_title">모의 위치</string>

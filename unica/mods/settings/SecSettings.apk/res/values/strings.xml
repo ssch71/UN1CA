@@ -88,6 +88,7 @@
     <string name="unica_menu_item_reboot_fastboot_title">Reboot to Fastboot</string>
     <string name="unica_menu_item_reboot_recovery_title">Reboot to Recovery</string>
     <string name="unica_menu_item_reboot_title">Reboot</string>
+    <string name="unica_menu_item_restart_systemui_title">Restart System UI</string>
     <string name="unica_menu_reboot_title">Reboot options</string>
     <string name="unica_mock_location_summary">Lets the selected app set a fake location without turning on Developer options. Real GPS keeps working whenever no fake location is set.</string>
     <string name="unica_mock_location_app_title">Mock location app</string>

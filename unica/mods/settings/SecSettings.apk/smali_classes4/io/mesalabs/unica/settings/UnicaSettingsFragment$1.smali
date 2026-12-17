@@ -24,6 +24,16 @@
 
 # virtual methods
 .method public final onMenuItemClick(Landroid/view/MenuItem;)Z
+    .locals 0
+
+    invoke-virtual {p0, p1}, Lio/mesalabs/unica/settings/UnicaSettingsFragment$1;->onMenuItemClick(Landroid/view/MenuItem;)V
+
+    const/4 p0, 0x1
+
+    return p0
+.end method
+
+.method public final onMenuItemClick(Landroid/view/MenuItem;)V
     .locals 2
 
     iget-object p0, p0, Lio/mesalabs/unica/settings/UnicaSettingsFragment$1;->this$0:Lio/mesalabs/unica/settings/UnicaSettingsFragment;
@@ -32,6 +42,37 @@
 
     move-result-object p0
 
+    # Entry 4, "Restart System UI": ActivityManagerService asks the process to end itself, and only for a caller with
+    # the system uid, which Settings has. SystemUI is persistent, so it comes straight back. No root involved.
+    invoke-interface {p1}, Landroid/view/MenuItem;->getItemId()I
+
+    move-result v0
+
+    const/4 v1, 0x4
+
+    if-ne v0, v1, :cond_power
+
+    invoke-virtual {p0}, Landroid/content/Context;->getPackageManager()Landroid/content/pm/PackageManager;
+
+    move-result-object p0
+
+    const-string v0, "com.android.systemui"
+
+    const/4 v1, 0x0
+
+    invoke-virtual {p0, v0, v1}, Landroid/content/pm/PackageManager;->getPackageUid(Ljava/lang/String;I)I
+
+    move-result v1
+
+    invoke-static {}, Landroid/app/ActivityManager;->getService()Landroid/app/IActivityManager;
+
+    move-result-object p0
+
+    invoke-interface {p0, v0, v1}, Landroid/app/IActivityManager;->killApplicationProcess(Ljava/lang/String;I)V
+
+    return-void
+
+    :cond_power
     const-string v0, "power"
 
     invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
@@ -76,5 +117,5 @@
     :goto_0
     invoke-virtual {p0, p1}, Landroid/os/PowerManager;->reboot(Ljava/lang/String;)V
 
-    return v0
+    return-void
 .end method
