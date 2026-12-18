@@ -237,6 +237,32 @@
       "incremental": 0
     },
     {
+      "datetime": 1797597702,
+      "device": "x1q",
+      "filename": "UN1CA_OneUI9.0_3.2.1_UnOfficial_by_ssch71-d7c3a00_181226-140104_x1q-sign_GZL2.zip",
+      "id": "8d3cf6822c68128df594a19d3d15f2f05706611768f00475415728851acd3740",
+      "patch": "2026-12-05",
+      "size": 7987413300,
+      "urls": [
+        "https://huggingface.co/datasets/ssch11/ssch71rom/resolve/main/x1q/UN1CA_OneUI9.0_3.2.1_UnOfficial_by_ssch71-d7c3a00_181226-140104_x1q-sign_GZL2.zip"
+      ],
+      "version": "OneUI9.0_3.2.1_UnOfficial_by_ssch71-d7c3a00",
+      "incremental": 0
+    },
+    {
+      "datetime": 1797597702,
+      "device": "x1q",
+      "filename": "UN1CA_OneUI9.0_3.2.1_UnOfficial_by_ssch71-d7c3a00_181226-140104_x1q-sign_GZL2-INCREMENTAL_1795967727.zip",
+      "id": "0a4b36aa32c4755024866c68133ba9a3e894893fd6382ce29f6831defba0340a",
+      "patch": "2026-12-05",
+      "size": 1370981320,
+      "urls": [
+        "https://github.com/ssch71/UN1CA/releases/download/ota-x1q-1797597702/UN1CA_OneUI9.0_3.2.1_UnOfficial_by_ssch71-d7c3a00_181226-140104_x1q-sign_GZL2-INCREMENTAL_1795967727.zip"
+      ],
+      "version": "OneUI9.0_3.2.1_UnOfficial_by_ssch71-d7c3a00",
+      "incremental": 1795967727
+    },
+    {
       "datetime": 1795967727,
       "device": "x1q",
       "filename": "UN1CA_OneUI9.0_3.2.1_UnOfficial_by_ssch71-1b75234_291126-165831_x1q-sign_GZK3.zip",
