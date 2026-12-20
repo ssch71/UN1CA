@@ -241,7 +241,8 @@ PY
 # extraction_4w and custom; anything else is "Not supported operation". The
 # Java side is patched below to send reply_config as smart_reply and
 # summarize/generic as health (Samsung Health suggestions are not used on
-# these). "health" gets the summary LoRA (lora/summary_v18.npz:
+# these). "health" gets the summary LoRA (lora/summary_v18.npz for Korean,
+# lora/summary_ml_v19.npz, v18 continued on the other languages, for the rest:
 # r32 q/k/v/o trained by ssch71 on call/recording/note/notification summaries in the
 # "Keywords:/Summary:" layout, already quantized to the context's LoRA input
 # encodings) in every language it was trained on (ko, en, zh, ja, es, fr, de,
@@ -249,10 +250,11 @@ PY
 echo "- Pointing the health operation at the summary LoRA"
 python3 - "$IN" ctx_info.json "$WORK/lora_rezoss_base.bin" <(unzip -p "$IN" assets/ssgen/data/lora_config.json) "$WORK/lora_config.json" \
     "$HERE/lora/summary_v18.npz" "$WORK/lora_rezoss_summary.bin" \
-    "$HERE/lora/recall_v1.npz" "$WORK/lora_rezoss_recall.bin" <<'PY'
+    "$HERE/lora/recall_v1.npz" "$WORK/lora_rezoss_recall.bin" \
+    "$HERE/lora/summary_ml_v19.npz" "$WORK/lora_rezoss_summary_ml.bin" <<'PY'
 import sys, json, re, struct, zipfile
 import numpy as np
-src_apk, ctx_info, out_lora, cfg_in, cfg_out, sum_npz, out_sum, rec_npz, out_rec = sys.argv[1:10]
+src_apk, ctx_info, out_lora, cfg_in, cfg_out, sum_npz, out_sum, rec_npz, out_rec, ml_npz, out_ml = sys.argv[1:12]
 z = zipfile.ZipFile(src_apk)
 b = bytearray(z.read('assets/ssgen/models/lora_flatbuffer_ko_v0_12_smartreply_rel_expdt_1107.bin'))
 g = json.load(open(ctx_info))['info']['graphs'][0]['info']['graphInputs']
@@ -279,6 +281,7 @@ def put(npz, out):
     return k
 ns = put(sum_npz, out_sum)
 nr = put(rec_npz, out_rec)
+nm = put(ml_npz, out_ml)
 for name, d in tensors:
     m = re.match(r'([qkvo])_lora_d_(\d+)_B$', name)
     if not m: continue
@@ -291,12 +294,14 @@ open(out_lora, 'wb').write(b)
 cfg = json.load(open(cfg_in, encoding='utf-8'))
 assert set(cfg['health']) == set(cfg['smart_reply'])
 SUM = {'ko', 'en', 'zh', 'ja', 'es', 'fr', 'de', 'it', 'pt'}
-cfg['health'] = {l: 'lora_rezoss_summary.bin' if l in SUM else 'lora_rezoss_base.bin' for l in cfg['health']}
+cfg['health'] = {l: ('lora_rezoss_summary.bin' if l == 'ko' else 'lora_rezoss_summary_ml.bin') if l in SUM
+                 else 'lora_rezoss_base.bin' for l in cfg['health']}
 # Now Nudge recall (PromptFit.recallRequest) runs on the extraction_schedule
 # slot; nothing on these devices sends that type otherwise.
 cfg['extraction_schedule'] = {l: 'lora_rezoss_recall.bin' for l in cfg['extraction_schedule']}
 json.dump(cfg, open(cfg_out, 'w', encoding='utf-8'), ensure_ascii=False)
-print(f'  "health": summary LoRA ({ns} tensors) for', ', '.join(sorted(SUM & set(cfg['health']))))
+print(f'  "health": summary LoRA ({ns} tensors) for ko, multilingual one ({nm}) for',
+      ', '.join(sorted(SUM & set(cfg['health']) - {'ko'})))
 print(f'  "extraction_schedule": recall LoRA ({nr} tensors)')
 PY
 
@@ -411,7 +416,7 @@ PY
 # directory once and only recopies when the saved model version changes, so a
 # phone that ever ran the stock 2.0.00.04 kept the stock LoRA mapping. Tag the
 # version with the patched data so every changed build refreshes the copy.
-DATA_TAG=$(cat "$WORK/lora_config.json" "$WORK/lora_rezoss_summary.bin" "$WORK/lora_rezoss_recall.bin" | sha256sum | cut -c1-10)
+DATA_TAG=$(cat "$WORK/lora_config.json" "$WORK/lora_rezoss_summary.bin" "$WORK/lora_rezoss_recall.bin" "$WORK/lora_rezoss_summary_ml.bin" | sha256sum | cut -c1-10)
 python3 - dex/src/smali/com/samsung/android/offline/languagemodel/engine/sllm/SLLMUtil.smali "$DATA_TAG" <<'PY'
 import sys
 p, tag = sys.argv[1:3]; s = open(p).read()
@@ -505,6 +510,7 @@ add = {'lib/arm64-v8a/libQnnHtpV73Stub.so': A / 'libQnnHtpV73Stub.so',
        'assets/ssgen/models/lora_rezoss_base.bin': work / 'lora_rezoss_base.bin',
        'assets/ssgen/models/lora_rezoss_summary.bin': work / 'lora_rezoss_summary.bin',
        'assets/ssgen/models/lora_rezoss_recall.bin': work / 'lora_rezoss_recall.bin',
+       'assets/ssgen/models/lora_rezoss_summary_ml.bin': work / 'lora_rezoss_summary_ml.bin',
        'assets/ssgen/libs/libQnnHtpV73Skel.so': sdk / 'lib/hexagon-v73/unsigned/libQnnHtpV73Skel.so'}
 drop = ()
 if backend == 'cpu':
