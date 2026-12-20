@@ -204,12 +204,14 @@ public final class PromptFit {
     static String cleanNote(String out) { return cleanNote(out, ""); }
 
     static String cleanNote(String out, String prompt) {
+        // Discord channel tags come out as "#혔폈" (emoji bytes): "서버 #혔폈에서" -> "서버에서"
+        out = out.replaceAll("\\s#[^\\s]*?((?:에서|에게|에|의)?)(?=\\s|$)", "$1");
         String t = stripClaims(stripInvented(out.replace("\\/", "/"), prompt), prompt).trim();
         if (t.isEmpty()) return out;
         t = t.split("\\n\\s*\\n")[0].trim();
         t = grounded(t, prompt);
         t = direct(t);
-        if (body(prompt).length() < 600) t = squeeze(dropPlace(t, prompt), NOTE_CHARS);
+        if (body(prompt).length() < 600) t = squeeze(dropPlace(dropDates(t, prompt), prompt), NOTE_CHARS);
         List<String> seen = new ArrayList<String>();
         StringBuilder b = new StringBuilder();
         for (String line : t.split("\n")) {
@@ -300,6 +302,27 @@ public final class PromptFit {
                     == Character.UnicodeBlock.HANGUL_SYLLABLES ? stem.substring(0, 2) : stem;
             if (key.length() < 2 || low.contains(key)) m.appendReplacement(b, java.util.regex.Matcher.quoteReplacement(m.group()));
             else m.appendReplacement(b, "");
+        }
+        m.appendTail(b);
+        return b.toString();
+    }
+
+    /**
+     * Drop a date or deadline the input never gives: "올리브영에서 12월 31일까지
+     * 최대 50% 할인" for an ad with no date. A date counts as given when the
+     * input has its day number next to 일, /, . or -, e.g. "12/21".
+     */
+    static String dropDates(String t, String prompt) {
+        String src = body(prompt);
+        if (src.isEmpty()) return t;
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("(?:(\\d{1,2})월\\s?)?(\\d{1,2})일(?:까지|부터|에|에는)?\\s?").matcher(t);
+        StringBuffer b = new StringBuffer();
+        while (m.find()) {
+            String d = m.group(2), mo = m.group(1);
+            boolean given = src.matches("(?s).*(?<!\\d)" + d + "\\s?일.*")
+                    || (mo != null && src.matches("(?s).*(?<!\\d)" + mo + "\\s?[/.\\-]\\s?0?" + d + "(?!\\d).*"));
+            m.appendReplacement(b, given ? java.util.regex.Matcher.quoteReplacement(m.group()) : "");
         }
         m.appendTail(b);
         return b.toString();
@@ -698,7 +721,7 @@ public final class PromptFit {
                 String one = direct(grounded(stripClaims(stripInvented(out, prompt), prompt).trim(), prompt));
                 one = one.split("\n")[0].trim();
                 if (one.isEmpty()) continue;
-                one = squeeze(fixName(one, sp[0]), SPEAKER_CHARS);
+                one = squeeze(fixName(dropPlace(dropDates(one, prompt), prompt), sp[0]), SPEAKER_CHARS);
                 line.put(sp[0], one.contains(sp[0]) ? one : sp[0] + ": " + one);
                 done++;
             }
