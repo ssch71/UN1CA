@@ -45,6 +45,7 @@ DRESSROOM_ADVANCED_ADD_DEPTH_ENGINE()
     local ENGINE_DIR="$SRC_DIR/unica/mods/Dressroom-Advanced/depth-engine"
     local STAGING RESULT=0 FILE
     local APP="system/app/DressroomDepth"
+    # shellcheck disable=SC2153 # WORK_DIR is set by the build scripts
     local ALLOWLIST="$WORK_DIR/system/system/etc/sysconfig/allowed-system-preload-apps.xml"
     STAGING=$(mktemp -d "${TMP_DIR:-/tmp}/dressroom-depth.XXXXXX") || return 1
     rmdir "$STAGING"

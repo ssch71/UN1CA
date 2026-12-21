@@ -1,6 +1,7 @@
 # MinsOS: GsmCdmaPhone.isUiccApplicationsEnabled() reads a never-learned state (the A13 RIL answers
 # SIM_ABSENT at boot and is not asked again) as disabled, so a SIM inserted after boot never gets
 # mobile data. Unknown now counts as enabled; an explicit false from the RIL still disables.
+# shellcheck disable=SC2034 # read by apply_modules.sh
 SKIPUNZIP=1
 
 DECODE_APK "system" "system/framework/telephony-common.jar" || return 1

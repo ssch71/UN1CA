@@ -1,6 +1,7 @@
 # MinsOS: UiccProfile event 110 (EVENT_GET_PERSO_STATUS_COMPLETE) reads two bytes from the answer to
 # the Korean USIM perso query with no length check, and the A13 RIL answers it with zero bytes, so
 # com.android.phone crash-loops and RescueParty reboots. A short answer now takes the null-result exit.
+# shellcheck disable=SC2034 # read by apply_modules.sh
 SKIPUNZIP=1
 
 DECODE_APK "system" "system/framework/telephony-common.jar" || return 1

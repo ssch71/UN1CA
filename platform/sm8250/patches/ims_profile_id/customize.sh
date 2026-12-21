@@ -1,6 +1,7 @@
 # MinsOS: SecRilAdaptor::CopyDataReqData in the bundled A13 RIL reads the CID from bits 11..18 of the
 # data profile ID. One UI 9 only encodes it when RILUtils.IsApAssistSupported() is true, otherwise
 # data and IMS setup requests fail with "Unavailable cid(0)".
+# shellcheck disable=SC2034 # read by apply_modules.sh
 SKIPUNZIP=1
 
 DECODE_APK "system" "system/framework/telephony-common.jar" || return 1

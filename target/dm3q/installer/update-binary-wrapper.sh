@@ -31,6 +31,7 @@ SETTINGS_QUEUED=false
 if [ "$ZIPFILE" = /data/misc/unica_ota/staged/update.zip ] && [ -f /cache/unica-ota/auto ]; then
     SETTINGS_QUEUED=true
 fi
+# shellcheck disable=SC2317 # runs from the EXIT trap below
 settings_exit() {
     EXIT_STATUS="$?"
     if $SETTINGS_QUEUED && [ "$EXIT_STATUS" != 0 ] && [ -f /cache/unica-ota/auto ]; then

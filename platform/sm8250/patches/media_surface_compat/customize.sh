@@ -1,10 +1,11 @@
 # MinsOS/GoRhanHee: the SM8250 OMX decoders cannot run with a detached output Surface, but One UI 9
 # advertises "detached-surface" for them and Media3 then takes a path that fails. Do not advertise it.
 # The patch names smali_classes3; the class may sit in another dex here, so point it at the real one.
+# shellcheck disable=SC2034 # read by apply_modules.sh
 SKIPUNZIP=1
 
 DECODE_APK "system" "system/framework/framework.jar" || return 1
-_SMALI="$(cd "$APKTOOL_DIR/system/framework/framework.jar" && find smali* -path '*/android/media/MediaCodecInfo$CodecCapabilities.smali' | head -1)"
+_SMALI="$(cd "$APKTOOL_DIR/system/framework/framework.jar" && find smali* -path "*/android/media/MediaCodecInfo\$CodecCapabilities.smali" | head -1)"
 if [ "$_SMALI" ]; then
     _PATCH="$(mktemp)"
     sed "s#smali_classes3/android/media/MediaCodecInfo\$CodecCapabilities.smali#$_SMALI#" \

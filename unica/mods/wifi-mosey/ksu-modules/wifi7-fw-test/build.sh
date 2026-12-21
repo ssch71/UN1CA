@@ -11,7 +11,7 @@ OUT=${1:-$HERE/../../../../../out/archived/wifi7-fw-test-module}
 declare -A WANT=(
   [amss20.bin]=5c59cc85ee693e197d67afa4072ec0de4afc07bb8b5f7926c56b00d6aacd2c22
   [phy_ucode20.elf]=a7ef3252b155babdde281e85ae03c06ca53ba8e4f431ba88c269d2b5482394eb
-  [regdb.bin]=
+  [regdb.bin]=""
 )
 TMP=$(mktemp -d /tmp/wifi7fw.XXXXXX); trap 'rm -rf "$TMP"' EXIT
 cp -a "$HERE/module/." "$TMP/"

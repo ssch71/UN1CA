@@ -38,7 +38,7 @@ if [ -f "$token_source" ]; then
     utf8_bom=$(printf '\357\273\277')
     case "$token" in "$utf8_bom"*) token=${token#"$utf8_bom"};; esac
     unset utf8_bom
-    [ "${#token}" -ge 8 ] && [ "${#token}" -le 4096 ] || abort "Invalid API key length"
+    if [ "${#token}" -lt 8 ] || [ "${#token}" -gt 4096 ]; then abort "Invalid API key length"; fi
     case "$token" in
         *[![:graph:]]*) abort "Invalid API key file: use one line of ASCII text without spaces";;
     esac

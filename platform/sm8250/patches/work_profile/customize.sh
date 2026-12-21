@@ -25,8 +25,9 @@ _B="$(awk '/^\.method .* createUserInternalUncheckedNoTracing\(/,/^\.end method/
 _G="$(printf '%s\n' "$_B" | grep -B12 'const-string v0, "KnoxTestKeyUMS"' \
       | grep -vE '^\s*($|#|:|\.line|\.catch|const-string v0, "KnoxTestKeyUMS")' | tail -1 | awk '{print $1, $2}')"
 _S="$(printf '%s\n' "$_B" | grep -A6 'AttestationUtils;->deleteKey(' | grep -m1 -E '^\s*goto' | awk '{print $2}')"
-[ -n "$_S" ] && [ "$_G" = "goto $_S" ] \
-    || ABORT "[$TARGET_CODENAME] 9012: the attestation is entered by '${_G:-nothing}', not a goto to the passing label '${_S:-none}'"
+if [ -z "$_S" ] || [ "$_G" != "goto $_S" ]; then
+    ABORT "[$TARGET_CODENAME] 9012: the attestation is entered by '${_G:-nothing}', not a goto to the passing label '${_S:-none}'"
+fi
 LOG "- work profiles skip the KnoxTestKeyUMS attestation (jump to $_S)"
 unset _P _REL _D _B _G _S
 LOG_STEP_OUT

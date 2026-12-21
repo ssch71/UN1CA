@@ -47,6 +47,8 @@ jobs:
             FILES="$(git ls-files)"
           fi
           FILES="$(grep -E "$FILTER" <<< "$FILES" | grep -vE "$SKIP" || true)"
+          # Skip symlinks: scripts/build_dependencies.sh points into external/, outside the sparse checkout.
+          FILES="$(while IFS= read -r f; do [ -f "$f" ] && [ ! -L "$f" ] && printf '%s\n' "$f"; done <<< "$FILES")"
           if [ -z "$FILES" ]; then
             echo "No shell scripts to check"
             exit 0

@@ -13,7 +13,8 @@ WORK=$(mktemp -d /tmp/unica-shorts-helper.XXXXXX)
 trap 'rm -rf "$WORK"' EXIT
 mkdir -p "$WORK/stub" "$WORK/classes" "$WORK/dex"
 ANDROID_JAR="$SDK/platforms/android-35/android.jar"
-javac --release 8 -Xlint:-options -classpath "$ANDROID_JAR" -d "$WORK/stub" $(find "$ROOT/stub" -name '*.java')
+mapfile -t STUBS < <(find "$ROOT/stub" -name '*.java')
+javac --release 8 -Xlint:-options -classpath "$ANDROID_JAR" -d "$WORK/stub" "${STUBS[@]}"
 javac --release 8 -Xlint:-options -classpath "$ANDROID_JAR:$WORK/stub" -d "$WORK/classes" "$ROOT"/src/com/rezoss/shorts/*.java
 mapfile -t FILES < <(find "$WORK/classes" -name '*.class' -print | sort)
 "$SDK/build-tools/37.0.0/d8" --release --min-api 30 --lib "$ANDROID_JAR" --classpath "$WORK/stub" --output "$WORK/dex" "${FILES[@]}"
