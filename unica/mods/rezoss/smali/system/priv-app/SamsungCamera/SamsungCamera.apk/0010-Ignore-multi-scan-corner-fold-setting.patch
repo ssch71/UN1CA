@@ -1,0 +1,68 @@
+From: UN1CA <unica@local>
+Subject: [PATCH] Block multi-scan corner-fold (dog-ear) removal on dm3q
+
+0009 stops the detect ops, but REMOVE_DOG_EAR still reaches
+libDocObjectRemovalV2, where AIDogEarModule::execute reads a NULL net
+(SIGSEGV): the dog-ear DLC exists only for SM8850/MTK/Exynos and the
+SM8550 "for" config entry has no third model. Three entry points, all closed:
+ - yc/m.run: Scan setting BACK_MULTI_SCAN_REMOVER_CORNER_FOLD (default on)
+   adds REMOVE_DOG_EAR to each queued capture -> if-ne becomes goto
+   (device crash 2026-12-08 17:42).
+ - kc/q.i (getProcessor): REMOVE_DOG_EAR built a standalone
+   DogEarRemovalProcessor (jc/e(0), native task 37) when the toggle is turned
+   on with scans open (ya/j.g0 -> addProcessor; device crash 2026-12-08
+   22:18). Now returns null like 0009; processScanImage is null-safe.
+ - jc/d.i (ComposableRectify task list): the two contains(REMOVE_DOG_EAR)
+   checks become gotos, so tasks 0x23 (fingers+dog-ear) and 0x25 (dog-ear)
+   are never emitted; fingers alone still maps to 0x24 (v2 holds
+   REMOVE_FINGERS at :cond_3). Covers the shutter path yc/y.y too.
+Registers, labels and .locals unchanged. Remove fingers (SM8550 segment +
+inpaint DLCs) and remove moire (docscan mod: S26U libsrib_MQA +
+camera-demoire remap) keep working.
+
+--- a/smali_classes2/jc/d.smali
++++ b/smali_classes2/jc/d.smali
+@@ -159,7 +159,7 @@
+ 
+     move-result v1
+ 
+-    if-eqz v1, :cond_3
++    goto :cond_3
+ 
+     sget-object v1, Lcom/sec/android/app/camera/scanner/multi/interfaces/e;->REMOVE_FINGERS_AND_DOG_EAR:Lcom/sec/android/app/camera/scanner/multi/interfaces/e;
+ 
+@@ -219,7 +219,7 @@
+ 
+     move-result v1
+ 
+-    if-eqz v1, :cond_5
++    goto :cond_5
+ 
+     invoke-virtual {v2}, Lcom/sec/android/app/camera/scanner/multi/interfaces/e;->b()[I
+ 
+--- a/smali_classes2/kc/q.smali
++++ b/smali_classes2/kc/q.smali
+@@ -361,11 +361,7 @@
+     return-object p0
+ 
+     :pswitch_7
+-    new-instance p0, Ljc/e;
+-
+-    const/4 v0, 0x0
+-
+-    invoke-direct {p0, v0}, Ljc/e;-><init>(I)V
++    const/4 p0, 0x0
+ 
+     return-object p0
+ 
+--- a/smali_classes4/yc/m.smali
++++ b/smali_classes4/yc/m.smali
+@@ -236,7 +236,7 @@
+ 
+     move-result v10
+ 
+-    if-ne v10, v9, :cond_7
++    goto :cond_7
+ 
+     sget-object v10, Lcom/sec/android/app/camera/scanner/multi/interfaces/e;->REMOVE_DOG_EAR:Lcom/sec/android/app/camera/scanner/multi/interfaces/e;
+ 

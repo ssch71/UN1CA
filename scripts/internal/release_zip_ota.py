@@ -275,7 +275,10 @@ def build_automatic(directory):
     env = dict(os.environ, ROM_BUILD_TIMESTAMP=str(now))
     print(f'OTA baseline: {old}\nBuilding fresh full release (make_rom -f -r)...', flush=True)
     subprocess.run([str(Path(env['SRC_DIR']) / 'scripts/make_rom.sh'), '-f', '-r']
-                   + (['-sha'] if env.get('UNICA_PACKAGE_SHA') == 'true' else []), env=env, check=True)
+                   + (['-sha'] if env.get('UNICA_PACKAGE_SHA') == 'true' else [])
+                   # make_rom resets UNICA_CHANGELOG from its own options, so forward -c explicitly;
+                   # the OTA then copies unica/changelog.txt from this release's installer files.
+                   + (['-c'] if env.get('UNICA_CHANGELOG') == 'true' else []), env=env, check=True)
     created = [path for _, path in scan_releases(directory) if path not in previous]
     if len(created) != 1:
         raise ValueError('Expected exactly one newly created full release; full ZIPs are retained, OTA generation stopped')

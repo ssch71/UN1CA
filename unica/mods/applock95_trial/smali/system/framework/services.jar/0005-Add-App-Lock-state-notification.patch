@@ -1,0 +1,43 @@
+Subject: [PATCH] Add App Lock package state notification
+
+--- a/smali_classes2/com/android/server/pm/BroadcastHelper.smali
++++ b/smali_classes2/com/android/server/pm/BroadcastHelper.smali
+@@ -1789,6 +1789,38 @@
+     return-void
+ .end method
+ 
++.method public final sendPackageAppLockStateChangedForUser(ILjava/lang/String;Z)V
++    .locals 10
++
++    const-string/jumbo v0, "android.content.pm.extra.APP_LOCK_NEW_STATE"
++
++    invoke-static {v0, p3}, Lcom/android/server/accounts/AccountManagerService$$ExternalSyntheticOutline0;->m(Ljava/lang/String;Z)Landroid/os/Bundle;
++
++    move-result-object v4
++
++    filled-new-array {p1}, [I
++
++    move-result-object v5
++
++    iget-object v1, p0, Lcom/android/server/pm/BroadcastHelper;->mPackageMonitorCallbackHelper:Lcom/android/server/pm/PackageMonitorCallbackHelper;
++
++    iget-object v8, p0, Lcom/android/server/pm/BroadcastHelper;->mHandler:Landroid/os/Handler;
++
++    const-string/jumbo v2, "android.content.pm.action.PACKAGE_APP_LOCK_ENABLED_STATE_CHANGED"
++
++    const/4 v6, 0x0
++
++    const/4 v7, 0x0
++
++    const/4 v9, 0x0
++
++    move-object v3, p2
++
++    invoke-virtual/range {v1 .. v9}, Lcom/android/server/pm/PackageMonitorCallbackHelper;->notifyPackageMonitor(Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;[I[ILandroid/util/SparseArray;Landroid/os/Handler;Ljava/util/function/BiFunction;)V
++
++    return-void
++.end method
++
+ .method public final sendPackageBroadcast(Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;ILjava/lang/String;Landroid/content/IIntentReceiver;[I[ILandroid/util/SparseArray;Ljava/util/function/BiFunction;Landroid/os/Bundle;)V
+     .locals 22
+ 

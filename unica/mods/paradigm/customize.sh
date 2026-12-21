@@ -256,6 +256,11 @@ ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libaudiosaplus_sec_legacy.so" 0 
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/lib_SoundAlive_play_plus_ver900.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/lib_soundaliveresampler.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/priv-app/AudioMirroring/AudioMirroring.apk" 0 0 644 "u:object_r:system_file:s0"
+# AudioMirroring 4.2 (One UI 9.5 beta 2) requests REMOTE_DISPLAY_PROVIDER,
+# REGISTER_MEDIA_RESOURCE_OBSERVER and ACCESS_LOCAL_NETWORK. The S23U allowlist
+# lacks them and privapp permissions are enforced, so ship the matching XMLs.
+ADD_TO_WORK_DIR "m3qxxx" "system" "system/etc/permissions/privapp-permissions-com.samsung.android.audiomirroring.xml" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "m3qxxx" "system" "system/etc/default-permissions/default-permissions-com.samsung.android.audiomirroring.xml" 0 0 644 "u:object_r:system_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/bin/audiomirroring" 0 2000 755 "u:object_r:audiomirroring_exec:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libaudiomirroring.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libaudiomirroring_jni.audiomirroring.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"

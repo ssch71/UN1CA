@@ -1,0 +1,22 @@
+--- a/smali_classes4/com/samsung/android/gallery/module/story/shorts/ShortsGenerateApiImpl.smali
++++ b/smali_classes4/com/samsung/android/gallery/module/story/shorts/ShortsGenerateApiImpl.smali
+@@ -291,6 +291,8 @@
+ 
+     move-result-object p1
+ 
++    move-object v4, p1
++
+     const/4 v0, 0x0
+ 
+     invoke-direct {p0, v0, p1}, Lcom/samsung/android/gallery/module/story/shorts/ShortsGenerateApiImpl;->invokeProvider(Ljava/lang/String;Landroid/os/Bundle;)Landroid/os/Bundle;
+@@ -309,6 +311,10 @@
+     sget-object v0, Lcom/samsung/android/gallery/module/story/shorts/GenResult;->EMPTY:Lcom/samsung/android/gallery/module/story/shorts/GenResult;
+ 
+     :goto_0
++    invoke-static {v0, v4}, Lcom/rezoss/shorts/ShortsFallback;->retry(Lcom/samsung/android/gallery/module/story/shorts/GenResult;Landroid/os/Bundle;)Lcom/samsung/android/gallery/module/story/shorts/GenResult;
++
++    move-result-object v0
++
+     new-instance p1, Ljava/lang/StringBuilder;
+ 
+     const-string v4, "generate"

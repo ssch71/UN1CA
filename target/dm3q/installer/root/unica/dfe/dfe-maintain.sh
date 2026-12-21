@@ -99,6 +99,10 @@ sdcard_looks_empty() {
         case "$name" in
             "."|".."|"$zip_name"|UN1CA_*.zip)
                 ;;
+            TWRP)
+                # Recovery creates this directory even on freshly formatted data.
+                [ -d "$entry" ] || return 1
+                ;;
             *)
                 return 1
                 ;;

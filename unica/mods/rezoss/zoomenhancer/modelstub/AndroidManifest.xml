@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    package="com.samsung.android.photoremasterservice.model"
+    android:versionCode="1"
+    android:versionName="0.0.1-unica-stub">
+    <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="36" />
+    <application android:hasCode="false" android:label="Remaster model (UN1CA stub)" />
+</manifest>

@@ -7,14 +7,17 @@ source "$SRC_DIR/scripts/utils/build_utils.sh" || exit 1
 
 # Integrity protection is opt-in for this invocation, including child builds.
 export UNICA_PACKAGE_SHA=false
+# Changelog in the ROM/OTA ZIP (unica/changelog.txt) is opt-in too, including child builds.
+export UNICA_CHANGELOG=false
 for option in "$@"; do
     [[ "$option" != -sha ]] || export UNICA_PACKAGE_SHA=true
+    [[ "$option" != -c && "$option" != --changelog ]] || export UNICA_CHANGELOG=true
 done
 if [[ " $* " == *" -ota "* ]] || [[ " $* " == *" --ota "* ]]; then
     for option in "$@"; do
         case "$option" in
-            -ota|--ota|-sha) ;;
-            *) echo 'Use make_rom -ota [-sha]; it builds the full release and OTA' >&2; exit 1;;
+            -ota|--ota|-sha|-c|--changelog) ;;
+            *) echo 'Use make_rom -ota [-sha] [-c]; it builds the full release and OTA' >&2; exit 1;;
         esac
     done
     "$SRC_DIR/scripts/build_release_ota.sh" --build-auto
@@ -82,7 +85,7 @@ PREPARE_SCRIPT()
             BUILD_TARGET_FILES=false
             BUILD_FLASHABLE_ZIP=false
             BUILD_DIRECT_FLASHABLE_ZIP=true
-        elif [[ "$1" == "-sha" ]]; then
+        elif [[ "$1" == "-sha" ]] || [[ "$1" == "-c" ]] || [[ "$1" == "--changelog" ]]; then
             : # Already exported above.
         else
             if [[ "$1" == "-"* ]]; then
@@ -122,6 +125,7 @@ PRINT_USAGE()
     echo " -z, --build-rom-zip : Build flashable zip" >&2
     echo " -r, --build-rom-direct : Build flashable zip directly without target-files zip" >&2
     echo " -sha : Add recovery SHA-256 preflight and publish a ZIP checksum (dm3q)" >&2
+    echo " -c, --changelog : Add a plain-language changelog (unica/changelog.txt) to the ZIP" >&2
     echo " -ota, --ota : Build a fresh full release and block-delta OTA from the latest existing release" >&2
 }
 # ]

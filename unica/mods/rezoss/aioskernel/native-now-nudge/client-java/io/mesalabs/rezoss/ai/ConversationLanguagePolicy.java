@@ -2,7 +2,10 @@ package io.mesalabs.rezoss.ai;
 
 import java.util.*;
 
-/** Conservative, bounded recheck; never aliases one language to another. */
+/**
+ * Conservative, bounded recheck. The only alias is ms -> id: ODI routinely labels short
+ * Indonesian text as Malay, and Malay itself has no contextual-reply support.
+ */
 public final class ConversationLanguagePolicy {
     public interface Detector { String detect(String text) throws Exception; }
     public static String normalize(String code) {
@@ -15,8 +18,9 @@ public final class ConversationLanguagePolicy {
     }
     public static String recheck(List<String> messages, String original,
             Set<String> supported, Detector detector) throws Exception {
-        if (original == null || supported.contains(original) || messages == null
-                || messages.size() < 3) return original;
+        if (original == null || supported.contains(original)) return original;
+        if ("ms".equals(normalize(original)) && supported.contains("id")) return "id";
+        if (messages == null || messages.size() < 3) return original;
         int end = messages.size() - 1;
         String latest = messages.get(end);
         if (latest == null || latest.trim().isEmpty() || latest.length() > 64) return original;

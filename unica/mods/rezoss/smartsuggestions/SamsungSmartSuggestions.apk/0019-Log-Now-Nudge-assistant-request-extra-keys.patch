@@ -1,7 +1,7 @@
 Subject: [PATCH] Log-Now-Nudge-assistant-request-extra-keys (One UI 9.5, no debug info)
 
---- a/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
 @@ -929,6 +929,40 @@
 
      if-eqz v1, :cond_0

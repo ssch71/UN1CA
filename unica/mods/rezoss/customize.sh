@@ -80,6 +80,38 @@ for f in \
     "permissions/privapp-permissions-com.samsung.android.messaging.xml"; do
     ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "system" "system/etc/$f" 0 0 644 "u:object_r:system_file:s0"
 done
+# S26U One UI 9.5 beta 3 (S948BXXU7ZZLC) user apps. Static framework-API checks
+# against the S23U One UI 9.0 framework found no unguarded missing APIs; signers
+# and shared UIDs match stock. Dialer and Contacts share one codebase/version, so
+# they move together. The S26U oat/ files target another boot image: drop the
+# stock S23U oat/ and let ART compile the new APKs (baseline .prof is kept).
+# BixbyWakeup follows the 9.5 Bixby agent: same Samsung platform signer as stock
+# (android.uid.system), same 36 native libs, identical privapp/preinstalled XMLs;
+# adds Hi Bixby models for plPL/thTH/viVN.
+LOG "- Using S26U One UI 9.5 Weather, Routines, Contacts, Phone, My Files, Bixby and Bixby Wake-up"
+for f in "app/SamsungWeather" "priv-app/Routines" "priv-app/SamsungContacts" \
+    "priv-app/SamsungContactsProvider" "priv-app/ContactsPicker" "priv-app/SecMyFiles2020" \
+    "priv-app/Bixby" "app/BixbyWakeup" "priv-app/SamsungDialer"; do
+    if [ -d "$WORK_DIR/system/system/$f/oat" ]; then
+        DELETE_FROM_WORK_DIR "system" "system/$f/oat"
+    fi
+    ADD_TO_WORK_DIR "m3qxxx" "system" "system/$f/${f##*/}.apk" 0 0 644 "u:object_r:system_file:s0"
+    if [ -f "$SRC_DIR/prebuilts/samsung/m3qxxx/system/$f/${f##*/}.apk.prof" ]; then
+        ADD_TO_WORK_DIR "m3qxxx" "system" "system/$f/${f##*/}.apk.prof" 0 0 644 "u:object_r:system_file:s0"
+    elif [ -f "$WORK_DIR/system/system/$f/${f##*/}.apk.prof" ]; then
+        DELETE_FROM_WORK_DIR "system" "system/$f/${f##*/}.apk.prof"
+    fi
+done
+# Privileged allowlists are enforced: ship the 9.5 XMLs for the new requests.
+# Routines keeps the two S23U EXECUTE_APP_FUNCTIONS* entries in addition.
+for f in \
+    "permissions/privapp-permissions-com.samsung.android.app.routines.xml" \
+    "default-permissions/default-permissions-com.samsung.android.app.routines.xml" \
+    "permissions/privapp-permissions-com.samsung.android.app.contacts.xml" \
+    "permissions/privapp-permissions-com.samsung.android.bixby.agent.xml" \
+    "permissions/signature-permissions-com.samsung.android.bixby.agent.xml"; do
+    ADD_TO_WORK_DIR "m3qxxx" "system" "system/etc/$f" 0 0 644 "u:object_r:system_file:s0"
+done
 LOG "- Patching SmartSuggestions Developer Mode access"
 REZOSS_SMARTSUGGESTIONS_APK="$WORK_DIR/system/system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk"
 REZOSS_SMARTSUGGESTIONS_TMP="$TMP_DIR/rezoss_smartsuggestions_dev_mode"
@@ -91,8 +123,10 @@ EVAL "unzip -q -p \"$REZOSS_SMARTSUGGESTIONS_APK\" classes3.dex > \"$REZOSS_SMAR
 EVAL "unzip -q -p \"$REZOSS_SMARTSUGGESTIONS_APK\" classes15.dex > \"$REZOSS_SMARTSUGGESTIONS_TMP/classes15.dex\""
 EVAL "unzip -q -p \"$REZOSS_SMARTSUGGESTIONS_APK\" classes16.dex > \"$REZOSS_SMARTSUGGESTIONS_TMP/classes16.dex\""
 EVAL "unzip -q -p \"$REZOSS_SMARTSUGGESTIONS_APK\" AndroidManifest.xml > \"$REZOSS_SMARTSUGGESTIONS_TMP/AndroidManifest.xml\""
-EVAL "python3 \"$MODPATH/smartsuggestions/patch_contents_visibility_dex.py\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes15.dex\""
-EVAL "python3 \"$MODPATH/smartsuggestions/patch_now_nudge_dex.py\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes16.dex\""
+# SmartSuggestions 7.4.02.10 (9.5 beta 3) dex layout: CategorySpecKt/ContentsCategoryPolicy in
+# classes16, Rune in classes3, developer-mode settings in classes15 (all four are extracted above).
+EVAL "python3 \"$MODPATH/smartsuggestions/patch_contents_visibility_dex.py\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes16.dex\""
+EVAL "python3 \"$MODPATH/smartsuggestions/patch_now_nudge_dex.py\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes3.dex\""
 EVAL "python3 \"$MODPATH/smartsuggestions/patch_smartsuggestions_dev_mode.py\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes12.dex\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes3.dex\" \"$REZOSS_SMARTSUGGESTIONS_TMP/classes15.dex\" \"$REZOSS_SMARTSUGGESTIONS_TMP/AndroidManifest.xml\""
 EVAL "cp -a \"$REZOSS_SMARTSUGGESTIONS_APK\" \"$REZOSS_SMARTSUGGESTIONS_TMP/SamsungSmartSuggestions.apk\""
 EVAL "cd \"$REZOSS_SMARTSUGGESTIONS_TMP\" && zip -q -0 \"SamsungSmartSuggestions.apk\" classes12.dex classes3.dex classes15.dex classes16.dex AndroidManifest.xml"
@@ -117,6 +151,10 @@ APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSugges
     "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0009-Fix-Notification-Summary-settings-action.patch"
 APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
     "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0014-Allow-Now-Brief-recall-calendar-reminder-fallback.patch"
+# Upstream switched to 0032-Add-Now-Brief-clock-fallback-schedule-windows and
+# 0033-Pause-Now-Bar-exposure-while-screen-is-off instead of 0015/0031. They edit
+# the same fallback/policy paths, so this tree keeps 0015/0031 with its own
+# always-show switch; the upstream pair stays in the folder, not applied.
 APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
     "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0015-Force-Now-Brief-non-empty-fallback.patch"
 # 0015 makes MORNING the default brief type; do not let a screen-off ranking
@@ -163,6 +201,9 @@ if [[ "$UNICA_ENABLE_NATIVE_NOW_NUDGE" == "true" ]]; then
     # Distinguish repeated WhatsApp bubbles and reset chips for accepted new context.
     APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
         "$MODPATH/aioskernel/native-now-nudge/0016-Recognize-WhatsApp-bubble-identity-and-reset-stale-context.patch"
+    # AI_VER < 20271 caps the nudge action-type revision at 2, which drops Set Reminder.
+    APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
+        "$MODPATH/aioskernel/native-now-nudge/0017-Allow-Set-Reminder-Now-Nudge-action.patch"
     # Primitive PCC chip transport is unverified; retain the stock ArrayList format.
     # Sender 0011 and HoneyBoard receiver 0006 are retained as .patch.disabled.
     EVAL "bash \"$MODPATH/aioskernel/native-now-nudge/build_client_helper.sh\" \"$APKTOOL_DIR/system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk\"" || return 1
@@ -199,32 +240,32 @@ APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSugges
     "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0029-Backport-private-interface-database-helper-calls.patch"
 LOG "- Patching SmartSuggestions Now Nudge experimental runtime gates"
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
     'isAvailableAccount(Landroid/content/Context;)Z' \
     'true' \
     > /dev/null
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
     'isOnNowNudgesInApp(Landroid/content/Context;)Z' \
     'true' \
     > /dev/null
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali" "return" \
     'isNowNudgesSwitchOn(Landroid/content/Context;)Z' \
     'true' \
     > /dev/null
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/autofill/AutofillNudgeProvider.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/autofill/AutofillNudgeProvider.smali" "return" \
     'checkAutofillSupported()Z' \
     'true' \
     > /dev/null
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/autofill/AutofillNudgeProvider.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/autofill/AutofillNudgeProvider.smali" "return" \
     'checkKeyboardLocale()Z' \
     'true' \
     > /dev/null
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "smali_classes3/com/samsung/android/smartsuggestions/service/policy/AutofillPolicyManager.smali" "return" \
+    "smali_classes15/com/samsung/android/smartsuggestions/service/policy/AutofillPolicyManager.smali" "return" \
     'isNudgeAllowed(Landroid/content/ComponentName;)Z' \
     'true' \
     > /dev/null
@@ -682,10 +723,8 @@ done
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libDocColorEnhance.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libDocColorEnhance_Auto.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libDocMagnetEngine.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
-if [ -e "$WORK_DIR/system/system/lib64/libDocObjectRemovalV2.camera.samsung.so" ] || \
-        [ -L "$WORK_DIR/system/system/lib64/libDocObjectRemovalV2.camera.samsung.so" ]; then
-    DELETE_FROM_WORK_DIR "system" "system/lib64/libDocObjectRemovalV2.camera.samsung.so"
-fi
+# libDocObjectRemovalV2 must stay: vexfwk_service SIGSEGVs (null NodeHandler) without it.
+# docscan/integrate.sh overrides these libs with the validated S26U 9.5 beta2 set.
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libDocScannerFilterV2.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libDocShadowRemoval.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
 ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/libMoireFilterV2.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0"
@@ -1005,9 +1044,37 @@ if grep -q -F 'DepthEffectController;->attach' "$REZOSS_DEPTH_SYSTEMUI_DIR/$REZO
 fi
 unset REZOSS_DEPTH_SYSTEMUI_DIR REZOSS_DEPTH_SYSTEMUI_HOOK
 
+# TEST ONLY (default off): SmartSuggestions 7.4.01.35 publishes Now Brief cards
+# through GenUIHostProvider (com.samsung.android.smartsuggestions.genui); the
+# Galaxy Store AOD 8.9.67.3 still binds the removed genui.BIND service, so the
+# brief never reaches the lockscreen Now Bar. UNICA_AOD_S26U_TEST=true ships the
+# S26U beta2 AOD 8.9.81.83 instead (local archive only) and skips the UN1CA AOD
+# font patches and the Dressroom-Advanced AOD stage, which do not apply to it.
+# The APK is decoded unpatched so make_rom re-signs it with the platform key
+# (sharedUserId android.uid.systemui must match SystemUI).
+UNICA_AOD_S26U_TEST="${UNICA_AOD_S26U_TEST:-false}"
+REZOSS_AOD_S26U_APK="$SRC_DIR/out/archived/s26u95/beta2/filesystems/system/system/priv-app/AODService_v80/AODService_v80.apk"
+if [[ "$UNICA_AOD_S26U_TEST" == "true" ]]; then
+    LOGW "UNICA_AOD_S26U_TEST: using S26U beta2 AODService 8.9.81.83; UN1CA AOD font and Dressroom AOD patches are skipped"
+    if [ ! -f "$REZOSS_AOD_S26U_APK" ]; then
+        ABORT "File not found: ${REZOSS_AOD_S26U_APK//$SRC_DIR\//}"
+        return 1
+    fi
+    EVAL "cp -a \"$REZOSS_AOD_S26U_APK\" \"$WORK_DIR/system/system/priv-app/AODService_v80/AODService_v80.apk\"" || return 1
+    REZOSS_AOD_PRIVAPP="$WORK_DIR/system/system/etc/permissions/privapp-permissions-com.samsung.android.app.aodservice.xml"
+    # SCPM is not platform-signed on this ROM, so its permission needs the privileged allowlist.
+    for REZOSS_AOD_PERM in com.samsung.android.permission.SCPM_CLEAR_DATA \
+            com.samsung.android.smartsuggestions.permission.ACCESS_GENUI; do
+        if [[ -f "$REZOSS_AOD_PRIVAPP" ]] && ! grep -q -F "\"$REZOSS_AOD_PERM\"" "$REZOSS_AOD_PRIVAPP"; then
+            EVAL "sed -i 's#^    </privapp-permissions>#       <permission name=\"$REZOSS_AOD_PERM\"/>\n    </privapp-permissions>#' \"$REZOSS_AOD_PRIVAPP\"" || return 1
+        fi
+    done
+    unset REZOSS_AOD_PRIVAPP REZOSS_AOD_PERM
+else
 LOG "- Downloading latest Samsung Always On Display app"
 DOWNLOAD_FILE "$(GET_GALAXY_STORE_DOWNLOAD_URL "com.samsung.android.app.aodservice")" \
     "$WORK_DIR/system/system/priv-app/AODService_v80/AODService_v80.apk" || return 1
+fi
 
 # The Galaxy Store APK may change obfuscated class names. Preserve any cached
 # decode (including partial failed applies) and decode the downloaded APK fresh.
@@ -1020,6 +1087,7 @@ if [[ -d "$REZOSS_AOD_DECODE" ]]; then
     mv "$REZOSS_AOD_DECODE" "$REZOSS_AOD_TEMP/previous-decode" || return 1
 fi
 DECODE_APK "system" "system/priv-app/AODService_v80/AODService_v80.apk" || return 1
+if [[ "$UNICA_AOD_S26U_TEST" != "true" ]]; then
 LOG "- Resolve AOD font integration and preflight the selected patch stack"
 REZOSS_AOD_PROFILE_ARGS=()
 if "$REZOSS_DRESSROOM_NATIVE_FULL"; then
@@ -1120,10 +1188,20 @@ PY
 
 # The port replaces old normalization and widget overrides with one native owner.
 source "$SRC_DIR/unica/mods/Dressroom-Advanced/integrate.sh" aod || return 1
+
+# Store AOD (GenUI lib 2.1.x) only binds the legacy genui.BIND service, which
+# SmartSuggestions 7.4+ removed in favour of the GenUIHostProvider. Bridge the
+# client to the provider so Now Brief reaches the lockscreen Now Bar.
+# Source: aodservice/genui-bridge/source (rebuild with tools/gen_patch.py).
+LOG "- Patch AODService GenUI client to use SmartSuggestions host provider"
+APPLY_PATCH "system" "system/priv-app/AODService_v80/AODService_v80.apk" \
+    "$MODPATH/aodservice/genui-bridge/0001-Bridge-GenUI-client-to-SmartSuggestions-host-provider.patch" || return 1
+fi
 source "$SRC_DIR/unica/mods/Dressroom-Advanced/integrate.sh" systemui || return 1
 source "$SRC_DIR/unica/mods/Dressroom-Advanced/integrate.sh" wallpaper || return 1
 
 unset REZOSS_AOD_TEMP REZOSS_AOD_DECODE REZOSS_AOD_PATCH_DIR REZOSS_AOD_PROFILE_ARGS REZOSS_DRESSROOM_NATIVE_FULL
+unset UNICA_AOD_S26U_TEST REZOSS_AOD_S26U_APK
 
 LOG "- Patch VisualCloudCore Galaxy Store model check"
 APPLY_PATCH "system" "system/app/VisualCloudCore/VisualCloudCore.apk" \
@@ -1732,3 +1810,11 @@ fi
 # S26U One UI 9.5 Gallery / Photo Editor Gen Video port (dm3q).
 source "$MODPATH/genvideo/integrate.sh" || return 1
 source "$MODPATH/zoomenhancer/integrate.sh" || return 1
+source "$MODPATH/videoeditor95/integrate.sh" || return 1
+source "$MODPATH/shorts/integrate.sh" || return 1
+# Gallery Scan menu: S26U 9.5 beta2 doc-scan stack + SM8550 ScannerFilter TFLite.
+source "$MODPATH/docscan/integrate.sh" || return 1
+# One UI 9.5 Video Player / Smart Capture / LiveEffect / Vision Intelligence drop-ins.
+source "$MODPATH/media95/integrate.sh" || return 1
+# Scene/document text inpainting for vexfwk TEXT_QUALITY (MI-GAN-512 replaces the SM8850-only SDTR DLC).
+source "$MODPATH/sdtrinpaint/integrate.sh" || return 1

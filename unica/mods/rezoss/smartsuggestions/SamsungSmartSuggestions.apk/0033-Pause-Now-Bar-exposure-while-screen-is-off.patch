@@ -1,0 +1,23 @@
+Subject: [PATCH] Pause Now Bar exposure while the screen is off (One UI 9.5)
+
+WidgetNowBarSelector lowers a Now Bar card's showingCount (6 x 10 min) on every
+tick, also while the phone sleeps, so a 06:00 Morning Brief expires at 07:00
+before the first wake. Skip the decrement while PowerManager.isInteractive()
+is false so the 60 minutes are counted only while the screen is on.
+Requires 0032 (io.mesalabs.rezoss.nowbrief.BriefSchedule.isInteractive).
+
+--- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
+@@ -894,6 +894,12 @@
+     goto :goto_0
+ 
+     :cond_1
++    invoke-static {p1}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->isInteractive(Landroid/content/Context;)Z
++
++    move-result v4
++
++    if-eqz v4, :cond_2
++
+     invoke-virtual {v3}, Lcom/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/data/WidgetNowBarSelectorPolicy$a;->g()I
+ 
+     move-result p2

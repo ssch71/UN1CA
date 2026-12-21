@@ -56,6 +56,15 @@ _REZOSS_INTEGRATE_GEN_VIDEO()
             python3 "$root/repair_gallery_resources.py" "$decoded" || return 1
         fi
     done
+    # Gallery 9.5 relies on the 9.5 PhoneWindow.getInsetsController() installing a missing decor
+    # (Galaxy AI consent progress dialog NPE on 9.0). Ported 1:1 from S26U 9.5 beta 2.
+    DECODE_APK system "system/framework/framework.jar" || return 1
+    for patch in "$root/framework.jar/"*.patch; do
+        LC_ALL=C patch --dry-run --batch --fuzz=0 -p1 -d "$APKTOOL_DIR/system/framework/framework.jar" < "$patch" > /dev/null || {
+            LOGE "Gen Video framework patch does not apply: $(basename "$patch")"; return 1;
+        }
+        APPLY_PATCH system "system/framework/framework.jar" "$patch" || return 1
+    done
     # Proven app-local OpenCL-to-SIMGP bridge plus one missing public JNI library.
     # Keep the platform's existing libsum and libsum_jni unchanged.
     library="$root/compat/payload/system/system/lib64/libsum_mediabuffer_jni.media.samsung.so"

@@ -1,0 +1,19 @@
+From: UN1CA rezoss
+Subject: [PATCH] Run Remaster enhancers serially on the S23U MIDAS library
+
+PRS 9.5 runs up to 3 enhancers in parallel (HDR + DENOISE once the model add-on is present).
+The S23U libmidas_DNNInterface has one global SNAP session: the second thread reuses it before
+its buffers exist (NUM TILES -42*-39) and aborts in cv::resize (inv_scale_y > 0).
+---
+--- a/smali/O1/h.smali
++++ b/smali/O1/h.smali
+@@ -3163,6 +3163,9 @@
+ 
+     move-result v4
+ 
++    # UN1CA: the S23U libmidas_DNNInterface keeps one global SNAP session; run enhancers serially
++    const/4 v4, 0x1
++
+     iget-object v11, v7, LH1/E;->j0:LF6/B;
+ 
+     new-instance v13, Ljava/util/HashMap;

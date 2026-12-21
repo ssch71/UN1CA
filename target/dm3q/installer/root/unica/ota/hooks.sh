@@ -43,13 +43,17 @@ ota_preflight() {
     fi
     # Target identity is allowed here for recovery retries after a partial flash;
     # normal Android UI rejects an already-installed target before scheduling.
+    ota_cancel_gate
+}
+# 5-second Volume Down window before any partition write. Uses OTA_LABEL.
+ota_cancel_gate() {
     chmod 0755 "$TMPDIR/unica/ota/cancel" || return 1
-    ui_print 'OTA starts in 5 seconds. Press Volume Down to cancel.'
+    ui_print "${OTA_LABEL:-OTA} starts in 5 seconds. Press Volume Down to cancel."
     "$TMPDIR/unica/ota/cancel"
     CANCEL="$?"
     if [ "$CANCEL" != 0 ]; then
         if [ "$CANCEL" = 2 ]; then
-            ui_print 'OTA installation cancelled. No partition writes performed.'
+            ui_print "${OTA_LABEL:-OTA} installation cancelled. No partition writes performed."
             ota_result 'Cancelled'
         else
             ui_print 'E: Cannot monitor Volume Down. Installation stopped.'
@@ -59,13 +63,22 @@ ota_preflight() {
     fi
     return 0
 }
+# Full ROM queued by Settings (staged path + auto marker only): no base identity check,
+# same cancel gate, result reporting and automatic reboot as OTA.
+full_preflight() {
+    OTA_LABEL='Full ROM'
+    unzip -oq "$ZIPFILE" 'unica/ota/cancel' -d "$TMPDIR" || { ota_result 'Failed: installer files missing'; return 1; }
+    ota_cancel_gate
+}
 ota_complete() {
     AUTO=false
     if [ "$ZIPFILE" = /data/misc/unica_ota/staged/update.zip ] && [ -f /cache/unica-ota/auto ]; then AUTO=true; fi
     if [ "$STATUS" != 0 ]; then ota_result 'Failed: installation or DFE error'; return; fi
-    ota_result 'Successful: OTA and DFE completed'
+    ota_result "Successful: ${OTA_LABEL:-OTA} and DFE completed"
+    # Staged copy is no longer needed after success; a full ROM is several GB.
+    if [ "$ZIPFILE" = /data/misc/unica_ota/staged/update.zip ]; then rm -f /data/misc/unica_ota/staged/update.zip; fi
     if $AUTO; then
-        ui_print 'OTA complete. Rebooting into Android.'
+        ui_print "${OTA_LABEL:-OTA} complete. Rebooting into Android."
         sync
         reboot system
     fi

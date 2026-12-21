@@ -653,6 +653,12 @@ if [ -d "$SRC_DIR/target/$TARGET_CODENAME/installer/root" ]; then
     rsync -a --exclude='*.bak' --exclude='*.bak.*' --exclude='/unica/tee-simulator' -- "$SRC_DIR/target/$TARGET_CODENAME/installer/root/" "$TMP_DIR/" || exit 1
 fi
 
+if [ "${UNICA_CHANGELOG:-false}" = true ]; then
+    LOG "- Adding changelog"
+    python3 "$SRC_DIR/scripts/changelog.py" --output "$TMP_DIR/unica/changelog.txt" > /dev/null \
+        || LOGW "Changelog generation failed; building without it"
+fi
+
 if [ -f "$SRC_DIR/target/$TARGET_CODENAME/installer/customize.sh" ]; then
     LOG_STEP_IN "- Running target custom install script"
     (

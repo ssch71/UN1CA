@@ -2,8 +2,8 @@ Subject: [PATCH] Allow-neutral-map-action-inference (One UI 9.5, no debug info)
 
 Pass the serialized gating labels (v9), not the conversation query, to the map filter.
 
---- a/smali_classes16/com/samsung/android/smartsuggestions/feature/recall/model/SBertGatingModel.smali
-+++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/recall/model/SBertGatingModel.smali
+--- a/smali_classes3/com/samsung/android/smartsuggestions/feature/recall/model/SBertGatingModel.smali
++++ b/smali_classes3/com/samsung/android/smartsuggestions/feature/recall/model/SBertGatingModel.smali
 @@ -3710,6 +3710,16 @@
      :cond_a
      check-cast v0, Ljava/util/List;
@@ -21,8 +21,8 @@ Pass the serialized gating labels (v9), not the conversation query, to the map f
      move-object v1, v0
 
      check-cast v1, Ljava/lang/Iterable;
---- a/smali_classes16/com/samsung/android/smartsuggestions/feature/recall/model/GatingModelFactory$GatingModelWrapper.smali
-+++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/recall/model/GatingModelFactory$GatingModelWrapper.smali
+--- a/smali_classes3/com/samsung/android/smartsuggestions/feature/recall/model/GatingModelFactory$GatingModelWrapper.smali
++++ b/smali_classes3/com/samsung/android/smartsuggestions/feature/recall/model/GatingModelFactory$GatingModelWrapper.smali
 @@ -568,5 +568,9 @@
 
      move-result-object p0
@@ -33,8 +33,8 @@ Pass the serialized gating labels (v9), not the conversation query, to the map f
 +
      return-object p0
  .end method
---- a/smali_classes16/com/samsung/android/smartsuggestions/feature/recall/RecallProvider.smali
-+++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/recall/RecallProvider.smali
+--- a/smali_classes3/com/samsung/android/smartsuggestions/feature/recall/RecallProvider.smali
++++ b/smali_classes3/com/samsung/android/smartsuggestions/feature/recall/RecallProvider.smali
 @@ -1056,6 +1056,10 @@
      move-result-object v2
 

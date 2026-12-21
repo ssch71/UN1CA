@@ -12,6 +12,39 @@ HERE = Path(__file__).resolve().parent
 MARKER = '.portrom-v1.0.2'
 
 
+def _action(init, event):
+    """Body of the unconditional 'on <event>' action, or '' if absent."""
+    lines = init.splitlines()
+    try:
+        start = lines.index('on ' + event)
+    except ValueError:
+        return ''
+    body = []
+    for line in lines[start + 1:]:
+        if line.startswith('on ') or line.startswith('service '):
+            break
+        body.append(line.strip())
+    return '\n'.join(body)
+
+
+def early_boot_mounts_precede_audio(init):
+    """True when 'on early-boot' mounts see persist props and beat audio services.
+
+    Uses init's queue order (late-init triggers), not text order: an action
+    triggered from inside post-fs-data is queued after boot.
+    """
+    late = [l for l in _action(init, 'late-init').splitlines() if l.startswith('trigger ')]
+    order = [l.split()[1] for l in late]
+    if not all(e in order for e in ('post-fs-data', 'early-boot', 'boot')):
+        return False
+    if not order.index('post-fs-data') < order.index('early-boot') < order.index('boot'):
+        return False
+    post_fs_data = _action(init, 'post-fs-data').splitlines()
+    boot = _action(init, 'boot').splitlines()
+    return 'load_persist_props' in post_fs_data and 'class_start hal' in boot \
+        and 'class_start core' in boot
+
+
 def prepare(work, stage):
     original = work / 'system/system/media/audio'
     destination = stage / 'system/system/etc/unica/portrom-audio'
@@ -22,8 +55,8 @@ def prepare(work, stage):
         raise ValueError('Input is already overlaid with PortROM; use unmounted build inputs')
     # These native consumers must exist; do not silently ship an inert power sound.
     init = work / 'system/system/etc/init/hw/init.rc'
-    if 'trigger load_persist_props_action' not in init.read_text():
-        raise ValueError('Persistent-property boot event missing')
+    if not early_boot_mounts_precede_audio(init.read_text()):
+        raise ValueError('early-boot no longer follows persist props and precedes class_start hal/core')
     policy = (work / 'system/system/etc/selinux/plat_sepolicy.cil').read_text()
     if '(allow init system_file (dir (mounton)))' not in policy:
         raise ValueError('Init lacks the existing system_file bind-mount permission')

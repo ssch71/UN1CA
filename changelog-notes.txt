@@ -1,0 +1,6 @@
+# Highlights for the next release, one per line (lines starting with # are ignored).
+# They appear at the top of the changelog, above the automatic list. Examples:
+# New M3 Expressive look for UN1CA Settings, PIF, Battery Saving, OTA and more
+# Hub header shows the release (UN1CA 3.2.1) and edition; tile names stay on one line
+# OTA page shows the build time as DDMMYY - HHMM
+# One UI 9.5 Dialer, Contacts, Weather, My Files and Bixby ported

@@ -1,2 +1,7 @@
 # Fix Edge lighting corner radius
 ro.factory.model=SM-S918B
+# apexd: store staged APEXes as plain files instead of fiemap images.
+# fiemap images need a dm-linear map over /data, which fails with
+# "Couldn't create dm-device" when /data is unencrypted (DFE), breaking
+# Google Play system updates. Plain-file mode works with or without DFE.
+apexd.config.use_fiemap=false

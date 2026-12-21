@@ -4,4 +4,42 @@
     <package name="com.aura.oobe.samsung.gl"/>
     <package name="com.dti.samsung"/>
     <package name="com.ironsource.appcloud.oobe.hutchison"/>
+
+    <!-- Carrier/OEM install agents (prism, One UI 9/9.5) -->
+    <package name="com.dti.aone"/>
+    <package name="com.dti.bouyguestelecom"/>
+    <package name="com.dti.globe"/>
+    <package name="com.dti.telefonica"/>
+    <package name="com.dti.tim"/>
+    <package name="com.amazon.appmanager"/>
+    <package name="com.orange.update"/>
+    <package name="de.telekom.tsc"/>
+    <package name="com.altice.android.myapps.samsung"/>
+    <package name="com.facebook.system"/>
+    <package name="com.facebook.appmanager"/>
+    <package name="com.facebook.services"/>
+    <package name="android.autoinstalls.config.samsung"/>
+    <package name="com.samsung.android.app.omcagent"/>
+
+    <!-- Patched in ROM: block store updates that would replace the patched system APK -->
+    <package name="com.sec.android.app.camera"/>
+    <package name="com.sec.android.gallery3d"/>
+    <package name="com.sec.android.mimage.photoretouching"/>
+    <package name="com.samsung.android.photoremasterservice"/>
+    <package name="com.samsung.android.app.aodservice"/>
+    <package name="com.samsung.android.honeyboard"/>
+    <package name="com.samsung.android.app.dressroom"/>
+    <package name="com.samsung.android.wallpaper.live"/>
+    <package name="com.samsung.android.visual.cloudcore"/>
+    <package name="com.samsung.android.motionphoto.app"/>
+    <package name="com.samsung.android.secsoundpicker"/>
+    <package name="com.sec.android.app.soundalive"/>
+    <package name="com.samsung.android.setting.multisound"/>
+    <package name="com.samsung.android.audiomirroring"/>
+    <package name="com.samsung.android.da.daagent"/>
+    <package name="com.samsung.android.sm_cn"/>
+    <package name="com.samsung.android.vexfwk.service"/>
+    <package name="com.samsung.android.globalpostprocmgr"/>
+    <package name="com.samsung.android.kmxservice"/>
+    <package name="com.sec.android.app.firewall"/>
 </packages>

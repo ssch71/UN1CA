@@ -1,11 +1,15 @@
 Subject: [PATCH] Allow-more-Now-Nudge-messenger-packages (One UI 9.5, no debug info)
 
---- a/smali_classes14/com/samsung/android/pde/domain/codec/event/a.smali
-+++ b/smali_classes14/com/samsung/android/pde/domain/codec/event/a.smali
-@@ -202,9 +202,53 @@
+Ported to SmartSuggestions 7.4.02.10 (One UI 9.5 beta 3): the lazy kakao list
+lambda moved from pde/domain/codec/event/b (case 0xe) to
+moneta/search/searcher/sse/a (case 5); .locals 6 covers v0/v1.
+
+--- a/smali_classes14/com/samsung/android/moneta/search/searcher/sse/a.smali
++++ b/smali_classes14/com/samsung/android/moneta/search/searcher/sse/a.smali
+@@ -77,9 +77,53 @@
      return-object p0
 
-     :pswitch_f
+     :pswitch_5
 -    const-string p0, "com.kakao.talk"
 -
 -    invoke-static {p0}, Lkotlin/collections/u;->listOf(Ljava/lang/Object;)Ljava/util/List;

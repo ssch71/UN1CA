@@ -64,6 +64,10 @@ public final class NativeWallpaper {
     private static boolean redrawQueued;
     private static volatile Profile profile;
     private static String requestedProfile = "";
+    /** Last profile load failed transiently (provider missing/locked); retry after this time. */
+    private static volatile boolean loadFailed;
+    private static long retryAfter;
+    private static final long RETRY_DELAY_MS = 5000;
     private static Bitmap cutout;
     private static Canvas cutoutCanvas;
     private static int cutoutWidth, cutoutHeight;
@@ -307,9 +311,17 @@ public final class NativeWallpaper {
             android.content.IntentFilter filter = new android.content.IntentFilter();
             filter.addAction(Intent.ACTION_SCREEN_OFF);
             filter.addAction(Intent.ACTION_SCREEN_ON);
+            // The DressRoom provider lives in credential-encrypted storage: a load attempted
+            // before first unlock fails, so reload once the user unlocks.
+            filter.addAction(Intent.ACTION_USER_UNLOCKED);
             appContext.registerReceiver(new android.content.BroadcastReceiver() {
                 @Override public void onReceive(Context receiverContext, android.content.Intent intent) {
-                    if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) stopSensor();
+                    if (Intent.ACTION_USER_UNLOCKED.equals(intent.getAction())) {
+                        synchronized (NativeWallpaper.class) {
+                            if (profile == null) { requestedProfile = ""; retryAfter = 0; }
+                        }
+                        scheduleRedraw();
+                    } else if (Intent.ACTION_SCREEN_OFF.equals(intent.getAction())) stopSensor();
                     else if (profile != null) startSensor(appContext);
                 }
             }, filter, Context.RECEIVER_NOT_EXPORTED);
@@ -325,17 +337,28 @@ public final class NativeWallpaper {
                 return;
             }
             if (key.equals(requestedProfile)) return;
+            // Before first unlock the provider cannot be reached; do not latch the request.
+            android.os.UserManager users = context.getSystemService(android.os.UserManager.class);
+            if (users != null && !users.isUserUnlocked()) return;
+            if (android.os.SystemClock.uptimeMillis() < retryAfter) return;
             requestedProfile = key;
         }
         Context app = context.getApplicationContext();
         if (app == null) app = context;
         final Context source = app;
         loader.execute(() -> {
+            loadFailed = false;
             Profile loaded = loadProfile(source, wallpaper, orientationValue);
             synchronized (NativeWallpaper.class) {
                 if (!key.equals(requestedProfile)) {
                     if (loaded != null) loaded.recycle();
                     return;
+                }
+                if (loadFailed) {
+                    // Transient failure (e.g. provider not yet published): allow a later retry.
+                    requestedProfile = "";
+                    retryAfter = android.os.SystemClock.uptimeMillis() + RETRY_DELAY_MS;
+                    main.postDelayed(NativeWallpaper::scheduleRedraw, RETRY_DELAY_MS + 50);
                 }
                 Profile old = profile;
                 profile = loaded;
@@ -387,6 +410,7 @@ public final class NativeWallpaper {
             return new Profile(wallpaper, orientationValue, digest, mask, liveMesh, strength);
         } catch (Exception | LinkageError failure) {
             Log.w(TAG, "Depth wallpaper profile unavailable", failure);
+            loadFailed = true;
             if (mask != null && !mask.isRecycled()) mask.recycle();
             if (liveDepth != null && !liveDepth.isRecycled()) liveDepth.recycle();
             return null;

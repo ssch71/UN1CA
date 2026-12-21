@@ -6,8 +6,8 @@ SamsungAiCore service, signature and bind permission. It pins the legacy intent.
 Normal ConnectionManager binding retains system-server PCC association checks.
 Registers, callbacks, task error handling and gateway-capable devices are preserved.
 
---- a/smali_classes14/com/samsung/android/sdk/scs/ai/core/ExtensionServiceExecutor.smali
-+++ b/smali_classes14/com/samsung/android/sdk/scs/ai/core/ExtensionServiceExecutor.smali
+--- a/smali_classes15/com/samsung/android/sdk/scs/ai/core/ExtensionServiceExecutor.smali
++++ b/smali_classes15/com/samsung/android/sdk/scs/ai/core/ExtensionServiceExecutor.smali
 @@ -120,8 +120,11 @@
      invoke-static {p0, v0, v1}, Lcom/samsung/android/sdk/scs/base/feature/Feature;->getQueryService(Landroid/content/Context;Landroid/content/Intent;Ljava/lang/String;)Ljava/lang/String;
  

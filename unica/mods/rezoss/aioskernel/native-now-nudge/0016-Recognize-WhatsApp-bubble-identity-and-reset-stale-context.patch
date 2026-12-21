@@ -3,8 +3,8 @@ Subject: [PATCH] Distinguish repeated WhatsApp bubbles and refresh accepted cont
 After cumulative native patches. Preserve Samsung new-message geometry and gates.
 WhatsApp only; missing identity falls back to original key.
 
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
 @@ -1071,8 +1071,36 @@
 
      move-result v0
@@ -48,7 +48,7 @@ WhatsApp only; missing identity falls back to original key.
 
 +    sget-object p0, Lcom/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler;->currentSessionId:Landroid/view/contentcapture/ContentCaptureSessionId;
 +
-+    invoke-static {p0, p3}, Lkotlin/jvm/internal/h;->l(Ljava/lang/Object;Ljava/lang/Object;)Z
++    invoke-static {p0, p3}, Lkotlin/jvm/internal/h;->h(Ljava/lang/Object;Ljava/lang/Object;)Z
 +
 +    move-result p0
 +
@@ -76,8 +76,8 @@ WhatsApp only; missing identity falls back to original key.
      sget-object p0, Lcom/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler;->replySentMap:Ljava/util/HashMap;
 
      sget-object p1, Ljava/lang/Boolean;->FALSE:Ljava/lang/Boolean;
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
 @@ -9229,3 +9229,77 @@
 
      return-void

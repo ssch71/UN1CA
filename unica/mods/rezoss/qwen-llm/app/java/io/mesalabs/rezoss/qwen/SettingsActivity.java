@@ -25,7 +25,7 @@ public final class SettingsActivity extends Activity {
     private final ExecutorService storage=Executors.newSingleThreadExecutor();
     private final Handler main=new Handler(Looper.getMainLooper());
     private LinearLayout page;
-    private TextView active,backend,screening,memory,endpointRow,modelRow,keyState,videoRoute,videoKey,videoProvider,videoEndpoint,videoModel,zoomRoute,zoomModel;
+    private TextView active,backend,screening,memory,endpointRow,modelRow,keyState,videoRoute,videoKey,videoProvider,videoEndpoint,videoModel,zoomRoute,zoomModel,shortsRoute,shortsModel;
     private String endpoint,model;
     private boolean dark;
     private String localModelName(){
@@ -81,6 +81,11 @@ public final class SettingsActivity extends Activity {
         zoomRoute=row(zoom,"",this::chooseZoom);
         zoomModel=row(zoom,"",this::editZoomModel);
         note("Gallery tries Samsung's Zoom enhancer first. When API fallback is enabled, a Samsung failure sends that one photo (resized to at most 3072 px) to the image model of the provider saved under Video Generator (Google Gemini or OpenRouter), using that key. The result is AI-generated and may differ from the real scene. Provider API billing applies per photo; there is no automatic retry.");
+        TextView shortsTitle=new TextView(this);shortsTitle.setText("Gallery Shorts");shortsTitle.setTextSize(21);shortsTitle.setTextColor(text());shortsTitle.setPadding(dp(12),dp(12),dp(12),dp(12));page.addView(shortsTitle);
+        LinearLayout shorts=card(transparent);
+        shortsRoute=row(shorts,"",this::chooseShorts);
+        shortsModel=row(shorts,"",this::editShortsModel);
+        note("Gallery tries Samsung's Shorts planner first. When API fallback is enabled and Samsung's AI step fails, StoryService's request (Samsung's story-planning prompt plus a text table of the selected items: dates, places, people names, on-device descriptions; no image pixels) is sent to the text model of the provider saved under Video Generator (Google Gemini or OpenRouter), using that key. The phone still edits and renders the video locally. Provider API billing applies per short; there is no automatic retry.");
         setContentView(scroll);refresh();
     }
     private int text(){return dark?Color.WHITE:0xff111111;}
@@ -123,6 +128,9 @@ public final class SettingsActivity extends Activity {
         setRow(zoomRoute,"Zoom enhancer backend\n"+(ImageSettingsStore.enabled(this)?"Samsung first → "+ImageSettingsStore.label(this)+" on failure":"Samsung only")
                 +(ImageSettingsStore.available(this)?"":"\nNeeds a Google or OpenRouter key under Video Generator"));
         setRow(zoomModel,"Image model\n"+ImageSettingsStore.model(this));
+        setRow(shortsRoute,"Shorts planner backend\n"+(ShortsSettingsStore.enabled(this)?"Samsung first → "+ShortsSettingsStore.label(this)+" on failure":"Samsung only")
+                +(ShortsSettingsStore.available(this)?"":"\nNeeds a Google or OpenRouter key under Video Generator"));
+        setRow(shortsModel,"Text model\n"+ShortsSettingsStore.model(this));
         setRow(keyState,"Save API configuration / key\n"+(ApiSettingsStore.hasSavedKey(this)?"Key saved; never displayed":"No API key saved"));
     }
     private void chooseVideo(){
@@ -135,6 +143,18 @@ public final class SettingsActivity extends Activity {
         new AlertDialog.Builder(this).setTitle("Zoom enhancer").setItems(new String[]{"Samsung only","Samsung first, API image model on failure"},(d,i)->{
             if(i==0){storage.execute(()->{try{ImageSettingsStore.select(this,false);main.post(this::refresh);}catch(Exception e){error("Could not save zoom settings.");}});return;}
             new AlertDialog.Builder(this).setTitle("Enable Zoom enhancer API fallback?").setMessage("After Samsung fails, the selected photo will be sent to "+ImageSettingsStore.label(this)+" ("+ImageSettingsStore.model(this)+") using the key saved under Video Generator. Provider charges may apply.").setNegativeButton("Cancel",null).setPositiveButton("Enable",(a,b)->storage.execute(()->{try{ImageSettingsStore.select(this,true);main.post(this::refresh);}catch(Exception e){error("Save a Google or OpenRouter key under Video Generator first.");}})).show();
+        }).show();
+    }
+    private void chooseShorts(){
+        new AlertDialog.Builder(this).setTitle("Gallery Shorts").setItems(new String[]{"Samsung only","Samsung first, API text model on failure"},(d,i)->{
+            if(i==0){storage.execute(()->{try{ShortsSettingsStore.select(this,false);main.post(this::refresh);}catch(Exception e){error("Could not save Shorts settings.");}});return;}
+            new AlertDialog.Builder(this).setTitle("Enable Shorts API fallback?").setMessage("After Samsung fails, the Shorts plan request (text descriptions, dates, places and people names of the selected items) will be sent to "+ShortsSettingsStore.label(this)+" ("+ShortsSettingsStore.model(this)+") using the key saved under Video Generator. Provider charges may apply.").setNegativeButton("Cancel",null).setPositiveButton("Enable",(a,b)->storage.execute(()->{try{ShortsSettingsStore.select(this,true);main.post(this::refresh);}catch(Exception e){error("Save a Google or OpenRouter key under Video Generator first.");}})).show();
+        }).show();
+    }
+    private void editShortsModel(){
+        EditText field=new EditText(this);field.setSingleLine(true);field.setInputType(InputType.TYPE_CLASS_TEXT|InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);field.setText(ShortsSettingsStore.model(this));
+        new AlertDialog.Builder(this).setTitle("Shorts text model ID").setMessage("Blank restores "+ShortsSettingsStore.DEFAULT_MODEL+". It must return JSON. OpenRouter adds google/ when no vendor is given.").setView(field).setNegativeButton("Cancel",null).setPositiveButton("Save",(d,w)->{
+            String m=field.getText().toString();storage.execute(()->{try{ShortsSettingsStore.saveModel(this,m);main.post(this::refresh);}catch(Exception e){error(e instanceof IllegalArgumentException?e.getMessage():"Could not save model.");}});
         }).show();
     }
     private void editZoomModel(){

@@ -5,8 +5,8 @@ Scope the AI-version compatibility exception to these two global providers.
 Keep China exclusion, news catalog availability, Spotify package/auth checks,
 consent and native content generation. Do not raise the global AI version.
 
---- a/smali_classes16/com/samsung/android/smartsuggestions/featureconfig/rune/Rune.smali
-+++ b/smali_classes16/com/samsung/android/smartsuggestions/featureconfig/rune/Rune.smali
+--- a/smali_classes3/com/samsung/android/smartsuggestions/featureconfig/rune/Rune.smali
++++ b/smali_classes3/com/samsung/android/smartsuggestions/featureconfig/rune/Rune.smali
 @@ -8485,6 +8485,9 @@
  
      move-result v0

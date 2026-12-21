@@ -3,8 +3,8 @@ Subject: [PATCH] Restore framework keyboard visibility on legacy PCC
 Guarded to native Now Nudge in PCC before One UI9.5; newer frameworks retain
 the stock ingress cache. No register-count changes. Requires generated helper.
 
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/translation/session/KeyboardChecker.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/translation/session/KeyboardChecker.smali
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/translation/session/KeyboardChecker.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/translation/session/KeyboardChecker.smali
 @@ -349,6 +349,19 @@
  
      if-eqz v0, :cond_1
@@ -25,8 +25,8 @@ the stock ingress cache. No register-count changes. Requires generated helper.
      sget-object p0, Lcom/samsung/android/smartsuggestions/pcc/PccSettingDataHolder;->INSTANCE:Lcom/samsung/android/smartsuggestions/pcc/PccSettingDataHolder;
  
      invoke-virtual {p0}, Lcom/samsung/android/smartsuggestions/pcc/PccSettingDataHolder;->isKeyboardVisible()Z
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/KeyboardObserver.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/KeyboardObserver.smali
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/KeyboardObserver.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/KeyboardObserver.smali
 @@ -412,6 +412,8 @@
          .end annotation
      .end param
@@ -35,7 +35,7 @@ the stock ingress cache. No register-count changes. Requires generated helper.
 +
      const-string v0, "context"
  
-     invoke-static {p1, v0}, Lkotlin/jvm/internal/h;->q(Ljava/lang/Object;Ljava/lang/String;)V
+     invoke-static {p1, v0}, Lkotlin/jvm/internal/h;->s(Ljava/lang/Object;Ljava/lang/String;)V
 @@ -492,6 +494,8 @@
          .annotation build Lorg/jetbrains/annotations/NotNull;
          .end annotation

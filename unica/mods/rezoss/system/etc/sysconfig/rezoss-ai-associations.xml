@@ -38,4 +38,7 @@
     <allow-association target="io.mesalabs.rezoss.qwen" allowed="com.sec.android.mimage.photoretouching" />
     <!-- Gallery Zoom enhancer fallback (content://io.mesalabs.rezoss.qwen.image). -->
     <allow-association target="io.mesalabs.rezoss.qwen" allowed="com.sec.android.gallery3d" />
+    <!-- Gallery Shorts fallback: the ROM framework hook in StoryService calls
+         content://io.mesalabs.rezoss.qwen.shorts (caller UID and Samsung certificate checked). -->
+    <allow-association target="io.mesalabs.rezoss.qwen" allowed="com.samsung.storyservice" />
 </config>

@@ -1,0 +1,20 @@
+Subject: [PATCH] Extend the App Lock internal interface
+
+--- a/smali/android/app/AppLockInternal.smali
++++ b/smali/android/app/AppLockInternal.smali
+@@ -38,3 +38,15 @@
+ 
+ .method public abstract blacklist unregisterPackageLockedStateListener(Landroid/app/AppLockInternal$PackageLockedStateListener;)V
+ .end method
++
++.method public abstract blacklist isAppLockSupportedForDevice()Z
++.end method
++
++.method public abstract blacklist isAppLockSupportedForUser(I)Z
++.end method
++
++.method public abstract blacklist registerPackageLockedStateListener(Landroid/security/applock/IPackageLockedStateListener;)V
++.end method
++
++.method public abstract blacklist unregisterPackageLockedStateListener(Landroid/security/applock/IPackageLockedStateListener;)V
++.end method

@@ -1,0 +1,37 @@
+--- a/smali/com/samsung/android/gallery/support/utils/Features$371.smali
++++ b/smali/com/samsung/android/gallery/support/utils/Features$371.smali
+@@ -50,14 +50,6 @@
+ 
+     if-eqz p0, :cond_0
+ 
+-    const/16 p0, 0x4f2f
+-
+-    invoke-static {p0}, Lcom/samsung/android/gallery/support/utils/Features$ConfigAiVersion;->support(I)Z
+-
+-    move-result p0
+-
+-    if-eqz p0, :cond_0
+-
+     sget-object p0, Lcom/samsung/android/gallery/support/utils/Features;->IS_KNOX_MODE:Lcom/samsung/android/gallery/support/utils/Features;
+ 
+     invoke-static {p0}, Lcom/samsung/android/gallery/support/utils/Features;->isEnabled(Lcom/samsung/android/gallery/support/utils/Features;)Z
+--- a/smali/com/samsung/android/gallery/support/utils/PreferenceFeatures$OneUi9x.smali
++++ b/smali/com/samsung/android/gallery/support/utils/PreferenceFeatures$OneUi9x.smali
+@@ -292,8 +292,6 @@
+ 
+     sput-boolean v0, Lcom/samsung/android/gallery/support/utils/PreferenceFeatures$OneUi9x;->STORY_ONE_UI_95:Z
+ 
+-    if-eqz v0, :cond_c
+-
+     sget-object v3, Lcom/samsung/android/gallery/support/utils/Features;->SUPPORT_SHORTS:Lcom/samsung/android/gallery/support/utils/Features;
+ 
+     invoke-static {v3}, Lcom/samsung/android/gallery/support/utils/Features;->isEnabled(Lcom/samsung/android/gallery/support/utils/Features;)Z
+@@ -316,8 +314,6 @@
+     :goto_c
+     sput-boolean v3, Lcom/samsung/android/gallery/support/utils/PreferenceFeatures$OneUi9x;->SUPPORT_STORY_SHORTS:Z
+ 
+-    if-eqz v0, :cond_d
+-
+     sget-object v3, Lcom/samsung/android/gallery/support/utils/Features;->SUPPORT_SHORTS:Lcom/samsung/android/gallery/support/utils/Features;
+ 
+     invoke-static {v3}, Lcom/samsung/android/gallery/support/utils/Features;->isEnabled(Lcom/samsung/android/gallery/support/utils/Features;)Z

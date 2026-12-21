@@ -2,7 +2,9 @@
 # Copyright (c) 2026 Rezoss
 # SPDX-License-Identifier: GPL-3.0-or-later
 """Opt-in download-corruption protection; not publisher authentication."""
+import concurrent.futures
 import hashlib
+import os
 import pathlib
 import re
 import sys
@@ -53,37 +55,58 @@ def prepare(directory):
     wrapper.write_text(text.replace('INTEGRITY_SHA256=""', f'INTEGRITY_SHA256="{expected}"'))
 
 
+def _entry_digest(archive, name):
+    # Reading to EOF makes zipfile verify the entry CRC-32 (BadZipFile on mismatch).
+    try:
+        with zipfile.ZipFile(archive) as z, z.open(name) as stream:
+            return name, digest(stream)
+    except zipfile.BadZipFile as e:
+        raise ValueError(f'ZIP CRC failure: {name}: {e}') from e
+
+
+def _file_digest(archive):
+    with archive.open('rb') as stream:
+        return digest(stream)
+
+
 def finish(archive):
     with zipfile.ZipFile(archive) as z:
         names = z.namelist()
         if len(names) != len(set(names)):
             raise ValueError('Duplicate archive entries')
-        bad = z.testzip()
-        if bad:
-            raise ValueError(f'ZIP CRC failure: {bad}')
         manifest = z.read(MANIFEST)
         wrapper = z.read(WRAPPER).decode()
         expected = hashlib.sha256(manifest).hexdigest()
         if f'INTEGRITY_SHA256="{expected}"' not in wrapper:
             raise ValueError('Installer/manifest checksum mismatch')
-        covered = set()
+        rows = {}
         for row in manifest.decode().splitlines():
             checksum, name = row.split('  ', 1)
-            if name in covered:
+            if name in rows:
                 raise ValueError('Duplicate manifest entry')
-            covered.add(name)
-            with z.open(name) as stream:
-                if digest(stream) != checksum:
-                    raise ValueError(f'Payload checksum mismatch: {name}')
+            rows[name] = checksum
+        covered = set(rows)
         expected_names = {n for n in names if not n.endswith('/')} - EXCLUDED
         # signapk may add the certificate after full-ROM manifest generation.
         if covered - expected_names or (expected_names - covered) - {'META-INF/com/android/otacert'}:
             raise ValueError('Incomplete integrity manifest')
-    with archive.open('rb') as stream:
-        checksum = digest(stream)
+        # Largest first so the multi-GB payloads start immediately.
+        files = sorted((i for i in z.infolist() if not i.is_dir()),
+                       key=lambda i: i.file_size, reverse=True)
+    # One read per entry replaces the former testzip() pass: every entry is read to
+    # EOF (CRC-32 checked), manifest entries are also SHA-256 checked. zlib and
+    # hashlib release the GIL, so threads overlap with the whole-file hash.
+    workers = max(2, min(len(files) + 1, os.cpu_count() or 4))
+    with concurrent.futures.ThreadPoolExecutor(max_workers=workers) as pool:
+        whole = pool.submit(_file_digest, archive)
+        jobs = [pool.submit(_entry_digest, archive, i.filename) for i in files]
+        for job in concurrent.futures.as_completed(jobs):
+            name, actual = job.result()
+            if name in rows and actual != rows[name]:
+                raise ValueError(f'Payload checksum mismatch: {name}')
+        checksum = whole.result()
     pathlib.Path(str(archive) + '.sha256').write_text(f'{checksum}  {archive.name}\n')
     print(f'ZIP integrity verified; checksum: {archive}.sha256')
-
 
 if __name__ == '__main__':
     {'prepare': prepare, 'finish': finish}[sys.argv[1]](pathlib.Path(sys.argv[2]))

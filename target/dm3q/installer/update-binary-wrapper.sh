@@ -23,6 +23,30 @@ ui_print() {
     fi
 }
 
+# Settings-queued install (OTA or full ROM): any failure that leaves the auto marker behind
+# (SHA preflight, missing updater, hooks extraction) would block every later Settings request
+# with "Another recovery request exists". Report it and clear the marker. Hooks that already
+# reported a result have removed the marker, so this is a no-op for them.
+SETTINGS_QUEUED=false
+if [ "$ZIPFILE" = /data/misc/unica_ota/staged/update.zip ] && [ -f /cache/unica-ota/auto ]; then
+    SETTINGS_QUEUED=true
+fi
+settings_exit() {
+    EXIT_STATUS="$?"
+    if $SETTINGS_QUEUED && [ "$EXIT_STATUS" != 0 ] && [ -f /cache/unica-ota/auto ]; then
+        mkdir -p /data/misc/unica_ota/staged 2>/dev/null
+        echo "Failed: installer stopped before completion (exit $EXIT_STATUS). See recovery.log" > /data/misc/unica_ota/staged/result
+        chmod 0640 /data/misc/unica_ota/staged/result
+        chown 0:1000 /data/misc/unica_ota/staged/result
+        cp /tmp/recovery.log /data/misc/unica_ota/staged/recovery.log 2>/dev/null
+        chmod 0640 /data/misc/unica_ota/staged/recovery.log 2>/dev/null
+        chown 0:1000 /data/misc/unica_ota/staged/recovery.log 2>/dev/null
+        rm -f /cache/unica-ota/auto
+        sync
+    fi
+}
+trap settings_exit EXIT
+
 rm -rf "$TMPDIR"
 mkdir -p "$TMPDIR" || exit 1
 
@@ -114,6 +138,14 @@ if unzip -l "$ZIPFILE" | grep -q 'unica/ota/update.properties'; then
     . "$OTA_HOOKS"
     OTA_ACTIVE=true
     ota_preflight || exit 1
+elif [ "$ZIPFILE" = /data/misc/unica_ota/staged/update.zip ] && [ -f /cache/unica-ota/auto ]; then
+    # Full ROM queued from Settings > OTA update: cancel gate, result and auto reboot (no base check).
+    # Manual full ROM flashes do not take this path.
+    unzip -oq "$ZIPFILE" 'unica/ota/hooks.sh' -d "$TMPDIR" || exit 1
+    [ -f "$OTA_HOOKS" ] || exit 1
+    . "$OTA_HOOKS"
+    OTA_ACTIVE=true
+    full_preflight || exit 1
 fi
 
 "$ORIGINAL" "$API" "$OUTFD" "$ZIPFILE"
@@ -121,6 +153,20 @@ STATUS="$?"
 if [ "$STATUS" != "0" ]; then
     $OTA_ACTIVE && ota_complete
     exit "$STATUS"
+fi
+
+# Changelog shipped in this ZIP (make_rom -c): each newer install replaces the previous one;
+# a ZIP without a changelog keeps the existing file. Best effort, never changes the result.
+# UN1CA Settings > Changelog reads it (labelled here when recovery allows, else by unica_ota.rc at boot).
+if grep -q ' /data ' /proc/mounts 2>/dev/null && \
+        unzip -oq "$ZIPFILE" "unica/changelog.txt" -d "$TMPDIR" 2>/dev/null && [ -s "$TMPDIR/unica/changelog.txt" ]; then
+    if mkdir -p /data/misc/unica_ota/staged 2>/dev/null && \
+            cp -f "$TMPDIR/unica/changelog.txt" /data/misc/unica_ota/staged/changelog.txt 2>/dev/null; then
+        chmod 0640 /data/misc/unica_ota/staged/changelog.txt 2>/dev/null
+        chown 0:1000 /data/misc/unica_ota/staged/changelog.txt 2>/dev/null
+        chcon u:object_r:unica_ota_staged:s0 /data/misc/unica_ota/staged/changelog.txt 2>/dev/null
+        ui_print "Changelog saved for UN1CA Settings."
+    fi
 fi
 
 if ! unzip -oq "$ZIPFILE" "unica/dfe/dfe-maintain.sh" -d "$TMPDIR"; then

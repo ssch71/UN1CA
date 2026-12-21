@@ -1,0 +1,59 @@
+{
+    //Tight boundary for lines: true/false (forced ON for camera preview regardless of this setting)
+    "tightBoundary": false,
+    //Kairos UT mode - force processing unit to CPU: true/false
+    "kairosUT": false,
+    //Orientation model run: true/false (forced ON for camera preview regardless of this setting)
+    "orientationModel": false,
+    //Legacy OCR-based orientation: true/false
+    "legacyOrientation": true,
+    //Layout level TL (used in Kairos for now): true/false
+    "runLayoutLevelTL": false,
+    //scriptDetectionMode: 0=CRNN (default), 1=ViT
+    "scriptDetectionMode": 0,
+    //Disable GPU precision loss for TL models (tl_textbpn_seg & tl_kairos_seg): true/false
+    "disableTlGpuPrecisionLoss": false,
+    //Camera preview TL: true=tile-based inference (single square model), false=full-frame (tall/wide/square model selection)
+    "useCameraTiledTL": true,
+    //NPU config: per-module, per-vendor processing unit control
+    //Values: "cpu", "gpu", "npu"
+    //Optional "socOverrides": per-SoC overrides within a vendor, e.g.
+    //  "socOverrides": { "sm8975": "cpu" }
+    //Keys = SoC model (ro.soc.model, case-insensitive), resolved between
+    //langOverrides and the vendor default (e.g. sm8850 → NPU, sm8975 → CPU)
+    //Missing npuConfig section → all modules default to AUTO
+    "npuConfig": {
+        "TL_Seg": {
+            "qc": "npu", "lsi": "npu", "mtk": "gpu",
+            //UN1CA dm3q: no SM8550 Stride DLCs in /vendor/saiv -> LiteRT GPU on system tflite
+            "socOverrides": {"sm8550": "gpu"},
+            //DMA-BUF FD zero-copy on the vendor's NPU (1 = on); validated, to be enabled later
+            "params": {"fdZeroCopyQc": 1, "fdZeroCopyLsi": 1}
+        },
+        "TL_Rfn": "cpu",
+        "STR_ViT": {
+            "qc": "npu", "lsi": "cpu", "mtk": "npu",
+            "langOverrides": {
+                "GUJARATI": {"qc": "cpu", "lsi": "cpu", "mtk": "cpu"}
+            },
+            "socOverrides": {"sm8950": "cpu", "sm8975": "cpu", "s5e9975": "cpu", "sm8550": "cpu"},
+            //Languages to pre-initialize for ViT keepOpen mode
+            "preInitLangs": []
+        },
+        "STR_CRNN": "cpu",
+        "STR_LightSVTR": {
+            "qc": "npu", "lsi": "npu", "mtk": "cpu",
+            //UN1CA dm3q: no SM8550 Stride DLCs -> CPU
+            "socOverrides": {"sm8550": "cpu"},
+            "preInitLangs": [],
+            //DMA-BUF FD zero-copy on the vendor's NPU (1 = on); validated, to be enabled later
+            "params": {"fdZeroCopyQc": 1, "fdZeroCopyLsi": 1}
+        },
+        "Layout": {
+            "qc": "cpu", "lsi": "cpu", "mtk": "cpu"
+        },
+        "Cell": "cpu",
+        "Orientation": "cpu",
+        "Script": "cpu"
+    }
+}

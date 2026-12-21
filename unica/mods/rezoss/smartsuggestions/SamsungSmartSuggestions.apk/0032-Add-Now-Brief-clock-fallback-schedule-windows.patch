@@ -1,0 +1,538 @@
+Subject: [PATCH] Add Now Brief clock fallback schedule windows (One UI 9.5)
+
+When the sleep pattern is not trusted (confidence < 0.6), Samsung falls back
+to MORNING 06-12 / EVENING 21-06 with one Now Bar slot each per day. Replace
+that clock fallback with four windows:
+  Morning Brief   06:00-09:59 (MORNING slot)
+  Afternoon Brief 12:00-14:59 (MORNING slot reopened once)
+  Evening Brief   17:00-18:59 (EVENING slot)
+  Night Brief     21:00-22:59 (EVENING slot reopened once)
+Sleep-pattern driven briefs are unchanged; slots and Now Bar showing counts are
+only reopened when the clock fallback produced the brief type today. Also
+schedule a TimeChanged rank at the next window start (adds 17:00).
+Helper: io.mesalabs.rezoss.nowbrief.BriefSchedule (smali_classes15, no new
+fields in classes16; classes16 has ~140 method ids left).
+Ported to SmartSuggestions 7.4.02.10 (One UI 9.5 beta 3): dex paths remapped;
+BriefUiPolicyRepositoryImpl slot reset now follows the new isUserSetupComplete
+check (:cond_1, v1 already 0, .locals 3 unchanged).
+
+--- /dev/null
++++ b/smali_classes15/io/mesalabs/rezoss/nowbrief/BriefSchedule.smali
+@@ -0,0 +1,438 @@
++.class public final Lio/mesalabs/rezoss/nowbrief/BriefSchedule;
++.super Ljava/lang/Object;
++.source "BriefSchedule.java"
++
++
++# Clock fallback used when the sleep pattern is not trusted:
++#   window 0 = Morning Brief    06:00-09:59 -> MORNING
++#   window 1 = Afternoon Brief  12:00-14:59 -> MORNING
++#   window 2 = Evening Brief    17:00-18:59 -> EVENING
++#   window 3 = Night Brief      21:00-22:59 -> EVENING
++
++
++# static fields
++.field private static volatile eveningFallbackDay:I
++
++.field private static volatile morningFallbackDay:I
++
++
++# direct methods
++.method public static window(I)I
++    .locals 1
++
++    const/4 v0, 0x6
++
++    if-lt p0, v0, :none
++
++    const/16 v0, 0xa
++
++    if-ge p0, v0, :check_afternoon
++
++    const/4 v0, 0x0
++
++    return v0
++
++    :check_afternoon
++    const/16 v0, 0xc
++
++    if-lt p0, v0, :none
++
++    const/16 v0, 0xf
++
++    if-ge p0, v0, :check_evening
++
++    const/4 v0, 0x1
++
++    return v0
++
++    :check_evening
++    const/16 v0, 0x11
++
++    if-lt p0, v0, :none
++
++    const/16 v0, 0x13
++
++    if-ge p0, v0, :check_night
++
++    const/4 v0, 0x2
++
++    return v0
++
++    :check_night
++    const/16 v0, 0x15
++
++    if-lt p0, v0, :none
++
++    const/16 v0, 0x17
++
++    if-ge p0, v0, :none
++
++    const/4 v0, 0x3
++
++    return v0
++
++    :none
++    const/4 v0, -0x1
++
++    return v0
++.end method
++
++.method public static currentWindow()I
++    .locals 1
++
++    invoke-static {}, Ljava/time/LocalTime;->now()Ljava/time/LocalTime;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/time/LocalTime;->getHour()I
++
++    move-result v0
++
++    invoke-static {v0}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->window(I)I
++
++    move-result v0
++
++    return v0
++.end method
++
++.method private static today()I
++    .locals 2
++
++    invoke-static {}, Ljava/time/LocalDate;->now()Ljava/time/LocalDate;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/time/LocalDate;->toEpochDay()J
++
++    move-result-wide v0
++
++    long-to-int v0, v0
++
++    return v0
++.end method
++
++.method private static prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
++    .locals 2
++
++    const-string v0, "rezoss_now_brief_schedule"
++
++    const/4 v1, 0x0
++
++    invoke-virtual {p0, v0, v1}, Landroid/content/Context;->getSharedPreferences(Ljava/lang/String;I)Landroid/content/SharedPreferences;
++
++    move-result-object v0
++
++    return-object v0
++.end method
++
++# Replaces TimeUtils.isMorningForBrief() when yesterday's sleep pattern is missing.
++.method public static isMorningFallback()Z
++    .locals 2
++
++    invoke-static {}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->today()I
++
++    move-result v0
++
++    sput v0, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->morningFallbackDay:I
++
++    invoke-static {}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->currentWindow()I
++
++    move-result v0
++
++    if-ltz v0, :no
++
++    const/4 v1, 0x2
++
++    if-ge v0, v1, :no
++
++    const/4 v0, 0x1
++
++    return v0
++
++    :no
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++# Replaces TimeUtils.isEveningForBrief() when today's sleep pattern is missing.
++.method public static isEveningFallback()Z
++    .locals 2
++
++    invoke-static {}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->today()I
++
++    move-result v0
++
++    sput v0, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->eveningFallbackDay:I
++
++    invoke-static {}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->currentWindow()I
++
++    move-result v0
++
++    const/4 v1, 0x2
++
++    if-lt v0, v1, :no
++
++    const/4 v0, 0x1
++
++    return v0
++
++    :no
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++# True when window p0 is driven by the clock fallback today.
++.method private static fallbackActive(I)Z
++    .locals 2
++
++    invoke-static {}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->today()I
++
++    move-result v0
++
++    if-ltz p0, :no
++
++    const/4 v1, 0x2
++
++    if-ge p0, v1, :evening
++
++    sget v1, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->morningFallbackDay:I
++
++    goto :compare
++
++    :evening
++    sget v1, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->eveningFallbackDay:I
++
++    :compare
++    if-ne v1, v0, :no
++
++    const/4 v0, 0x1
++
++    return v0
++
++    :no
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++# Returns true only on the first call for (today, window p2) under pref key p1.
++.method private static consumeWindow(Landroid/content/Context;Ljava/lang/String;I)Z
++    .locals 3
++
++    invoke-static {}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->today()I
++
++    move-result v0
++
++    mul-int/lit8 v0, v0, 0x4
++
++    add-int/2addr v0, p2
++
++    invoke-static {p0}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->prefs(Landroid/content/Context;)Landroid/content/SharedPreferences;
++
++    move-result-object v1
++
++    const/4 v2, -0x1
++
++    invoke-interface {v1, p1, v2}, Landroid/content/SharedPreferences;->getInt(Ljava/lang/String;I)I
++
++    move-result v2
++
++    if-ne v2, v0, :new_window
++
++    const/4 v0, 0x0
++
++    return v0
++
++    :new_window
++    invoke-interface {v1}, Landroid/content/SharedPreferences;->edit()Landroid/content/SharedPreferences$Editor;
++
++    move-result-object v1
++
++    invoke-interface {v1, p1, v0}, Landroid/content/SharedPreferences$Editor;->putInt(Ljava/lang/String;I)Landroid/content/SharedPreferences$Editor;
++
++    move-result-object v1
++
++    invoke-interface {v1}, Landroid/content/SharedPreferences$Editor;->apply()V
++
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++# Called from BriefUiPolicyRepositoryImpl.canShowNowBar.
++# 1 = reopen the MORNING slot (Afternoon Brief), 2 = reopen the EVENING slot (Night Brief), 0 = nothing.
++.method public static slotToReset(Landroid/content/Context;)I
++    .locals 2
++
++    invoke-static {}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->currentWindow()I
++
++    move-result v0
++
++    const/4 v1, 0x1
++
++    if-eq v0, v1, :candidate
++
++    const/4 v1, 0x3
++
++    if-ne v0, v1, :none
++
++    :candidate
++    invoke-static {v0}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->fallbackActive(I)Z
++
++    move-result v1
++
++    if-eqz v1, :none
++
++    const-string v1, "slot_window_key"
++
++    invoke-static {p0, v1, v0}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->consumeWindow(Landroid/content/Context;Ljava/lang/String;I)Z
++
++    move-result v1
++
++    if-eqz v1, :none
++
++    const/4 v1, 0x1
++
++    if-ne v0, v1, :evening_slot
++
++    return v1
++
++    :evening_slot
++    const/4 v0, 0x2
++
++    return v0
++
++    :none
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++# Called from WidgetNowBarSelector.checkAndResetCacheItemMap: clears Now Bar showing
++# counts once at the start of the Afternoon, Evening and Night windows.
++.method public static consumeCacheReset(Landroid/content/Context;)Z
++    .locals 2
++
++    invoke-static {}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->currentWindow()I
++
++    move-result v0
++
++    if-lez v0, :no
++
++    invoke-static {v0}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->fallbackActive(I)Z
++
++    move-result v1
++
++    if-eqz v1, :no
++
++    const-string v1, "cache_window_key"
++
++    invoke-static {p0, v1, v0}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->consumeWindow(Landroid/content/Context;Ljava/lang/String;I)Z
++
++    move-result v0
++
++    return v0
++
++    :no
++    const/4 v0, 0x0
++
++    return v0
++.end method
++
++# Called from WidgetNowBarSelector.checkAndUpdateShowingCount.
++.method public static isInteractive(Landroid/content/Context;)Z
++    .locals 2
++
++    const-string v0, "power"
++
++    invoke-virtual {p0, v0}, Landroid/content/Context;->getSystemService(Ljava/lang/String;)Ljava/lang/Object;
++
++    move-result-object v0
++
++    instance-of v1, v0, Landroid/os/PowerManager;
++
++    if-eqz v1, :assume_on
++
++    check-cast v0, Landroid/os/PowerManager;
++
++    invoke-virtual {v0}, Landroid/os/PowerManager;->isInteractive()Z
++
++    move-result v0
++
++    return v0
++
++    :assume_on
++    const/4 v0, 0x1
++
++    return v0
++.end method
++
++# Called from AiSuggestionUpdateWorkerManager.getRemainTimeToNextTimeType: makes the
++# next TimeChanged rank fire no later than the next window start (06, 12, 17, 21).
++.method public static clampNextBoundary(Ljava/time/LocalDateTime;J)J
++    .locals 4
++
++    invoke-virtual {p0}, Ljava/time/LocalDateTime;->getHour()I
++
++    move-result v0
++
++    const/4 v1, 0x6
++
++    if-lt v0, v1, :at
++
++    const/16 v1, 0xc
++
++    if-lt v0, v1, :at
++
++    const/16 v1, 0x11
++
++    if-lt v0, v1, :at
++
++    const/16 v1, 0x15
++
++    if-lt v0, v1, :at
++
++    const/16 v1, 0x1e
++
++    :at
++    invoke-virtual {p0}, Ljava/time/LocalDateTime;->toLocalDate()Ljava/time/LocalDate;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/time/LocalDate;->atStartOfDay()Ljava/time/LocalDateTime;
++
++    move-result-object v0
++
++    int-to-long v1, v1
++
++    invoke-virtual {v0, v1, v2}, Ljava/time/LocalDateTime;->plusHours(J)Ljava/time/LocalDateTime;
++
++    move-result-object v0
++
++    invoke-static {}, Ljava/time/ZoneId;->systemDefault()Ljava/time/ZoneId;
++
++    move-result-object v1
++
++    invoke-virtual {v0, v1}, Ljava/time/LocalDateTime;->atZone(Ljava/time/ZoneId;)Ljava/time/ZonedDateTime;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/time/ZonedDateTime;->toInstant()Ljava/time/Instant;
++
++    move-result-object v0
++
++    invoke-virtual {v0}, Ljava/time/Instant;->toEpochMilli()J
++
++    move-result-wide v0
++
++    cmp-long v2, v0, p1
++
++    if-gez v2, :keep
++
++    return-wide v0
++
++    :keep
++    return-wide p1
++.end method
+--- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/AiSuggestionRanker.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/AiSuggestionRanker.smali
+@@ -8879,7 +8879,7 @@
+ 
+     const/4 v0, 0x0
+ 
+-    invoke-static {p0, v0, p1, v0}, Lcom/samsung/android/smartsuggestions/feature/aisuggestion/utils/TimeUtils;->isEveningForBrief$default(Lcom/samsung/android/smartsuggestions/feature/aisuggestion/utils/TimeUtils;Ljava/time/LocalDateTime;ILjava/lang/Object;)Z
++    invoke-static {}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->isEveningFallback()Z
+ 
+     move-result p0
+ 
+@@ -8941,7 +8941,7 @@
+ 
+     const/4 p1, 0x0
+ 
+-    invoke-static {p0, p1, v0, p1}, Lcom/samsung/android/smartsuggestions/feature/aisuggestion/utils/TimeUtils;->isMorningForBrief$default(Lcom/samsung/android/smartsuggestions/feature/aisuggestion/utils/TimeUtils;Ljava/time/LocalDateTime;ILjava/lang/Object;)Z
++    invoke-static {}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->isMorningFallback()Z
+ 
+     move-result p0
+ 
+--- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/ranker/WidgetNowBarSelector.smali
+@@ -788,6 +788,12 @@
+     :goto_3
+     if-nez v0, :cond_8
+ 
++    invoke-static {p1}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->consumeCacheReset(Landroid/content/Context;)Z
++
++    move-result v0
++
++    if-nez v0, :cond_8
++
+     if-eqz v5, :cond_9
+ 
+     :cond_8
+--- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/worker/AiSuggestionUpdateWorkerManager.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/core/worker/AiSuggestionUpdateWorkerManager.smali
+@@ -1216,6 +1216,10 @@
+     move-result-wide v0
+ 
+     :goto_1
++    invoke-static {p1, v0, v1}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->clampNextBoundary(Ljava/time/LocalDateTime;J)J
++
++    move-result-wide v0
++
+     invoke-static {p1}, Lcom/google/android/gms/internal/mlkit_vision_barcode/a;->e(Ljava/time/LocalDateTime;)J
+ 
+     move-result-wide v3
+--- a/smali_classes3/com/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/BriefUiPolicyRepositoryImpl.smali
++++ b/smali_classes3/com/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/BriefUiPolicyRepositoryImpl.smali
+@@ -1056,6 +1056,28 @@
+     return v1
+ 
+     :cond_1
++    iget-object p1, p0, Lcom/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/BriefUiPolicyRepositoryImpl;->context:Landroid/content/Context;
++
++    invoke-static {p1}, Lio/mesalabs/rezoss/nowbrief/BriefSchedule;->slotToReset(Landroid/content/Context;)I
++
++    move-result p1
++
++    const/4 v1, 0x0
++
++    if-ne p1, v0, :rezoss_brief_evening_slot
++
++    invoke-direct {p0, v1}, Lcom/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/BriefUiPolicyRepositoryImpl;->updateMorningBriefShown(Z)V
++
++    goto :rezoss_brief_slot_done
++
++    :rezoss_brief_evening_slot
++    const/4 v2, 0x2
++
++    if-ne p1, v2, :rezoss_brief_slot_done
++
++    invoke-direct {p0, v1}, Lcom/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/BriefUiPolicyRepositoryImpl;->updateEveningBriefShown(Z)V
++
++    :rezoss_brief_slot_done
+     sget-object p1, Lcom/samsung/android/smartsuggestions/feature/aisuggestion/documentrepository/data/repository/d;->a:[I
+ 
+     invoke-virtual {p2}, Ljava/lang/Enum;->ordinal()I

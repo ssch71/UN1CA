@@ -25,8 +25,8 @@ Author: ssch71
          <provider android:authorities="com.samsung.android.smartsuggestions.provider" android:exported="false" android:grantUriPermissions="true" android:name="com.samsung.android.smartsuggestions.feature.aisuggestion.ui.utils.AiSuggestionFileProvider">
              <meta-data android:name="android.support.FILE_PROVIDER_PATHS" android:resource="@xml/provider_paths"/>
          </provider>
---- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/genui/service/GenUIEventManager.smali
-+++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/genui/service/GenUIEventManager.smali
+--- a/smali_classes3/com/samsung/android/smartsuggestions/feature/aisuggestion/genui/service/GenUIEventManager.smali
++++ b/smali_classes3/com/samsung/android/smartsuggestions/feature/aisuggestion/genui/service/GenUIEventManager.smali
 @@ -403,9 +403,7 @@
  
      invoke-static {p0, v2}, Lorg/slf4j/helpers/i;->z(Lcom/samsung/android/smartsuggestions/feature/aisuggestion/utils/log/c;Ljava/lang/String;)V
@@ -123,7 +123,7 @@ Author: ssch71
 +.end method
 --- a/smali_classes18/com/samsung/android/smartsuggestions/feature/aisuggestion/genui/service/UnicaGenUIBinder.smali
 +++ b/smali_classes18/com/samsung/android/smartsuggestions/feature/aisuggestion/genui/service/UnicaGenUIBinder.smali
-@@ -0,0 +1,250 @@
+@@ -0,0 +1,254 @@
 +.class public final Lcom/samsung/android/smartsuggestions/feature/aisuggestion/genui/service/UnicaGenUIBinder;
 +.super Landroid/os/Binder;
 +.source "UnicaGenUIBinder.smali"
@@ -168,15 +168,19 @@ Author: ssch71
 +
 +    const-string v2, "getApplicationContext(...)"
 +
-+    invoke-static {v0, v1, v2}, Lcom/samsung/android/moneta/baseutils/backupandrestore/a;->f(Landroid/content/Context;Ljava/lang/Class;Ljava/lang/String;)Ljava/lang/Object;
++    invoke-virtual {v0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
++
++    move-result-object v0
++
++    invoke-static {v0, v1}, Lcom/samsung/context/sdk/samsunganalytics/internal/sender/b;->o(Landroid/content/Context;Ljava/lang/Class;)Ljava/lang/Object;
 +
 +    move-result-object v0
 +
 +    check-cast v0, Lcom/samsung/android/smartsuggestions/e0;
 +
-+    iget-object v0, v0, Lcom/samsung/android/smartsuggestions/e0;->a9:Ldagger/internal/d;
++    iget-object v0, v0, Lcom/samsung/android/smartsuggestions/e0;->b9:Ldagger/internal/d;
 +
-+    invoke-interface {v0}, Lhj0/a;->get()Ljava/lang/Object;
++    invoke-interface {v0}, Lek0/a;->get()Ljava/lang/Object;
 +
 +    move-result-object v0
 +

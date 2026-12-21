@@ -1,0 +1,21 @@
+{
+  "sources": {
+    "build.py": "79984469e343f1c2eae3feed088eb631cf249ffda45431fb290ed63397bcd5e9",
+    "source/java/io/mesalabs/unica/BixbyWakeupHooks.java": "60a23aa52cbfff4550a326989592e312963e03109b42002965a8b10d4f1777c0",
+    "source/jni/CMakeLists.txt": "e75594d3bbbb1faed563ed4c22c723b205a2d6380de5512771c406da1bdc8ed0",
+    "source/jni/bixby_hook.cpp": "a5f6e1e29c972afd8e76fc3a65f5b7c3732702b67e8a9aec9a5cb6ab923aa021",
+    "source/jni/xdl_ext.h": "49616382188601c6623fef00e7ef345d139aa68c2376518811e22fa49d66cb2b",
+    "source/jni/xdl_prefix.c": "94a583de13eb50cc4c35112fa05ba2a92ebdbaf52a207d5541b99873d89a3a13",
+    "<wifi-mosey vendor tree>": "79027d2acb9f3b1bcd8594663876355d110410689d180f14651395c5547c3419"
+  },
+  "outputs": {
+    "framework.jar/0001-Introduce-BixbyWakeupHooks.patch": "d7f846245fd42d9171dc801db86716ff665ef3933cc1ed1e3a5ae8822fb841af",
+    "payload/system/lib64/libunica_bixby.so": "6aeb7d5b13ef3ee6fafcf49c58e5505f5344094f72a9154cb1d3fed8a4e986ed"
+  },
+  "toolchain": {
+    "agp": "8.9.3",
+    "ndk": "30.0.16248370",
+    "libcxx": "org.lsposed.libcxx:libcxx:30.0.16248370",
+    "cmake": "3.31.6"
+  }
+}

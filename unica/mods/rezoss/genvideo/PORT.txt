@@ -2,6 +2,13 @@ S26U One UI 9.5 Gen Video source port for dm3q
 
 Donor: S948BXXU6ZZKN, /mnt/d/s26u95/beta1/filesystems.
 Gallery 16.0.00.36; Photo Editor 4.0.11.12.
+Update 2026-12-02: Gallery moved to beta 2 (S948BXXU6ZZKU) 16.0.00.40. Beta 2
+renamed SUPPORT_GEN_VIDEO to SUPPORT_GEN_VIDEO_LIST_MENU and shifted the Features
+enum by one, so Gallery 0001 now targets Features$238 (was $237). The Gallery to
+Photo Editor launch contract (SPEActivity, service=spe_genedit, mode=genvideo,
+selectedItems) is unchanged. Photo Editor stays on beta 1 4.0.11.12: beta 2
+4.0.11.26 obfuscates VgmClient, VgmConnData, AIDelegate, GenVideoRequestContent
+and RequestCancellation, which the ROM video bridge and patches 0002-0007 bind to.
 
 Integration: rezoss/customize.sh sources genvideo/integrate.sh at the end.
 Default enabled only for dm3q. To disable for a build, export
@@ -17,7 +24,7 @@ requires the existing Samsung preload allowlist entries and required shared
 library registrations. Existing decoded Gallery/Photo Editor stacks cause an
 explicit failure rather than discarding another mod's work.
 
-Gates: Gallery Features$237.getEnabling returns true. Photo Editor patch 0001
+Gates: Gallery Features$238 (beta 1: $237).getEnabling returns true. Photo Editor patch 0001
 lowers the Gen Video version check; ordered patch 0002 then overrides the two
 local version/device support results in ea/i.o(), and directs the Gen Video
 combined menu check ea/i.Q() through that local support result. This does not

@@ -1,0 +1,24 @@
+Subject: [PATCH] Allow the Set Reminder Now Nudge action
+
+isSupportedNudgeActionType() asks Rune for the action-type revision. Samsung
+computes it as 3 only when FF_NOW_NUDGE_VERSION is 3 and the AI version is
+20271 or newer; the S23 Ultra reports an older AI version and gets
+revision 2, which drops "Set Reminder" (and other revision-3 types) after
+the native V73 backend has already classified and parameterised it.
+
+Use revision 3 for this filter only. The other Rune users of the revision
+and the per-action validation (reminder app present, intent/icon/title
+resolvers) stay as they are. Register count is unchanged: p0 is already
+overwritten by the stock move-result.
+
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/action/SmartReplyActionType.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/action/SmartReplyActionType.smali
+@@ -334,6 +334,8 @@
+ 
+     move-result p0
+ 
++    const/4 p0, 0x3
++
+     const-string/jumbo v0, "isSupportedNudgeActionType, actionTypeRevision: "
+ 
+     const-string v1, "SmartReplyActionType"

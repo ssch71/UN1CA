@@ -9,14 +9,27 @@ elif [[ "$TARGET_CODENAME" == "dm3q" ]]; then
     # The driver that runs on the device comes from the target firmware vendor_dlkm.
     REZOSS_POWERON_SOURCE="$FW_DIR/$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$TARGET_FIRMWARE")/vendor_dlkm/lib/modules/sec_pon_alarm.ko"
     if [[ -f "$REZOSS_POWERON_SOURCE" ]]; then
-        # Drivers inspected for the same 14-byte Samsung alarm ioctl ABI.
-        case "$(sha256sum "$REZOSS_POWERON_SOURCE" | cut -d ' ' -f 1)" in
-            9949d2045d979e8f25d0f84d7bffe2364263195e227155d2364e570bf29a31d6|\
-            c187518e90a9bddd8d9a87c635970ba5cf35728ad90e47ae72980c2f2360fb10)
+        # Samsung rebuilds the module for every firmware, so match a code fingerprint
+        # (machine code, .rodata, .data, resolved relocations) first, then the
+        # whole-file hashes of the drivers inspected before. All of them were checked
+        # for the same 14-byte Samsung alarm ioctl ABI (README.txt "Firmware updates").
+        REZOSS_POWERON_FP=$(python3 -I "$MODPATH/scheduled-power-on/driver-fingerprint.py" \
+            "$REZOSS_POWERON_SOURCE" 2> /dev/null) || REZOSS_POWERON_FP=""
+        case "$REZOSS_POWERON_FP" in
+            # S918BXXSAGZK4 + S918NKSU8GZIF (identical code), revalidated 2026-12-01
+            cf040a642097ca0aeeaba5f17f44cf3ac74f5cc9802b67bef1d13eb9c4377968)
                 REZOSS_POWERON_OK=true
                 ;;
             *)
-                LOGW "Scheduled power on: unvalidated sec_pon_alarm.ko ($(sha256sum "$REZOSS_POWERON_SOURCE" | cut -d ' ' -f 1)), skipping"
+                case "$(sha256sum "$REZOSS_POWERON_SOURCE" | cut -d ' ' -f 1)" in
+                    9949d2045d979e8f25d0f84d7bffe2364263195e227155d2364e570bf29a31d6|\
+                    c187518e90a9bddd8d9a87c635970ba5cf35728ad90e47ae72980c2f2360fb10)
+                        REZOSS_POWERON_OK=true
+                        ;;
+                    *)
+                        LOGW "Scheduled power on: unvalidated sec_pon_alarm.ko (fingerprint ${REZOSS_POWERON_FP:-none}), skipping"
+                        ;;
+                esac
                 ;;
         esac
     else
@@ -61,6 +74,6 @@ EOF
         0 0 644 "u:object_r:system_lib_file:s0" || return 1
     ADD_TO_WORK_DIR "$MODPATH/scheduled-power-on" "system" \
         "system/etc/sysconfig/rezoss-poweron.xml" 0 0 644 "u:object_r:system_file:s0" || return 1
-    unset REZOSS_POWERON_SOURCE REZOSS_POWERON_STAGE REZOSS_POWERON_DIR
+    unset REZOSS_POWERON_SOURCE REZOSS_POWERON_FP REZOSS_POWERON_STAGE REZOSS_POWERON_DIR
 fi
 unset REZOSS_POWERON_OK

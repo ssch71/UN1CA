@@ -13,8 +13,8 @@ Subject: [PATCH] Route-Now-Nudge-replies-through-UN1CA-Qwen-provider (One UI 9.5
          <package android:name="com.samsung.android.scloud.config"/>
          <package android:name="com.spotify.music"/>
          <intent>
---- a/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
 @@ -1092,19 +1092,15 @@
      invoke-static {v2, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 

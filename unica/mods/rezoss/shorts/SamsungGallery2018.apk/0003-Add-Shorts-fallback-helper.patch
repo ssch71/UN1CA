@@ -1,0 +1,283 @@
+--- /dev/null
++++ b/smali_classes6/com/rezoss/shorts/ShortsFallback.smali
+@@ -0,0 +1,280 @@
++.class public final Lcom/rezoss/shorts/ShortsFallback;
++.super Ljava/lang/Object;
++.source "ShortsFallback.java"
++
++
++# static fields
++.field private static final BACKEND:Landroid/net/Uri;
++
++.field static final MODEL:Ljava/lang/String; = "vertex_3.5_flash"
++
++.field private static final STORY:Ljava/lang/String; = "com.samsung.storygenprovider"
++
++.field private static final TAG:Ljava/lang/String; = "UN1CA_SHORTS"
++
++
++# direct methods
++.method static constructor <clinit>()V
++    .registers 1
++
++    .line 22
++    const-string v0, "content://io.mesalabs.rezoss.qwen.shorts"
++
++    invoke-static {v0}, Landroid/net/Uri;->parse(Ljava/lang/String;)Landroid/net/Uri;
++
++    move-result-object v0
++
++    sput-object v0, Lcom/rezoss/shorts/ShortsFallback;->BACKEND:Landroid/net/Uri;
++
++    return-void
++.end method
++
++.method private constructor <init>()V
++    .registers 1
++
++    .line 25
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++.method private static app()Landroid/content/Context;
++    .registers 4
++
++    const/4 v0, 0x0
++
++    .line 56
++    :try_start_1
++    const-string v1, "android.app.ActivityThread"
++
++    invoke-static {v1}, Ljava/lang/Class;->forName(Ljava/lang/String;)Ljava/lang/Class;
++
++    move-result-object v1
++
++    const-string v2, "currentApplication"
++
++    const/4 v3, 0x0
++
++    new-array v3, v3, [Ljava/lang/Class;
++
++    invoke-virtual {v1, v2, v0}, Ljava/lang/Class;->getMethod(Ljava/lang/String;[Ljava/lang/Class;)Ljava/lang/reflect/Method;
++
++    move-result-object v1
++
++    invoke-virtual {v1, v0, v0}, Ljava/lang/reflect/Method;->invoke(Ljava/lang/Object;[Ljava/lang/Object;)Ljava/lang/Object;
++
++    move-result-object v1
++
++    check-cast v1, Landroid/app/Application;
++    :try_end_16
++    .catchall {:try_start_1 .. :try_end_16} :catchall_17
++
++    return-object v1
++
++    :catchall_17
++    return-object v0
++.end method
++
++.method public static retry(Lcom/samsung/android/gallery/module/story/shorts/GenResult;Landroid/os/Bundle;)Lcom/samsung/android/gallery/module/story/shorts/GenResult;
++    .registers 12
++
++    .line 29
++    const-string v0, "llm_model"
++
++    const-string v1, "UN1CA_SHORTS"
++
++    .line 0
++    const-string v2, "fallback result code "
++
++    const-string v3, "Samsung Shorts plan failed (code "
++
++    if-eqz p0, :cond_b5
++
++    .line 29
++    :try_start_a
++    iget-boolean v4, p0, Lcom/samsung/android/gallery/module/story/shorts/GenResult;->success:Z
++
++    if-nez v4, :cond_b5
++
++    if-nez p1, :cond_12
++
++    goto/16 :goto_b5
++
++    .line 30
++    :cond_12
++    iget v4, p0, Lcom/samsung/android/gallery/module/story/shorts/GenResult;->resultCode:I
++
++    const/16 v5, -0x64
++
++    if-gt v4, v5, :cond_b5
++
++    const/16 v5, -0xc7
++
++    if-lt v4, v5, :cond_b5
++
++    .line 31
++    invoke-virtual {p1, v0}, Landroid/os/Bundle;->containsKey(Ljava/lang/String;)Z
++
++    move-result v5
++
++    if-eqz v5, :cond_24
++
++    goto/16 :goto_b5
++
++    .line 32
++    :cond_24
++    invoke-static {}, Lcom/rezoss/shorts/ShortsFallback;->app()Landroid/content/Context;
++
++    move-result-object v5
++
++    if-nez v5, :cond_2c
++
++    goto/16 :goto_b5
++
++    .line 34
++    :cond_2c
++    invoke-virtual {v5}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object v6
++
++    sget-object v7, Lcom/rezoss/shorts/ShortsFallback;->BACKEND:Landroid/net/Uri;
++
++    const-string v8, "config"
++
++    const/4 v9, 0x0
++
++    invoke-virtual {v6, v7, v8, v9, v9}, Landroid/content/ContentResolver;->call(Landroid/net/Uri;Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;)Landroid/os/Bundle;
++
++    move-result-object v6
++
++    if-eqz v6, :cond_b5
++
++    .line 35
++    const-string v7, "enabled"
++
++    invoke-virtual {v6, v7}, Landroid/os/Bundle;->getBoolean(Ljava/lang/String;)Z
++
++    move-result v6
++
++    if-nez v6, :cond_44
++
++    goto :goto_b5
++
++    .line 36
++    :cond_44
++    new-instance v6, Landroid/os/Bundle;
++
++    invoke-direct {v6, p1}, Landroid/os/Bundle;-><init>(Landroid/os/Bundle;)V
++
++    .line 37
++    const-string p1, "vertex_3.5_flash"
++
++    invoke-virtual {v6, v0, p1}, Landroid/os/Bundle;->putString(Ljava/lang/String;Ljava/lang/String;)V
++
++    .line 38
++    new-instance p1, Ljava/lang/StringBuilder;
++
++    invoke-direct {p1, v3}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++
++    invoke-virtual {p1, v4}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    const-string v0, "); trying UN1CA AI backend"
++
++    invoke-virtual {p1, v0}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-static {v1, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++
++    .line 39
++    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
++
++    move-result-wide v3
++
++    .line 40
++    invoke-virtual {v5}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
++
++    move-result-object p1
++
++    const-string v0, "com.samsung.storygenprovider"
++
++    const-string v5, "veproject_ondemand"
++
++    invoke-virtual {p1, v0, v5, v9, v6}, Landroid/content/ContentResolver;->call(Ljava/lang/String;Ljava/lang/String;Ljava/lang/String;Landroid/os/Bundle;)Landroid/os/Bundle;
++
++    move-result-object p1
++
++    if-nez p1, :cond_7a
++
++    .line 42
++    const-string p1, "fallback returned nothing"
++
++    invoke-static {v1, p1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
++
++    return-object p0
++
++    .line 45
++    :cond_7a
++    new-instance v0, Lcom/samsung/android/gallery/module/story/shorts/GenResult;
++
++    invoke-direct {v0, p1}, Lcom/samsung/android/gallery/module/story/shorts/GenResult;-><init>(Landroid/os/Bundle;)V
++
++    .line 46
++    new-instance p1, Ljava/lang/StringBuilder;
++
++    invoke-direct {p1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++
++    iget v2, v0, Lcom/samsung/android/gallery/module/story/shorts/GenResult;->resultCode:I
++
++    invoke-virtual {p1, v2}, Ljava/lang/StringBuilder;->append(I)Ljava/lang/StringBuilder;
++
++    const-string v2, " in "
++
++    invoke-virtual {p1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-static {}, Ljava/lang/System;->currentTimeMillis()J
++
++    move-result-wide v5
++
++    sub-long/2addr v5, v3
++
++    invoke-virtual {p1, v5, v6}, Ljava/lang/StringBuilder;->append(J)Ljava/lang/StringBuilder;
++
++    const-string v2, " ms"
++
++    invoke-virtual {p1, v2}, Ljava/lang/StringBuilder;->append(Ljava/lang/String;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {p1}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-static {v1, p1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    :try_end_a2
++    .catchall {:try_start_a .. :try_end_a2} :catchall_a3
++
++    return-object v0
++
++    :catchall_a3
++    move-exception p1
++
++    .line 49
++    new-instance v0, Ljava/lang/StringBuilder;
++
++    const-string v2, "fallback failed: "
++
++    invoke-direct {v0, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
++
++    invoke-virtual {v0, p1}, Ljava/lang/StringBuilder;->append(Ljava/lang/Object;)Ljava/lang/StringBuilder;
++
++    invoke-virtual {v0}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
++
++    move-result-object p1
++
++    invoke-static {v1, p1}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;)I
++
++    :cond_b5
++    :goto_b5
++    return-object p0
++.end method

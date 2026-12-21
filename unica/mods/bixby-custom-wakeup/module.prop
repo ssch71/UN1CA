@@ -1,0 +1,5 @@
+id=bixby-custom-wakeup
+name=Bixby custom wake-up phrase for all languages
+version=1
+author=rezoss_reza
+description=Ships the en-US custom wake-up models and hooks the Bixby agent so "Create wake-up phrase" works in every country and Bixby language

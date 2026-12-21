@@ -89,4 +89,73 @@ replace(settings, '                        onClick = onCheckUpdate,\n           
     <string name="unica_original_repository">Original GitHub repository</string>
 </resources>
 ''')
-print('Applied UN1CA Settings bridge, global master state and upstream About credits')
+# The master preference controls the started service as well as processing.
+effect_prefs = app / 'java/com/llsl/viper4android/effect/EffectPrefs.kt'
+replace(effect_prefs, '''    repository.editPreferences { prefs ->
+        for (pref in EFFECT_PREFS) {
+            when (pref) {''', '''    repository.editPreferences { prefs ->
+        for (pref in EFFECT_PREFS) {
+            // Profile saves must never change the global master switch.
+            if (pref === Effects.masterEnable) continue
+            when (pref) {''')
+replace(service, '''            val intent =
+                Intent(context, ViperService::class.java).apply {
+                    action = ACTION_TOGGLE_MASTER
+                    putExtra(EXTRA_MASTER_ENABLED, enabled)
+                }
+            context.startForegroundService(intent)''', '''            if (!enabled) {
+                context.stopService(Intent(context, ViperService::class.java))
+                return
+            }
+            val intent =
+                Intent(context, ViperService::class.java).apply {
+                    action = ACTION_TOGGLE_MASTER
+                    putExtra(EXTRA_MASTER_ENABLED, true)
+                }
+            context.startForegroundService(intent)''')
+boot = app / 'java/com/llsl/viper4android/receiver/BootCompletedReceiver.kt'
+replace(boot, '        if (!autoStart) return', '''        val masterEnabled =
+            runBlocking {
+                repository.getBooleanPreference(ViperRepository.PREF_MASTER_ENABLE).first()
+            }
+        if (!autoStart || !masterEnabled) return''')
+activity = app / 'java/com/llsl/viper4android/ui/MainActivity.kt'
+replace(activity, '        ViperService.startService(this)\n', '')
+viewmodel = app / 'java/com/llsl/viper4android/ui/screens/main/MainViewModel.kt'
+replace(viewmodel, '                bindToService()\n', '')
+replace(viewmodel, '''                    .collect { enabled ->
+                        uiState.update { it.copy(masterEnable = enabled) }
+                    }''', '''                    .collect { enabled ->
+                        uiState.update { it.copy(masterEnable = enabled) }
+                        if (enabled) {
+                            ViperService.startService(getApplication())
+                            if (!serviceBound) bindToService()
+                        } else if (serviceBound) {
+                            getApplication<Application>().unbindService(serviceConnection)
+                            serviceBound = false
+                            viperService = null
+                        }
+                    }''')
+replace(viewmodel, '''                    serviceBound = false
+                }
+            }
+
+        init {''', '''                }
+            }
+
+        init {''')
+replace(viewmodel, '''            getApplication<Application>().bindService(
+                intent,
+                serviceConnection,
+                Context.BIND_AUTO_CREATE,
+            )''', '''            serviceBound = getApplication<Application>().bindService(
+                intent,
+                serviceConnection,
+                0,
+            )''')
+replace(viewmodel, '''            applyPref(Effects.masterEnable, enabled)
+            dispatchFullState()''', '''            viewModelScope.launch {
+                repository.setBooleanPreference(PREF_MASTER_ENABLE, enabled)
+                ViperService.toggleMaster(getApplication(), enabled)
+            }''')
+print('Applied UN1CA Settings bridge and master-controlled service lifecycle')

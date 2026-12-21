@@ -1,23 +1,24 @@
 Subject: [PATCH] Preserve scoped S26U model headers in One UI 9.5 SIVS
 
---- a/smali/i5/b.smali
-+++ b/smali/i5/b.smali
+--- a/smali/j5/b.smali
++++ b/smali/j5/b.smali
 @@ -153,7 +153,7 @@
-
+ 
      move-result-object v3
-
+ 
 -    sget-object v4, Landroid/os/Build;->MODEL:Ljava/lang/String;
 +    const-string v4, "SM-S948B"
-
+ 
      invoke-static {v4}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
-
---- a/smali/t5/g.smali
-+++ b/smali/t5/g.smali
+ 
+--- a/smali/u5/g.smali
++++ b/smali/u5/g.smali
 @@ -248,7 +248,7 @@
-
+ 
      move-result-object v3
-
+ 
 -    sget-object v4, Landroid/os/Build;->MODEL:Ljava/lang/String;
 +    const-string v4, "SM-S948B"
-
+ 
      invoke-static {v4}, Ljava/lang/String;->valueOf(Ljava/lang/Object;)Ljava/lang/String;
+ 

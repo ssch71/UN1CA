@@ -3,8 +3,8 @@ Subject: [PATCH] Recheck unsupported short-message language using bounded contex
 Two additional locals retain the original list and context. Preserve native
 normalization, fallback, loop and downstream language support checks.
 
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/utils/LanguageDetector.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/utils/LanguageDetector.smali
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/utils/LanguageDetector.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/utils/LanguageDetector.smali
 @@ -483,7 +483,7 @@
  .end method
  

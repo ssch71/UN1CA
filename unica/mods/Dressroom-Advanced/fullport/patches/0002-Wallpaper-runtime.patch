@@ -2406,7 +2406,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method constructor <init>(Landroid/os/Handler;)V
 +    .registers 2
 +
-+    .line 279
++    .line 283
 +    invoke-direct {p0, p1}, Landroid/database/ContentObserver;-><init>(Landroid/os/Handler;)V
 +
 +    return-void
@@ -2417,40 +2417,40 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method public onChange(Z)V
 +    .registers 4
 +
-+    .line 281
++    .line 285
 +    const-class p1, Ldev/denver/dressroomadvanced/NativeWallpaper;
 +
 +    monitor-enter p1
 +
-+    .line 282
++    .line 286
 +    :try_start_3
 +    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfgetprofile()Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +
 +    move-result-object v0
 +
-+    .line 283
++    .line 287
 +    const/4 v1, 0x0
 +
 +    invoke-static {v1}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfputprofile(Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;)V
 +
-+    .line 284
++    .line 288
 +    const-string v1, ""
 +
 +    invoke-static {v1}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfputrequestedProfile(Ljava/lang/String;)V
 +
-+    .line 285
++    .line 289
 +    if-eqz v0, :cond_15
 +
 +    invoke-virtual {v0}, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->recycle()V
 +
-+    .line 286
++    .line 290
 +    :cond_15
 +    monitor-exit p1
 +
-+    .line 287
++    .line 291
 +    return-void
 +
-+    .line 286
++    .line 290
 +    :catchall_17
 +    move-exception v0
 +
@@ -2462,7 +2462,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.end method
 --- /dev/null
 +++ b/smali_classes4/dev/denver/dressroomadvanced/NativeWallpaper$2.smali
-@@ -0,0 +1,67 @@
+@@ -0,0 +1,124 @@
 +.class Ldev/denver/dressroomadvanced/NativeWallpaper$2;
 +.super Landroid/content/BroadcastReceiver;
 +.source "NativeWallpaper.java"
@@ -2483,7 +2483,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method constructor <init>()V
 +    .registers 1
 +
-+    .line 294
++    .line 301
 +    invoke-direct {p0}, Landroid/content/BroadcastReceiver;-><init>()V
 +
 +    return-void
@@ -2492,9 +2492,66 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +# virtual methods
 +.method public onReceive(Landroid/content/Context;Landroid/content/Intent;)V
-+    .registers 3
++    .registers 5
 +
-+    .line 296
++    .line 303
++    const-string p1, "android.intent.action.USER_UNLOCKED"
++
++    invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
++
++    move-result-object v0
++
++    invoke-virtual {p1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p1
++
++    if-eqz p1, :cond_27
++
++    .line 304
++    const-class p1, Ldev/denver/dressroomadvanced/NativeWallpaper;
++
++    monitor-enter p1
++
++    .line 305
++    :try_start_f
++    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfgetprofile()Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
++
++    move-result-object p2
++
++    if-nez p2, :cond_1f
++
++    const-string p2, ""
++
++    invoke-static {p2}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfputrequestedProfile(Ljava/lang/String;)V
++
++    const-wide/16 v0, 0x0
++
++    invoke-static {v0, v1}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfputretryAfter(J)V
++
++    .line 306
++    :cond_1f
++    monitor-exit p1
++    :try_end_20
++    .catchall {:try_start_f .. :try_end_20} :catchall_24
++
++    .line 307
++    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$smscheduleRedraw()V
++
++    goto :goto_44
++
++    .line 306
++    :catchall_24
++    move-exception p2
++
++    :try_start_25
++    monitor-exit p1
++    :try_end_26
++    .catchall {:try_start_25 .. :try_end_26} :catchall_24
++
++    throw p2
++
++    .line 308
++    :cond_27
 +    const-string p1, "android.intent.action.SCREEN_OFF"
 +
 +    invoke-virtual {p2}, Landroid/content/Intent;->getAction()Ljava/lang/String;
@@ -2505,19 +2562,19 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result p1
 +
-+    if-eqz p1, :cond_10
++    if-eqz p1, :cond_37
 +
 +    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$smstopSensor()V
 +
-+    goto :goto_1d
++    goto :goto_44
 +
-+    .line 297
-+    :cond_10
++    .line 309
++    :cond_37
 +    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfgetprofile()Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +
 +    move-result-object p1
 +
-+    if-eqz p1, :cond_1d
++    if-eqz p1, :cond_44
 +
 +    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfgetappContext()Landroid/content/Context;
 +
@@ -2525,9 +2582,9 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-static {p1}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$smstartSensor(Landroid/content/Context;)V
 +
-+    .line 298
-+    :cond_1d
-+    :goto_1d
++    .line 310
++    :cond_44
++    :goto_44
 +    return-void
 +.end method
 --- /dev/null
@@ -2556,7 +2613,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method constructor <init>()V
 +    .registers 1
 +
-+    .line 428
++    .line 452
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
 +    return-void
@@ -2567,14 +2624,14 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method public onAccuracyChanged(Landroid/hardware/Sensor;I)V
 +    .registers 3
 +
-+    .line 441
++    .line 465
 +    return-void
 +.end method
 +
 +.method public onSensorChanged(Landroid/hardware/SensorEvent;)V
 +    .registers 3
 +
-+    .line 430
++    .line 454
 +    if-eqz p1, :cond_40
 +
 +    iget-object v0, p1, Landroid/hardware/SensorEvent;->values:[F
@@ -2589,7 +2646,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_40
 +
-+    .line 434
++    .line 458
 +    :cond_d
 +    :try_start_d
 +    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfgettracker()Ldev/denver/dressroomadvanced/TiltTracker;
@@ -2602,7 +2659,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result p1
 +
-+    .line 435
++    .line 459
 +    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfgettracker()Ldev/denver/dressroomadvanced/TiltTracker;
 +
 +    move-result-object v0
@@ -2613,7 +2670,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-static {v0}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfputtiltX(F)V
 +
-+    .line 436
++    .line 460
 +    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfgettracker()Ldev/denver/dressroomadvanced/TiltTracker;
 +
 +    move-result-object v0
@@ -2624,12 +2681,12 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-static {v0}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfputtiltY(F)V
 +
-+    .line 437
++    .line 461
 +    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->-$$Nest$sfgetprofile()Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +
 +    move-result-object v0
 +
-+    .line 438
++    .line 462
 +    if-eqz p1, :cond_3e
 +
 +    if-eqz v0, :cond_3e
@@ -2644,7 +2701,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_3e
 +
-+    .line 439
++    .line 463
 +    :catch_3d
 +    move-exception p1
 +
@@ -2652,10 +2709,10 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    :goto_3e
 +    nop
 +
-+    .line 440
++    .line 464
 +    return-void
 +
-+    .line 430
++    .line 454
 +    :cond_40
 +    :goto_40
 +    return-void
@@ -2766,8 +2823,47 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.end method
 --- /dev/null
 +++ b/smali_classes4/dev/denver/dressroomadvanced/NativeWallpaper$6.smali
-@@ -0,0 +1,44 @@
+@@ -0,0 +1,36 @@
 +.class public final synthetic Ldev/denver/dressroomadvanced/NativeWallpaper$6;
++.super Ljava/lang/Object;
++.source "D8$$SyntheticClass"
++
++# interfaces
++.implements Ljava/lang/Runnable;
++
++
++# annotations
++.annotation runtime Lcom/android/tools/r8/annotations/LambdaMethod;
++    holder = "Ldev/denver/dressroomadvanced/NativeWallpaper;"
++    method = "scheduleRedraw"
++    proto = "()V"
++.end annotation
++
++
++# direct methods
++.method public synthetic constructor <init>()V
++    .registers 1
++
++    .line 0
++    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
++
++    return-void
++.end method
++
++
++# virtual methods
++.method public final run()V
++    .registers 1
++
++    .line 0
++    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->$r8$lambda$abPqj0CXDQ6A07nBZmIiza8NSwk()V
++
++    return-void
++.end method
+--- /dev/null
++++ b/smali_classes4/dev/denver/dressroomadvanced/NativeWallpaper$7.smali
+@@ -0,0 +1,44 @@
++.class public final synthetic Ldev/denver/dressroomadvanced/NativeWallpaper$7;
 +.super Ljava/lang/Object;
 +.source "D8$$SyntheticClass"
 +
@@ -2794,7 +2890,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .line 0
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
-+    iput-object p1, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$6;->f$0:Landroid/content/Context;
++    iput-object p1, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$7;->f$0:Landroid/content/Context;
 +
 +    return-void
 +.end method
@@ -2805,16 +2901,16 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .registers 2
 +
 +    .line 0
-+    iget-object v0, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$6;->f$0:Landroid/content/Context;
++    iget-object v0, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$7;->f$0:Landroid/content/Context;
 +
 +    invoke-static {v0}, Ldev/denver/dressroomadvanced/NativeWallpaper;->lambda$requestProfile$2(Landroid/content/Context;)V
 +
 +    return-void
 +.end method
 --- /dev/null
-+++ b/smali_classes4/dev/denver/dressroomadvanced/NativeWallpaper$7.smali
++++ b/smali_classes4/dev/denver/dressroomadvanced/NativeWallpaper$8.smali
 @@ -0,0 +1,38 @@
-+.class public final synthetic Ldev/denver/dressroomadvanced/NativeWallpaper$7;
++.class public final synthetic Ldev/denver/dressroomadvanced/NativeWallpaper$8;
 +.super Ljava/lang/Object;
 +.source "D8$$SyntheticClass"
 +
@@ -2853,9 +2949,9 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    return-object p1
 +.end method
 --- /dev/null
-+++ b/smali_classes4/dev/denver/dressroomadvanced/NativeWallpaper$8.smali
++++ b/smali_classes4/dev/denver/dressroomadvanced/NativeWallpaper$9.smali
 @@ -0,0 +1,36 @@
-+.class public final synthetic Ldev/denver/dressroomadvanced/NativeWallpaper$8;
++.class public final synthetic Ldev/denver/dressroomadvanced/NativeWallpaper$9;
 +.super Ljava/lang/Object;
 +.source "D8$$SyntheticClass"
 +
@@ -2928,17 +3024,17 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method constructor <init>(IILdev/denver/dressroomadvanced/NativeWallpaper$Pass;)V
 +    .registers 4
 +
-+    .line 103
++    .line 107
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
-+    .line 104
++    .line 108
 +    iput p1, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->which:I
 +
 +    iput p2, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->wallpaper:I
 +
 +    iput-object p3, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->previous:Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;
 +
-+    .line 105
++    .line 109
 +    return-void
 +.end method
 --- /dev/null
@@ -2978,24 +3074,24 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method constructor <init>(IILjava/lang/String;Landroid/graphics/Bitmap;Ldev/denver/dressroomadvanced/DepthMesh;F)V
 +    .registers 7
 +
-+    .line 86
++    .line 90
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
-+    .line 87
++    .line 91
 +    iput p1, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->wallpaper:I
 +
 +    iput p2, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->orientation:I
 +
 +    iput-object p3, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->digest:Ljava/lang/String;
 +
-+    .line 88
++    .line 92
 +    iput-object p4, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->mask:Landroid/graphics/Bitmap;
 +
 +    iput-object p5, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->liveMesh:Ldev/denver/dressroomadvanced/DepthMesh;
 +
 +    iput p6, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->strength:F
 +
-+    .line 89
++    .line 93
 +    return-void
 +.end method
 +
@@ -3004,7 +3100,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method recycle()V
 +    .registers 2
 +
-+    .line 91
++    .line 95
 +    iget-object v0, p0, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->mask:Landroid/graphics/Bitmap;
 +
 +    invoke-virtual {v0}, Landroid/graphics/Bitmap;->isRecycled()Z
@@ -3017,13 +3113,13 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
 +
-+    .line 92
++    .line 96
 +    :cond_d
 +    return-void
 +.end method
 --- /dev/null
 +++ b/smali_classes4/dev/denver/dressroomadvanced/NativeWallpaper.smali
-@@ -0,0 +1,3613 @@
+@@ -0,0 +1,3722 @@
 +.class public final Ldev/denver/dressroomadvanced/NativeWallpaper;
 +.super Ljava/lang/Object;
 +.source "NativeWallpaper.java"
@@ -3044,6 +3140,8 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.field private static final MAX_PIXELS:I = 0x800000
 +
 +.field private static final MAX_TILT_SHIFT:F = 0.025f
++
++.field private static final RETRY_DELAY_MS:J = 0x1388L
 +
 +.field private static final SETTINGS:Landroid/net/Uri;
 +
@@ -3092,6 +3190,8 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .end annotation
 +.end field
 +
++.field private static volatile loadFailed:Z
++
 +.field private static final loader:Ljava/util/concurrent/ExecutorService;
 +
 +.field private static final main:Landroid/os/Handler;
@@ -3118,6 +3218,8 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +.field private static requestedProfile:Ljava/lang/String;
 +
++.field private static retryAfter:J
++
 +.field private static final sensorListener:Landroid/hardware/SensorEventListener;
 +
 +.field private static sensorManager:Landroid/hardware/SensorManager;
@@ -3140,6 +3242,14 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +
 +# direct methods
++.method public static synthetic $r8$lambda$abPqj0CXDQ6A07nBZmIiza8NSwk()V
++    .registers 0
++
++    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->scheduleRedraw()V
++
++    return-void
++.end method
++
 +.method static bridge synthetic -$$Nest$sfgetappContext()Landroid/content/Context;
 +    .registers 1
 +
@@ -3176,6 +3286,14 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .registers 1
 +
 +    sput-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->requestedProfile:Ljava/lang/String;
++
++    return-void
++.end method
++
++.method static bridge synthetic -$$Nest$sfputretryAfter(J)V
++    .registers 2
++
++    sput-wide p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->retryAfter:J
 +
 +    return-void
 +.end method
@@ -3274,9 +3392,9 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->main:Landroid/os/Handler;
 +
 +    .line 49
-+    new-instance v0, Ldev/denver/dressroomadvanced/NativeWallpaper$7;
++    new-instance v0, Ldev/denver/dressroomadvanced/NativeWallpaper$8;
 +
-+    invoke-direct {v0}, Ldev/denver/dressroomadvanced/NativeWallpaper$7;-><init>()V
++    invoke-direct {v0}, Ldev/denver/dressroomadvanced/NativeWallpaper$8;-><init>()V
 +
 +    invoke-static {v0}, Ljava/util/concurrent/Executors;->newSingleThreadExecutor(Ljava/util/concurrent/ThreadFactory;)Ljava/util/concurrent/ExecutorService;
 +
@@ -3305,7 +3423,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->requestedProfile:Ljava/lang/String;
 +
-+    .line 70
++    .line 74
 +    new-instance v0, Landroid/graphics/Paint;
 +
 +    const/4 v1, 0x3
@@ -3314,28 +3432,28 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutoutPaint:Landroid/graphics/Paint;
 +
-+    .line 71
++    .line 75
 +    new-instance v0, Landroid/graphics/Paint;
 +
 +    invoke-direct {v0, v1}, Landroid/graphics/Paint;-><init>(I)V
 +
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->maskPaint:Landroid/graphics/Paint;
 +
-+    .line 72
++    .line 76
 +    new-instance v0, Landroid/graphics/Paint;
 +
 +    invoke-direct {v0, v1}, Landroid/graphics/Paint;-><init>(I)V
 +
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->meshPaint:Landroid/graphics/Paint;
 +
-+    .line 73
-+    new-instance v0, Ldev/denver/dressroomadvanced/NativeWallpaper$8;
++    .line 77
++    new-instance v0, Ldev/denver/dressroomadvanced/NativeWallpaper$9;
 +
-+    invoke-direct {v0}, Ldev/denver/dressroomadvanced/NativeWallpaper$8;-><init>()V
++    invoke-direct {v0}, Ldev/denver/dressroomadvanced/NativeWallpaper$9;-><init>()V
 +
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->settled:Ljava/lang/Runnable;
 +
-+    .line 75
++    .line 79
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->maskPaint:Landroid/graphics/Paint;
 +
 +    new-instance v1, Landroid/graphics/PorterDuffXfermode;
@@ -3346,7 +3464,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v0, v1}, Landroid/graphics/Paint;->setXfermode(Landroid/graphics/Xfermode;)Landroid/graphics/Xfermode;
 +
-+    .line 428
++    .line 452
 +    new-instance v0, Ldev/denver/dressroomadvanced/NativeWallpaper$3;
 +
 +    invoke-direct {v0}, Ldev/denver/dressroomadvanced/NativeWallpaper$3;-><init>()V
@@ -3359,7 +3477,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method private constructor <init>()V
 +    .registers 1
 +
-+    .line 108
++    .line 112
 +    invoke-direct {p0}, Ljava/lang/Object;-><init>()V
 +
 +    return-void
@@ -3372,7 +3490,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    monitor-enter v0
 +
-+    .line 487
++    .line 511
 +    :try_start_3
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->clients:Ljava/util/LinkedHashMap;
 +
@@ -3384,12 +3502,12 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    check-cast v1, Ldev/denver/dressroomadvanced/WallpaperMotionChannel$Sink;
 +
-+    .line 488
++    .line 512
 +    if-eqz v1, :cond_12
 +
 +    invoke-virtual {v1}, Ldev/denver/dressroomadvanced/WallpaperMotionChannel$Sink;->close()V
 +
-+    .line 489
++    .line 513
 +    :cond_12
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->clients:Ljava/util/LinkedHashMap;
 +
@@ -3425,7 +3543,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v1}, Ldev/denver/dressroomadvanced/WallpaperMotionChannel$Sink;->close()V
 +
-+    .line 490
++    .line 514
 +    :cond_34
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->clients:Ljava/util/LinkedHashMap;
 +
@@ -3433,7 +3551,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v1, v2, p0}, Ljava/util/LinkedHashMap;->put(Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;
 +
-+    .line 491
++    .line 515
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->latest:[Ldev/denver/dressroomadvanced/WallpaperMotionPacket$Frame;
 +
 +    array-length v2, v1
@@ -3454,18 +3572,18 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_3f
 +
-+    .line 492
++    .line 516
 +    :cond_4b
 +    invoke-virtual {p0}, Ldev/denver/dressroomadvanced/WallpaperMotionChannel$Sink;->signal()V
 +    :try_end_4e
 +    .catchall {:try_start_3 .. :try_end_4e} :catchall_50
 +
-+    .line 493
++    .line 517
 +    monitor-exit v0
 +
 +    return-void
 +
-+    .line 486
++    .line 510
 +    :catchall_50
 +    move-exception p0
 +
@@ -3480,7 +3598,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method public static begin(Ljava/lang/Object;)V
 +    .registers 8
 +
-+    .line 111
++    .line 115
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->pass:Ljava/lang/ThreadLocal;
 +
 +    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->get()Ljava/lang/Object;
@@ -3489,7 +3607,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    check-cast v0, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;
 +
-+    .line 112
++    .line 116
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->pass:Ljava/lang/ThreadLocal;
 +
 +    new-instance v2, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;
@@ -3502,7 +3620,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v1, v2}, Ljava/lang/ThreadLocal;->set(Ljava/lang/Object;)V
 +
-+    .line 114
++    .line 118
 +    :try_start_14
 +    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
@@ -3528,7 +3646,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result v1
 +
-+    .line 115
++    .line 119
 +    and-int/lit8 v2, v1, 0x2
 +
 +    const/4 v3, 0x2
@@ -3542,7 +3660,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    or-int/2addr v1, v3
 +
-+    .line 116
++    .line 120
 +    :goto_35
 +    and-int/lit8 v2, v1, 0x3
 +
@@ -3550,7 +3668,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 117
++    .line 121
 +    :cond_3a
 +    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
@@ -3572,7 +3690,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    check-cast v2, Landroid/content/Context;
 +
-+    .line 118
++    .line 122
 +    invoke-virtual {p0}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
 +    move-result-object v3
@@ -3597,7 +3715,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result v3
 +
-+    .line 119
++    .line 123
 +    invoke-static {v2}, Landroid/app/WallpaperManager;->getInstance(Landroid/content/Context;)Landroid/app/WallpaperManager;
 +
 +    move-result-object v4
@@ -3606,7 +3724,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result v3
 +
-+    .line 120
++    .line 124
 +    invoke-virtual {v2}, Landroid/content/Context;->getResources()Landroid/content/res/Resources;
 +
 +    move-result-object v4
@@ -3617,7 +3735,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    iget v4, v4, Landroid/content/res/Configuration;->orientation:I
 +
-+    .line 121
++    .line 125
 +    sget-object v5, Ldev/denver/dressroomadvanced/NativeWallpaper;->pass:Ljava/lang/ThreadLocal;
 +
 +    new-instance v6, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;
@@ -3626,7 +3744,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v5, v6}, Ljava/lang/ThreadLocal;->set(Ljava/lang/Object;)V
 +
-+    .line 122
++    .line 126
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->liveEngine:Ljava/lang/ref/WeakReference;
 +
 +    invoke-virtual {v0}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
@@ -3641,35 +3759,35 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->liveEngine:Ljava/lang/ref/WeakReference;
 +
-+    .line 123
++    .line 127
 +    :cond_91
 +    if-ltz v3, :cond_99
 +
-+    .line 124
++    .line 128
 +    invoke-static {v2}, Ldev/denver/dressroomadvanced/NativeWallpaper;->prepareContext(Landroid/content/Context;)V
 +
-+    .line 125
++    .line 129
 +    invoke-static {v2, v3, v4}, Ldev/denver/dressroomadvanced/NativeWallpaper;->requestProfile(Landroid/content/Context;II)V
 +    :try_end_99
 +    .catch Ljava/lang/ReflectiveOperationException; {:try_start_14 .. :try_end_99} :catch_9a
 +    .catch Ljava/lang/RuntimeException; {:try_start_14 .. :try_end_99} :catch_9a
 +
-+    .line 129
++    .line 133
 +    :cond_99
 +    goto :goto_a2
 +
-+    .line 127
++    .line 131
 +    :catch_9a
 +    move-exception p0
 +
-+    .line 128
++    .line 132
 +    const-string v0, "Dressroom-Advanced"
 +
 +    const-string v1, "Wallpaper frame identity unavailable"
 +
 +    invoke-static {v0, v1, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 +
-+    .line 130
++    .line 134
 +    :goto_a2
 +    return-void
 +.end method
@@ -3677,7 +3795,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method public static bitmap(Landroid/graphics/Canvas;Landroid/graphics/drawable/Drawable;)V
 +    .registers 23
 +
-+    .line 141
++    .line 145
 +    move-object/from16 v0, p0
 +
 +    move-object/from16 v1, p1
@@ -3690,7 +3808,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    check-cast v2, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;
 +
-+    .line 142
++    .line 146
 +    if-eqz v2, :cond_1c
 +
 +    iget-boolean v3, v2, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->captured:Z
@@ -3703,13 +3821,13 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    if-eqz v0, :cond_1c
 +
-+    .line 143
++    .line 147
 +    invoke-static {v2, v0}, Ldev/denver/dressroomadvanced/NativeWallpaper;->shiftForeground(Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;Landroid/graphics/Canvas;)V
 +
-+    .line 144
++    .line 148
 +    return-void
 +
-+    .line 146
++    .line 150
 +    :cond_1c
 +    if-eqz v2, :cond_161
 +
@@ -3725,11 +3843,11 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto/16 :goto_161
 +
-+    .line 147
++    .line 151
 +    :cond_2a
 +    iput-object v1, v2, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->background:Landroid/graphics/drawable/Drawable;
 +
-+    .line 149
++    .line 153
 +    const/4 v3, 0x1
 +
 +    :try_start_2d
@@ -3737,18 +3855,18 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-direct {v4}, Landroid/graphics/Matrix;-><init>()V
 +
-+    .line 150
++    .line 154
 +    invoke-virtual {v0, v4}, Landroid/graphics/Canvas;->getMatrix(Landroid/graphics/Matrix;)V
 +
-+    .line 151
++    .line 155
 +    const/16 v5, 0x9
 +
 +    new-array v5, v5, [F
 +
-+    .line 152
++    .line 156
 +    invoke-virtual {v4, v5}, Landroid/graphics/Matrix;->getValues([F)V
 +
-+    .line 153
++    .line 157
 +    aget v6, v5, v3
 +
 +    const/4 v7, 0x0
@@ -3791,7 +3909,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    if-nez v6, :cond_155
 +
-+    .line 154
++    .line 158
 +    invoke-virtual {v0}, Landroid/graphics/Canvas;->getWidth()I
 +
 +    move-result v6
@@ -3806,21 +3924,21 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto/16 :goto_155
 +
-+    .line 155
++    .line 159
 +    :cond_70
 +    iput-object v4, v2, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->imageMatrix:Landroid/graphics/Matrix;
 +
-+    .line 156
++    .line 160
 +    sget-object v4, Ldev/denver/dressroomadvanced/NativeWallpaper;->profile:Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +
-+    .line 158
++    .line 162
 +    const-class v6, Ldev/denver/dressroomadvanced/NativeWallpaper;
 +
 +    monitor-enter v6
 +    :try_end_77
 +    .catch Ljava/lang/RuntimeException; {:try_start_2d .. :try_end_77} :catch_156
 +
-+    .line 159
++    .line 163
 +    const/4 v8, 0x0
 +
 +    if-eqz v4, :cond_d2
@@ -3842,7 +3960,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    iget v9, v4, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->orientation:I
 +
-+    .line 161
++    .line 165
 +    sget-object v10, Ldev/denver/dressroomadvanced/NativeWallpaper;->appContext:Landroid/content/Context;
 +
 +    if-nez v10, :cond_90
@@ -3873,7 +3991,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    iget-object v1, v4, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->mask:Landroid/graphics/Bitmap;
 +
-+    .line 163
++    .line 167
 +    invoke-virtual {v1}, Landroid/graphics/Bitmap;->getWidth()I
 +
 +    move-result v1
@@ -3890,7 +4008,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    iget-object v1, v4, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->mask:Landroid/graphics/Bitmap;
 +
-+    .line 164
++    .line 168
 +    invoke-virtual {v1}, Landroid/graphics/Bitmap;->getHeight()I
 +
 +    move-result v1
@@ -3911,7 +4029,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sub-double/2addr v9, v11
 +
-+    .line 163
++    .line 167
 +    invoke-static {v9, v10}, Ljava/lang/Math;->abs(D)D
 +
 +    move-result-wide v9
@@ -3926,23 +4044,23 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_d3
 +
-+    .line 165
++    .line 169
 +    :catchall_cf
 +    move-exception v0
 +
 +    goto/16 :goto_153
 +
-+    .line 163
++    .line 167
 +    :cond_d2
 +    move v1, v8
 +
-+    .line 165
++    .line 169
 +    :goto_d3
 +    monitor-exit v6
 +    :try_end_d4
 +    .catchall {:try_start_7a .. :try_end_d4} :catchall_cf
 +
-+    .line 167
++    .line 171
 +    if-eqz v4, :cond_103
 +
 +    :try_start_d6
@@ -3950,7 +4068,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    if-eqz v6, :cond_103
 +
-+    .line 170
++    .line 174
 +    iget v6, v4, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->strength:F
 +
 +    const v9, 0x3d3851ec    # 0.045f
@@ -3963,7 +4081,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    mul-float/2addr v6, v4
 +
-+    .line 171
++    .line 175
 +    if-eqz v1, :cond_eb
 +
 +    sget v4, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltX:F
@@ -3975,7 +4093,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    :cond_eb
 +    move v4, v7
 +
-+    .line 172
++    .line 176
 +    :goto_ec
 +    if-eqz v1, :cond_fe
 +
@@ -3999,7 +4117,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    div-float v7, v1, v6
 +
-+    .line 173
++    .line 177
 +    :cond_fe
 +    move/from16 v19, v4
 +
@@ -4007,7 +4125,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_11e
 +
-+    .line 174
++    .line 178
 +    :cond_103
 +    const v4, 0x3ccccccd    # 0.025f
 +
@@ -4026,7 +4144,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    :cond_110
 +    move v6, v7
 +
-+    .line 175
++    .line 179
 +    :goto_111
 +    if-eqz v1, :cond_11a
 +
@@ -4043,7 +4161,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move/from16 v20, v7
 +
-+    .line 177
++    .line 181
 +    :goto_11e
 +    new-instance v9, Ldev/denver/dressroomadvanced/WallpaperMotionPacket$Frame;
 +
@@ -4051,7 +4169,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    iget v12, v2, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->which:I
 +
-+    .line 178
++    .line 182
 +    invoke-virtual {v0}, Landroid/graphics/Canvas;->getWidth()I
 +
 +    move-result v13
@@ -4070,7 +4188,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    aget v1, v5, v1
 +
-+    .line 179
++    .line 183
 +    invoke-virtual {v0}, Landroid/graphics/Canvas;->getWidth()I
 +
 +    move-result v4
@@ -4095,7 +4213,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-direct/range {v9 .. v20}, Ldev/denver/dressroomadvanced/WallpaperMotionPacket$Frame;-><init>(IIIIIFFFFFF)V
 +
-+    .line 180
++    .line 184
 +    invoke-virtual {v9}, Ldev/denver/dressroomadvanced/WallpaperMotionPacket$Frame;->valid()Z
 +
 +    move-result v0
@@ -4106,11 +4224,11 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    :try_end_152
 +    .catch Ljava/lang/RuntimeException; {:try_start_d6 .. :try_end_152} :catch_156
 +
-+    .line 183
++    .line 187
 +    :cond_152
 +    goto :goto_15e
 +
-+    .line 165
++    .line 169
 +    :goto_153
 +    :try_start_153
 +    monitor-exit v6
@@ -4122,30 +4240,30 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    :try_end_155
 +    .catch Ljava/lang/RuntimeException; {:try_start_154 .. :try_end_155} :catch_156
 +
-+    .line 154
++    .line 158
 +    :cond_155
 +    :goto_155
 +    return-void
 +
-+    .line 181
++    .line 185
 +    :catch_156
 +    move-exception v0
 +
-+    .line 182
++    .line 186
 +    const-string v1, "Dressroom-Advanced"
 +
 +    const-string v4, "Wallpaper matrix unavailable"
 +
 +    invoke-static {v1, v4, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 +
-+    .line 184
++    .line 188
 +    :goto_15e
 +    iput-boolean v3, v2, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->captured:Z
 +
-+    .line 185
++    .line 189
 +    return-void
 +
-+    .line 146
++    .line 150
 +    :cond_161
 +    :goto_161
 +    return-void
@@ -4154,7 +4272,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method private static clamp(F)F
 +    .registers 2
 +
-+    .line 444
++    .line 468
 +    const/high16 v0, 0x3f800000    # 1.0f
 +
 +    invoke-static {v0, p0}, Ljava/lang/Math;->min(FF)F
@@ -4173,7 +4291,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method public static command(Ljava/lang/String;Landroid/os/Bundle;)Z
 +    .registers 3
 +
-+    .line 477
++    .line 501
 +    const-string v0, "dev.denver.dressroomadvanced.MOTION_CHANNEL"
 +
 +    invoke-virtual {v0, p0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
@@ -4186,11 +4304,11 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return p0
 +
-+    .line 478
++    .line 502
 +    :cond_a
 +    if-eqz p1, :cond_1d
 +
-+    .line 479
++    .line 503
 +    :try_start_c
 +    new-instance p0, Ldev/denver/dressroomadvanced/WallpaperMotionChannel$Sink;
 +
@@ -4201,21 +4319,21 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .catch Ljava/lang/Exception; {:try_start_c .. :try_end_14} :catch_15
 +    .catch Ljava/lang/LinkageError; {:try_start_c .. :try_end_14} :catch_15
 +
-+    .line 482
++    .line 506
 +    goto :goto_1d
 +
-+    .line 480
++    .line 504
 +    :catch_15
 +    move-exception p0
 +
-+    .line 481
++    .line 505
 +    const-string p1, "Dressroom-Advanced"
 +
 +    const-string v0, "Wallpaper motion channel rejected"
 +
 +    invoke-static {p1, v0, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 +
-+    .line 483
++    .line 507
 +    :cond_1d
 +    :goto_1d
 +    const/4 p0, 0x1
@@ -4226,7 +4344,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method public static end()V
 +    .registers 2
 +
-+    .line 133
++    .line 137
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->pass:Ljava/lang/ThreadLocal;
 +
 +    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->get()Ljava/lang/Object;
@@ -4235,7 +4353,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    check-cast v0, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;
 +
-+    .line 134
++    .line 138
 +    if-eqz v0, :cond_17
 +
 +    iget-object v1, v0, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->previous:Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;
@@ -4244,7 +4362,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_17
 +
-+    .line 135
++    .line 139
 +    :cond_f
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->pass:Ljava/lang/ThreadLocal;
 +
@@ -4254,14 +4372,14 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_1c
 +
-+    .line 134
++    .line 138
 +    :cond_17
 +    :goto_17
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->pass:Ljava/lang/ThreadLocal;
 +
 +    invoke-virtual {v0}, Ljava/lang/ThreadLocal;->remove()V
 +
-+    .line 136
++    .line 140
 +    :goto_1c
 +    return-void
 +.end method
@@ -4269,7 +4387,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method private static ensureCutout(II)V
 +    .registers 4
 +
-+    .line 268
++    .line 272
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutout:Landroid/graphics/Bitmap;
 +
 +    if-eqz v0, :cond_d
@@ -4284,7 +4402,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 269
++    .line 273
 +    :cond_d
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutout:Landroid/graphics/Bitmap;
 +
@@ -4294,7 +4412,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v0}, Landroid/graphics/Bitmap;->recycle()V
 +
-+    .line 270
++    .line 274
 +    :cond_16
 +    sget-object v0, Landroid/graphics/Bitmap$Config;->ARGB_8888:Landroid/graphics/Bitmap$Config;
 +
@@ -4304,7 +4422,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutout:Landroid/graphics/Bitmap;
 +
-+    .line 271
++    .line 275
 +    new-instance v0, Landroid/graphics/Canvas;
 +
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutout:Landroid/graphics/Bitmap;
@@ -4313,19 +4431,19 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutoutCanvas:Landroid/graphics/Canvas;
 +
-+    .line 272
++    .line 276
 +    sput p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutoutWidth:I
 +
 +    sput p1, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutoutHeight:I
 +
-+    .line 273
++    .line 277
 +    return-void
 +.end method
 +
 +.method static synthetic lambda$publish$5()V
 +    .registers 4
 +
-+    .line 505
++    .line 529
 +    sget-boolean v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->signalled:Z
 +
 +    if-nez v0, :cond_a
@@ -4336,7 +4454,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->signal()V
 +
-+    .line 506
++    .line 530
 +    :cond_a
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->main:Landroid/os/Handler;
 +
@@ -4344,7 +4462,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v0, v1}, Landroid/os/Handler;->removeCallbacks(Ljava/lang/Runnable;)V
 +
-+    .line 507
++    .line 531
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->main:Landroid/os/Handler;
 +
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->settled:Ljava/lang/Runnable;
@@ -4353,99 +4471,137 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v0, v1, v2, v3}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
 +
-+    .line 508
++    .line 532
 +    return-void
 +.end method
 +
 +.method static synthetic lambda$requestProfile$2(Landroid/content/Context;)V
 +    .registers 1
 +
-+    .line 327
++    .line 350
 +    invoke-static {p0}, Ldev/denver/dressroomadvanced/NativeWallpaper;->startSensor(Landroid/content/Context;)V
 +
 +    return-void
 +.end method
 +
 +.method static synthetic lambda$requestProfile$3(Landroid/content/Context;IILjava/lang/String;)V
-+    .registers 5
++    .registers 8
 +
-+    .line 318
++    .line 334
++    const/4 v0, 0x0
++
++    sput-boolean v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->loadFailed:Z
++
++    .line 335
 +    invoke-static {p0, p1, p2}, Ldev/denver/dressroomadvanced/NativeWallpaper;->loadProfile(Landroid/content/Context;II)Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +
 +    move-result-object p1
 +
-+    .line 319
++    .line 336
 +    const-class p2, Ldev/denver/dressroomadvanced/NativeWallpaper;
 +
 +    monitor-enter p2
 +
-+    .line 320
-+    :try_start_7
++    .line 337
++    :try_start_a
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->requestedProfile:Ljava/lang/String;
 +
 +    invoke-virtual {p3, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
 +    move-result p3
 +
-+    if-nez p3, :cond_16
++    if-nez p3, :cond_19
 +
-+    .line 321
-+    if-eqz p1, :cond_14
++    .line 338
++    if-eqz p1, :cond_17
 +
 +    invoke-virtual {p1}, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->recycle()V
 +
-+    .line 322
-+    :cond_14
++    .line 339
++    :cond_17
 +    monitor-exit p2
 +
 +    return-void
 +
-+    .line 324
-+    :cond_16
++    .line 341
++    :cond_19
++    sget-boolean p3, Ldev/denver/dressroomadvanced/NativeWallpaper;->loadFailed:Z
++
++    if-eqz p3, :cond_36
++
++    .line 343
++    const-string p3, ""
++
++    sput-object p3, Ldev/denver/dressroomadvanced/NativeWallpaper;->requestedProfile:Ljava/lang/String;
++
++    .line 344
++    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
++
++    move-result-wide v0
++
++    const-wide/16 v2, 0x1388
++
++    add-long/2addr v0, v2
++
++    sput-wide v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->retryAfter:J
++
++    .line 345
++    sget-object p3, Ldev/denver/dressroomadvanced/NativeWallpaper;->main:Landroid/os/Handler;
++
++    new-instance v0, Ldev/denver/dressroomadvanced/NativeWallpaper$6;
++
++    invoke-direct {v0}, Ldev/denver/dressroomadvanced/NativeWallpaper$6;-><init>()V
++
++    const-wide/16 v1, 0x13ba
++
++    invoke-virtual {p3, v0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++
++    .line 347
++    :cond_36
 +    sget-object p3, Ldev/denver/dressroomadvanced/NativeWallpaper;->profile:Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +
-+    .line 325
++    .line 348
 +    sput-object p1, Ldev/denver/dressroomadvanced/NativeWallpaper;->profile:Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +
-+    .line 326
-+    if-eqz p3, :cond_21
++    .line 349
++    if-eqz p3, :cond_41
 +
-+    if-eq p3, p1, :cond_21
++    if-eq p3, p1, :cond_41
 +
 +    invoke-virtual {p3}, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->recycle()V
 +
-+    .line 327
-+    :cond_21
-+    if-eqz p1, :cond_2e
++    .line 350
++    :cond_41
++    if-eqz p1, :cond_4e
 +
 +    sget-object p1, Ldev/denver/dressroomadvanced/NativeWallpaper;->main:Landroid/os/Handler;
 +
-+    new-instance p3, Ldev/denver/dressroomadvanced/NativeWallpaper$6;
++    new-instance p3, Ldev/denver/dressroomadvanced/NativeWallpaper$7;
 +
-+    invoke-direct {p3, p0}, Ldev/denver/dressroomadvanced/NativeWallpaper$6;-><init>(Landroid/content/Context;)V
++    invoke-direct {p3, p0}, Ldev/denver/dressroomadvanced/NativeWallpaper$7;-><init>(Landroid/content/Context;)V
 +
 +    invoke-virtual {p1, p3}, Landroid/os/Handler;->post(Ljava/lang/Runnable;)Z
 +
-+    goto :goto_31
++    goto :goto_51
 +
-+    .line 328
-+    :cond_2e
++    .line 351
++    :cond_4e
 +    invoke-static {}, Ldev/denver/dressroomadvanced/NativeWallpaper;->stopSensor()V
 +
-+    .line 329
-+    :goto_31
++    .line 352
++    :goto_51
 +    monitor-exit p2
 +
-+    .line 330
++    .line 353
 +    return-void
 +
-+    .line 329
-+    :catchall_33
++    .line 352
++    :catchall_53
 +    move-exception p0
 +
 +    monitor-exit p2
-+    :try_end_35
-+    .catchall {:try_start_7 .. :try_end_35} :catchall_33
++    :try_end_55
++    .catchall {:try_start_a .. :try_end_55} :catchall_53
 +
 +    throw p0
 +.end method
@@ -4453,36 +4609,36 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method static synthetic lambda$scheduleRedraw$4(J)V
 +    .registers 6
 +
-+    .line 456
++    .line 480
 +    const/4 p0, 0x0
 +
 +    sput-boolean p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->redrawQueued:Z
 +
-+    .line 457
++    .line 481
 +    sget-object p1, Ldev/denver/dressroomadvanced/NativeWallpaper;->liveEngine:Ljava/lang/ref/WeakReference;
 +
 +    invoke-virtual {p1}, Ljava/lang/ref/WeakReference;->get()Ljava/lang/Object;
 +
 +    move-result-object p1
 +
-+    .line 458
++    .line 482
 +    if-nez p1, :cond_c
 +
 +    return-void
 +
-+    .line 460
++    .line 484
 +    :cond_c
 +    :try_start_c
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->engineDraw:Ljava/lang/reflect/Method;
 +
 +    if-nez v0, :cond_37
 +
-+    .line 461
++    .line 485
 +    invoke-virtual {p1}, Ljava/lang/Object;->getClass()Ljava/lang/Class;
 +
 +    move-result-object v0
 +
-+    .line 462
++    .line 486
 +    const-string v1, "isVisible"
 +
 +    new-array v2, p0, [Ljava/lang/Class;
@@ -4493,7 +4649,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->engineReady:Ljava/lang/reflect/Method;
 +
-+    .line 463
++    .line 487
 +    const-string v1, "getSurfaceHolder"
 +
 +    new-array v2, p0, [Ljava/lang/Class;
@@ -4504,7 +4660,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->engineHolder:Ljava/lang/reflect/Method;
 +
-+    .line 464
++    .line 488
 +    const-string v1, "b"
 +
 +    const/4 v2, 0x1
@@ -4521,7 +4677,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->engineDraw:Ljava/lang/reflect/Method;
 +
-+    .line 466
++    .line 490
 +    :cond_37
 +    sget-object v0, Ljava/lang/Boolean;->TRUE:Ljava/lang/Boolean;
 +
@@ -4541,7 +4697,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 467
++    .line 491
 +    :cond_48
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->engineHolder:Ljava/lang/reflect/Method;
 +
@@ -4551,7 +4707,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result-object p0
 +
-+    .line 468
++    .line 492
 +    if-eqz p0, :cond_5b
 +
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->engineDraw:Ljava/lang/reflect/Method;
@@ -4565,22 +4721,22 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .catch Ljava/lang/ReflectiveOperationException; {:try_start_c .. :try_end_5b} :catch_5c
 +    .catch Ljava/lang/RuntimeException; {:try_start_c .. :try_end_5b} :catch_5c
 +
-+    .line 472
++    .line 496
 +    :cond_5b
 +    goto :goto_6c
 +
-+    .line 469
++    .line 493
 +    :catch_5c
 +    move-exception p0
 +
-+    .line 470
++    .line 494
 +    const-string p1, "Dressroom-Advanced"
 +
 +    const-string v0, "Live effect redraw unavailable"
 +
 +    invoke-static {p1, v0, p0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 +
-+    .line 471
++    .line 495
 +    new-instance p0, Ljava/lang/ref/WeakReference;
 +
 +    const/4 p1, 0x0
@@ -4589,7 +4745,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->liveEngine:Ljava/lang/ref/WeakReference;
 +
-+    .line 473
++    .line 497
 +    :goto_6c
 +    return-void
 +.end method
@@ -4616,7 +4772,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method static synthetic lambda$static$1()V
 +    .registers 1
 +
-+    .line 73
++    .line 77
 +    const/4 v0, 0x0
 +
 +    sput-boolean v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->signalled:Z
@@ -4629,20 +4785,20 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method private static loadProfile(Landroid/content/Context;II)Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +    .registers 14
 +
-+    .line 334
++    .line 357
 +    const-string v2, "[0-9a-f]{64}"
 +
 +    const-string v3, ""
 +
 +    const-string v7, "Dressroom-Advanced"
 +
-+    .line 335
++    .line 358
 +    nop
 +
-+    .line 336
++    .line 359
 +    nop
 +
-+    .line 338
++    .line 361
 +    const/4 v8, 0x0
 +
 +    :try_start_9
@@ -4650,24 +4806,24 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-direct {v4}, Landroid/os/Bundle;-><init>()V
 +
-+    .line 339
++    .line 362
 +    const-string v5, "wallpaperId"
 +
 +    invoke-virtual {v4, v5, p1}, Landroid/os/Bundle;->putInt(Ljava/lang/String;I)V
 +
-+    .line 340
++    .line 363
 +    const-string v5, "layoutScreen"
 +
 +    const/4 v6, 0x0
 +
 +    invoke-virtual {v4, v5, v6}, Landroid/os/Bundle;->putInt(Ljava/lang/String;I)V
 +
-+    .line 341
++    .line 364
 +    const-string v5, "layoutOrientation"
 +
 +    invoke-virtual {v4, v5, p2}, Landroid/os/Bundle;->putInt(Ljava/lang/String;I)V
 +
-+    .line 342
++    .line 365
 +    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 +
 +    move-result-object v5
@@ -4680,7 +4836,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result-object v4
 +
-+    .line 343
++    .line 366
 +    if-eqz v4, :cond_df
 +
 +    const-string v5, "depthEnabled"
@@ -4693,7 +4849,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto/16 :goto_df
 +
-+    .line 344
++    .line 367
 +    :cond_36
 +    const-string v5, "depthMaskRef"
 +
@@ -4701,7 +4857,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result-object v5
 +
-+    .line 345
++    .line 368
 +    invoke-virtual {v5, v2}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
 +
 +    move-result v9
@@ -4710,18 +4866,18 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-object v8
 +
-+    .line 346
++    .line 369
 +    :cond_43
 +    invoke-static {p0, v5}, Ldev/denver/dressroomadvanced/NativeWallpaper;->readProfileBlob(Landroid/content/Context;Ljava/lang/String;)[B
 +
 +    move-result-object v9
 +
-+    .line 347
++    .line 370
 +    if-nez v9, :cond_4a
 +
 +    return-object v8
 +
-+    .line 348
++    .line 371
 +    :cond_4a
 +    array-length v10, v9
 +
@@ -4732,7 +4888,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .catch Ljava/lang/Exception; {:try_start_9 .. :try_end_4f} :catch_e0
 +    .catch Ljava/lang/LinkageError; {:try_start_9 .. :try_end_4f} :catch_e0
 +
-+    .line 349
++    .line 372
 +    :try_start_4f
 +    invoke-static {v9}, Ldev/denver/dressroomadvanced/NativeWallpaper;->validProfileBitmap(Landroid/graphics/Bitmap;)Z
 +
@@ -4753,18 +4909,18 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_5e
 +
-+    .line 372
++    .line 395
 +    :catch_5b
 +    move-exception v0
 +
 +    goto/16 :goto_dd
 +
-+    .line 349
++    .line 372
 +    :cond_5e
 +    :goto_5e
 +    return-object v8
 +
-+    .line 351
++    .line 374
 +    :cond_5f
 +    :try_start_5f
 +    const-string v10, "experimentalLiveEffect"
@@ -4776,10 +4932,10 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .catch Ljava/lang/Exception; {:try_start_5f .. :try_end_65} :catch_db
 +    .catch Ljava/lang/LinkageError; {:try_start_5f .. :try_end_65} :catch_db
 +
-+    .line 352
++    .line 375
 +    if-eqz v10, :cond_c8
 +
-+    .line 353
++    .line 376
 +    :try_start_67
 +    const-string v10, "liveDepthRef"
 +
@@ -4787,7 +4943,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result-object v3
 +
-+    .line 354
++    .line 377
 +    invoke-virtual {v3, v2}, Ljava/lang/String;->matches(Ljava/lang/String;)Z
 +
 +    move-result v2
@@ -4798,20 +4954,20 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-object v8
 +
-+    .line 355
++    .line 378
 +    :cond_77
 +    invoke-static {p0, v3}, Ldev/denver/dressroomadvanced/NativeWallpaper;->readProfileBlob(Landroid/content/Context;Ljava/lang/String;)[B
 +
 +    move-result-object v0
 +
-+    .line 356
++    .line 379
 +    if-nez v0, :cond_81
 +
 +    invoke-virtual {v9}, Landroid/graphics/Bitmap;->recycle()V
 +
 +    return-object v8
 +
-+    .line 357
++    .line 380
 +    :cond_81
 +    array-length v2, v0
 +
@@ -4822,7 +4978,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .catch Ljava/lang/Exception; {:try_start_67 .. :try_end_86} :catch_5b
 +    .catch Ljava/lang/LinkageError; {:try_start_67 .. :try_end_86} :catch_5b
 +
-+    .line 358
++    .line 381
 +    :try_start_86
 +    invoke-static {v2}, Ldev/denver/dressroomadvanced/NativeWallpaper;->validProfileBitmap(Landroid/graphics/Bitmap;)Z
 +
@@ -4830,25 +4986,25 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    if-nez v0, :cond_95
 +
-+    .line 359
++    .line 382
 +    invoke-virtual {v9}, Landroid/graphics/Bitmap;->recycle()V
 +
-+    .line 360
++    .line 383
 +    if-eqz v2, :cond_94
 +
 +    invoke-virtual {v2}, Landroid/graphics/Bitmap;->recycle()V
 +
-+    .line 361
++    .line 384
 +    :cond_94
 +    return-object v8
 +
-+    .line 364
++    .line 387
 +    :cond_95
 +    invoke-static {v2, v9}, Ldev/denver/dressroomadvanced/DepthMesh;->create(Landroid/graphics/Bitmap;Landroid/graphics/Bitmap;)Ldev/denver/dressroomadvanced/DepthMesh;
 +
 +    move-result-object v0
 +
-+    .line 365
++    .line 388
 +    const-string v3, "liveEffectStrength"
 +
 +    const/high16 v6, 0x7fc00000    # Float.NaN
@@ -4861,7 +5017,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result v3
 +
-+    .line 366
++    .line 389
 +    new-instance v4, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v4}, Ljava/lang/StringBuilder;-><init>()V
@@ -4888,24 +5044,24 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-static {v7, v4}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    .line 368
++    .line 391
 +    invoke-virtual {v2}, Landroid/graphics/Bitmap;->recycle()V
 +    :try_end_c4
 +    .catch Ljava/lang/Exception; {:try_start_86 .. :try_end_c4} :catch_c6
 +    .catch Ljava/lang/LinkageError; {:try_start_86 .. :try_end_c4} :catch_c6
 +
-+    .line 369
++    .line 392
 +    move v6, v3
 +
 +    goto :goto_cd
 +
-+    .line 372
++    .line 395
 +    :catch_c6
 +    move-exception v0
 +
 +    goto :goto_e3
 +
-+    .line 352
++    .line 375
 +    :cond_c8
 +    const v3, 0x3f19999a    # 0.6f
 +
@@ -4913,7 +5069,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move v6, v3
 +
-+    .line 371
++    .line 394
 +    :goto_cd
 +    move-object v3, v5
 +
@@ -4939,7 +5095,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-object v0
 +
-+    .line 372
++    .line 395
 +    :catch_d8
 +    move-exception v0
 +
@@ -4957,12 +5113,12 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_e3
 +
-+    .line 343
++    .line 366
 +    :cond_df
 +    :goto_df
 +    return-object v8
 +
-+    .line 372
++    .line 395
 +    :catch_e0
 +    move-exception v0
 +
@@ -4970,37 +5126,42 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-object v9, v2
 +
-+    .line 373
++    .line 396
 +    :goto_e3
 +    const-string v1, "Depth wallpaper profile unavailable"
 +
 +    invoke-static {v7, v1, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 +
-+    .line 374
-+    if-eqz v9, :cond_f3
++    .line 397
++    const/4 v0, 0x1
++
++    sput-boolean v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->loadFailed:Z
++
++    .line 398
++    if-eqz v9, :cond_f6
 +
 +    invoke-virtual {v9}, Landroid/graphics/Bitmap;->isRecycled()Z
 +
 +    move-result v0
 +
-+    if-nez v0, :cond_f3
++    if-nez v0, :cond_f6
 +
 +    invoke-virtual {v9}, Landroid/graphics/Bitmap;->recycle()V
 +
-+    .line 375
-+    :cond_f3
-+    if-eqz v2, :cond_fe
++    .line 399
++    :cond_f6
++    if-eqz v2, :cond_101
 +
 +    invoke-virtual {v2}, Landroid/graphics/Bitmap;->isRecycled()Z
 +
 +    move-result v0
 +
-+    if-nez v0, :cond_fe
++    if-nez v0, :cond_101
 +
 +    invoke-virtual {v2}, Landroid/graphics/Bitmap;->recycle()V
 +
-+    .line 376
-+    :cond_fe
++    .line 400
++    :cond_101
 +    return-object v8
 +.end method
 +
@@ -5011,13 +5172,13 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    monitor-enter v0
 +
-+    .line 276
++    .line 280
 +    :try_start_3
 +    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 +
 +    move-result-object v1
 +
-+    .line 277
++    .line 281
 +    if-nez v1, :cond_a
 +
 +    goto :goto_b
@@ -5028,12 +5189,12 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    :goto_b
 +    sput-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->appContext:Landroid/content/Context;
 +
-+    .line 278
++    .line 282
 +    sget-boolean p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->observerRegistered:Z
 +
-+    if-nez p0, :cond_4c
++    if-nez p0, :cond_51
 +
-+    .line 279
++    .line 283
 +    new-instance p0, Ldev/denver/dressroomadvanced/NativeWallpaper$1;
 +
 +    new-instance v1, Landroid/os/Handler;
@@ -5048,7 +5209,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->settingsObserver:Landroid/database/ContentObserver;
 +
-+    .line 289
++    .line 293
 +    sget-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->appContext:Landroid/content/Context;
 +
 +    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
@@ -5063,27 +5224,32 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {p0, v1, v3, v2}, Landroid/content/ContentResolver;->registerContentObserver(Landroid/net/Uri;ZLandroid/database/ContentObserver;)V
 +
-+    .line 290
++    .line 294
 +    const/4 p0, 0x1
 +
 +    sput-boolean p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->observerRegistered:Z
 +
-+    .line 291
++    .line 295
 +    new-instance p0, Landroid/content/IntentFilter;
 +
 +    invoke-direct {p0}, Landroid/content/IntentFilter;-><init>()V
 +
-+    .line 292
++    .line 296
 +    const-string v1, "android.intent.action.SCREEN_OFF"
 +
 +    invoke-virtual {p0, v1}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
 +
-+    .line 293
++    .line 297
 +    const-string v1, "android.intent.action.SCREEN_ON"
 +
 +    invoke-virtual {p0, v1}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
 +
-+    .line 294
++    .line 300
++    const-string v1, "android.intent.action.USER_UNLOCKED"
++
++    invoke-virtual {p0, v1}, Landroid/content/IntentFilter;->addAction(Ljava/lang/String;)V
++
++    .line 301
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->appContext:Landroid/content/Context;
 +
 +    new-instance v2, Ldev/denver/dressroomadvanced/NativeWallpaper$2;
@@ -5093,23 +5259,23 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    const/4 v3, 0x4
 +
 +    invoke-virtual {v1, v2, p0, v3}, Landroid/content/Context;->registerReceiver(Landroid/content/BroadcastReceiver;Landroid/content/IntentFilter;I)Landroid/content/Intent;
-+    :try_end_4c
-+    .catchall {:try_start_3 .. :try_end_4c} :catchall_4e
++    :try_end_51
++    .catchall {:try_start_3 .. :try_end_51} :catchall_53
 +
-+    .line 301
-+    :cond_4c
++    .line 313
++    :cond_51
 +    monitor-exit v0
 +
 +    return-void
 +
-+    .line 275
-+    :catchall_4e
++    .line 279
++    :catchall_53
 +    move-exception p0
 +
-+    :try_start_4f
++    :try_start_54
 +    monitor-exit v0
-+    :try_end_50
-+    .catchall {:try_start_4f .. :try_end_50} :catchall_4e
++    :try_end_55
++    .catchall {:try_start_54 .. :try_end_55} :catchall_53
 +
 +    throw p0
 +.end method
@@ -5121,7 +5287,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    monitor-enter v0
 +
-+    .line 500
++    .line 524
 +    :try_start_3
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->latest:[Ldev/denver/dressroomadvanced/WallpaperMotionPacket$Frame;
 +
@@ -5135,10 +5301,10 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    aput-object p0, v1, v2
 +
-+    .line 501
++    .line 525
 +    nop
 +
-+    .line 502
++    .line 526
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->clients:Ljava/util/LinkedHashMap;
 +
 +    invoke-virtual {v1}, Ljava/util/LinkedHashMap;->values()Ljava/util/Collection;
@@ -5174,7 +5340,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_1b
 +
-+    .line 503
++    .line 527
 +    :cond_2d
 +    if-nez v2, :cond_31
 +
@@ -5182,7 +5348,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 504
++    .line 528
 +    :cond_31
 +    :try_start_31
 +    sget-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->main:Landroid/os/Handler;
@@ -5195,12 +5361,12 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    :try_end_3b
 +    .catchall {:try_start_31 .. :try_end_3b} :catchall_3d
 +
-+    .line 509
++    .line 533
 +    monitor-exit v0
 +
 +    return-void
 +
-+    .line 499
++    .line 523
 +    :catchall_3d
 +    move-exception p0
 +
@@ -5220,7 +5386,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +        }
 +    .end annotation
 +
-+    .line 381
++    .line 405
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->SETTINGS_MASKS:Landroid/net/Uri;
 +
 +    invoke-virtual {v0}, Landroid/net/Uri;->buildUpon()Landroid/net/Uri$Builder;
@@ -5235,7 +5401,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result-object v0
 +
-+    .line 382
++    .line 406
 +    invoke-virtual {p0}, Landroid/content/Context;->getContentResolver()Landroid/content/ContentResolver;
 +
 +    move-result-object p0
@@ -5244,18 +5410,18 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result-object p0
 +
-+    .line 383
++    .line 407
 +    :try_start_16
 +    new-instance v0, Ljava/io/ByteArrayOutputStream;
 +
 +    invoke-direct {v0}, Ljava/io/ByteArrayOutputStream;-><init>()V
 +
-+    .line 384
++    .line 408
 +    const/4 v1, 0x0
 +
 +    if-nez p0, :cond_27
 +
-+    .line 396
++    .line 420
 +    invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->close()V
 +    :try_end_21
 +    .catchall {:try_start_16 .. :try_end_21} :catchall_9b
@@ -5264,18 +5430,18 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {p0}, Ljava/io/InputStream;->close()V
 +
-+    .line 384
++    .line 408
 +    :cond_26
 +    return-object v1
 +
-+    .line 385
++    .line 409
 +    :cond_27
 +    const/16 v2, 0x4000
 +
 +    :try_start_29
 +    new-array v2, v2, [B
 +
-+    .line 386
++    .line 410
 +    :goto_2b
 +    invoke-virtual {p0, v2}, Ljava/io/InputStream;->read([B)I
 +
@@ -5287,7 +5453,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    if-eq v3, v4, :cond_49
 +
-+    .line 387
++    .line 411
 +    invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->size()I
 +
 +    move-result v4
@@ -5300,7 +5466,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    if-le v4, v6, :cond_45
 +
-+    .line 396
++    .line 420
 +    :try_start_3c
 +    invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->close()V
 +    :try_end_3f
@@ -5310,24 +5476,24 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {p0}, Ljava/io/InputStream;->close()V
 +
-+    .line 387
++    .line 411
 +    :cond_44
 +    return-object v1
 +
-+    .line 388
++    .line 412
 +    :cond_45
 +    :try_start_45
 +    invoke-virtual {v0, v2, v5, v3}, Ljava/io/ByteArrayOutputStream;->write([BII)V
 +
 +    goto :goto_2b
 +
-+    .line 390
++    .line 414
 +    :cond_49
 +    invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->toByteArray()[B
 +
 +    move-result-object v2
 +
-+    .line 391
++    .line 415
 +    const-string v3, "SHA-256"
 +
 +    invoke-static {v3}, Ljava/security/MessageDigest;->getInstance(Ljava/lang/String;)Ljava/security/MessageDigest;
@@ -5338,14 +5504,14 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result-object v3
 +
-+    .line 392
++    .line 416
 +    new-instance v4, Ljava/lang/StringBuilder;
 +
 +    const/16 v6, 0x40
 +
 +    invoke-direct {v4, v6}, Ljava/lang/StringBuilder;-><init>(I)V
 +
-+    .line 393
++    .line 417
 +    array-length v6, v3
 +
 +    :goto_5f
@@ -5369,19 +5535,19 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    and-int/lit8 v7, v7, 0xf
 +
-+    .line 394
++    .line 418
 +    invoke-static {v7, v9}, Ljava/lang/Character;->forDigit(II)C
 +
 +    move-result v7
 +
 +    invoke-virtual {v8, v7}, Ljava/lang/StringBuilder;->append(C)Ljava/lang/StringBuilder;
 +
-+    .line 393
++    .line 417
 +    add-int/lit8 v5, v5, 0x1
 +
 +    goto :goto_5f
 +
-+    .line 395
++    .line 419
 +    :cond_7d
 +    invoke-virtual {v4}, Ljava/lang/StringBuilder;->toString()Ljava/lang/String;
 +
@@ -5397,7 +5563,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-object v1, v2
 +
-+    .line 396
++    .line 420
 +    :cond_88
 +    :try_start_88
 +    invoke-virtual {v0}, Ljava/io/ByteArrayOutputStream;->close()V
@@ -5408,11 +5574,11 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {p0}, Ljava/io/InputStream;->close()V
 +
-+    .line 395
++    .line 419
 +    :cond_90
 +    return-object v1
 +
-+    .line 382
++    .line 406
 +    :catchall_91
 +    move-exception p1
 +
@@ -5457,9 +5623,9 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.end method
 +
 +.method private static requestProfile(Landroid/content/Context;II)V
-+    .registers 7
++    .registers 9
 +
-+    .line 304
++    .line 316
 +    new-instance v0, Ljava/lang/StringBuilder;
 +
 +    invoke-direct {v0}, Ljava/lang/StringBuilder;-><init>()V
@@ -5482,16 +5648,16 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result-object v0
 +
-+    .line 305
++    .line 317
 +    const-class v1, Ldev/denver/dressroomadvanced/NativeWallpaper;
 +
 +    monitor-enter v1
 +
-+    .line 306
++    .line 318
 +    :try_start_1a
 +    sget-object v2, Ldev/denver/dressroomadvanced/NativeWallpaper;->profile:Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +
-+    .line 307
++    .line 319
 +    if-eqz v2, :cond_2b
 +
 +    iget v3, v2, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->wallpaper:I
@@ -5502,15 +5668,15 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    if-ne v2, p2, :cond_2b
 +
-+    .line 308
++    .line 320
 +    invoke-static {p0}, Ldev/denver/dressroomadvanced/NativeWallpaper;->startSensor(Landroid/content/Context;)V
 +
-+    .line 309
++    .line 321
 +    monitor-exit v1
 +
 +    return-void
 +
-+    .line 311
++    .line 323
 +    :cond_2b
 +    sget-object v2, Ldev/denver/dressroomadvanced/NativeWallpaper;->requestedProfile:Ljava/lang/String;
 +
@@ -5524,33 +5690,72 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 312
++    .line 325
 +    :cond_35
++    const-class v2, Landroid/os/UserManager;
++
++    invoke-virtual {p0, v2}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
++
++    move-result-object v2
++
++    check-cast v2, Landroid/os/UserManager;
++
++    .line 326
++    if-eqz v2, :cond_47
++
++    invoke-virtual {v2}, Landroid/os/UserManager;->isUserUnlocked()Z
++
++    move-result v2
++
++    if-nez v2, :cond_47
++
++    monitor-exit v1
++
++    return-void
++
++    .line 327
++    :cond_47
++    invoke-static {}, Landroid/os/SystemClock;->uptimeMillis()J
++
++    move-result-wide v2
++
++    sget-wide v4, Ldev/denver/dressroomadvanced/NativeWallpaper;->retryAfter:J
++
++    cmp-long v2, v2, v4
++
++    if-gez v2, :cond_53
++
++    monitor-exit v1
++
++    return-void
++
++    .line 328
++    :cond_53
 +    sput-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->requestedProfile:Ljava/lang/String;
 +
-+    .line 313
++    .line 329
 +    monitor-exit v1
-+    :try_end_38
-+    .catchall {:try_start_1a .. :try_end_38} :catchall_4c
++    :try_end_56
++    .catchall {:try_start_1a .. :try_end_56} :catchall_6a
 +
-+    .line 314
++    .line 330
 +    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
 +
 +    move-result-object v1
 +
-+    .line 315
-+    if-nez v1, :cond_3f
++    .line 331
++    if-nez v1, :cond_5d
 +
-+    goto :goto_40
++    goto :goto_5e
 +
-+    :cond_3f
++    :cond_5d
 +    move-object p0, v1
 +
-+    .line 316
-+    :goto_40
++    .line 332
++    :goto_5e
 +    nop
 +
-+    .line 317
++    .line 333
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->loader:Ljava/util/concurrent/ExecutorService;
 +
 +    new-instance v2, Ldev/denver/dressroomadvanced/NativeWallpaper$5;
@@ -5559,17 +5764,17 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-interface {v1, v2}, Ljava/util/concurrent/ExecutorService;->execute(Ljava/lang/Runnable;)V
 +
-+    .line 331
++    .line 354
 +    return-void
 +
-+    .line 313
-+    :catchall_4c
++    .line 329
++    :catchall_6a
 +    move-exception p0
 +
-+    :try_start_4d
++    :try_start_6b
 +    monitor-exit v1
-+    :try_end_4e
-+    .catchall {:try_start_4d .. :try_end_4e} :catchall_4c
++    :try_end_6c
++    .catchall {:try_start_6b .. :try_end_6c} :catchall_6a
 +
 +    throw p0
 +.end method
@@ -5577,20 +5782,20 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method private static scheduleRedraw()V
 +    .registers 2
 +
-+    .line 453
++    .line 477
 +    sget-boolean v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->redrawQueued:Z
 +
 +    if-eqz v0, :cond_5
 +
 +    return-void
 +
-+    .line 454
++    .line 478
 +    :cond_5
 +    const/4 v0, 0x1
 +
 +    sput-boolean v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->redrawQueued:Z
 +
-+    .line 455
++    .line 479
 +    invoke-static {}, Landroid/view/Choreographer;->getInstance()Landroid/view/Choreographer;
 +
 +    move-result-object v0
@@ -5601,17 +5806,17 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v0, v1}, Landroid/view/Choreographer;->postFrameCallback(Landroid/view/Choreographer$FrameCallback;)V
 +
-+    .line 474
++    .line 498
 +    return-void
 +.end method
 +
 +.method private static shiftForeground(Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;Landroid/graphics/Canvas;)V
 +    .registers 7
 +
-+    .line 255
++    .line 259
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->profile:Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +
-+    .line 256
++    .line 260
 +    if-eqz v0, :cond_5c
 +
 +    iget-object v1, v0, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->liveMesh:Ldev/denver/dressroomadvanced/DepthMesh;
@@ -5640,24 +5845,24 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_5c
 +
-+    .line 258
++    .line 262
 +    :cond_1c
 +    const/16 p0, 0x9
 +
 +    new-array p0, p0, [F
 +
-+    .line 259
++    .line 263
 +    new-instance v2, Landroid/graphics/Matrix;
 +
 +    invoke-direct {v2}, Landroid/graphics/Matrix;-><init>()V
 +
-+    .line 260
++    .line 264
 +    invoke-virtual {p1, v2}, Landroid/graphics/Canvas;->getMatrix(Landroid/graphics/Matrix;)V
 +
-+    .line 261
++    .line 265
 +    invoke-virtual {v2, p0}, Landroid/graphics/Matrix;->getValues([F)V
 +
-+    .line 262
++    .line 266
 +    const/4 v2, 0x0
 +
 +    aget v3, p0, v2
@@ -5676,7 +5881,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_5b
 +
-+    .line 263
++    .line 267
 +    :cond_3a
 +    const v1, 0x3d3851ec    # 0.045f
 +
@@ -5698,7 +5903,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    mul-float/2addr v4, v0
 +
-+    .line 264
++    .line 268
 +    sget v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltX:F
 +
 +    mul-float/2addr v0, v4
@@ -5717,15 +5922,15 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {p1, v0, v1}, Landroid/graphics/Canvas;->translate(FF)V
 +
-+    .line 265
++    .line 269
 +    return-void
 +
-+    .line 262
++    .line 266
 +    :cond_5b
 +    :goto_5b
 +    return-void
 +
-+    .line 257
++    .line 261
 +    :cond_5c
 +    :goto_5c
 +    return-void
@@ -5738,7 +5943,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    monitor-enter v0
 +
-+    .line 496
++    .line 520
 +    :try_start_3
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->clients:Ljava/util/LinkedHashMap;
 +
@@ -5769,13 +5974,13 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_d
 +
-+    .line 497
++    .line 521
 +    :cond_1d
 +    monitor-exit v0
 +
 +    return-void
 +
-+    .line 495
++    .line 519
 +    :catchall_1f
 +    move-exception v1
 +
@@ -5794,7 +5999,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    monitor-enter v0
 +
-+    .line 406
++    .line 430
 +    :try_start_3
 +    const-class v1, Landroid/os/PowerManager;
 +
@@ -5804,7 +6009,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    check-cast v1, Landroid/os/PowerManager;
 +
-+    .line 407
++    .line 431
 +    if-eqz v1, :cond_15
 +
 +    invoke-virtual {v1}, Landroid/os/PowerManager;->isInteractive()Z
@@ -5819,14 +6024,14 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 408
++    .line 432
 +    :cond_15
 +    :try_start_15
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->sensorManager:Landroid/hardware/SensorManager;
 +
 +    if-nez v1, :cond_47
 +
-+    .line 409
++    .line 433
 +    const-class v1, Landroid/hardware/SensorManager;
 +
 +    invoke-virtual {p0, v1}, Landroid/content/Context;->getSystemService(Ljava/lang/Class;)Ljava/lang/Object;
@@ -5837,7 +6042,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->sensorManager:Landroid/hardware/SensorManager;
 +
-+    .line 410
++    .line 434
 +    sget-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->sensorManager:Landroid/hardware/SensorManager;
 +    :try_end_25
 +    .catchall {:try_start_15 .. :try_end_25} :catchall_63
@@ -5848,7 +6053,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 411
++    .line 435
 +    :cond_29
 +    :try_start_29
 +    sget-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->sensorManager:Landroid/hardware/SensorManager;
@@ -5861,7 +6066,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltSensor:Landroid/hardware/Sensor;
 +
-+    .line 412
++    .line 436
 +    sget-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltSensor:Landroid/hardware/Sensor;
 +
 +    if-nez p0, :cond_41
@@ -5876,7 +6081,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sput-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltSensor:Landroid/hardware/Sensor;
 +
-+    .line 413
++    .line 437
 +    :cond_41
 +    sget-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltSensor:Landroid/hardware/Sensor;
 +    :try_end_43
@@ -5888,14 +6093,14 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 415
++    .line 439
 +    :cond_47
 +    :try_start_47
 +    sget-boolean p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->sensorRegistered:Z
 +
 +    if-nez p0, :cond_61
 +
-+    .line 416
++    .line 440
 +    sget-object p0, Ldev/denver/dressroomadvanced/NativeWallpaper;->sensorManager:Landroid/hardware/SensorManager;
 +
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->sensorListener:Landroid/hardware/SensorEventListener;
@@ -5904,14 +6109,14 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    new-instance v3, Landroid/os/Handler;
 +
-+    .line 417
++    .line 441
 +    invoke-static {}, Landroid/os/Looper;->getMainLooper()Landroid/os/Looper;
 +
 +    move-result-object v4
 +
 +    invoke-direct {v3, v4}, Landroid/os/Handler;-><init>(Landroid/os/Looper;)V
 +
-+    .line 416
++    .line 440
 +    const/4 v4, 0x1
 +
 +    invoke-virtual {p0, v1, v2, v4, v3}, Landroid/hardware/SensorManager;->registerListener(Landroid/hardware/SensorEventListener;Landroid/hardware/Sensor;ILandroid/os/Handler;)Z
@@ -5922,13 +6127,13 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    :try_end_61
 +    .catchall {:try_start_47 .. :try_end_61} :catchall_63
 +
-+    .line 419
++    .line 443
 +    :cond_61
 +    monitor-exit v0
 +
 +    return-void
 +
-+    .line 405
++    .line 429
 +    :catchall_63
 +    move-exception p0
 +
@@ -5947,7 +6152,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    monitor-enter v0
 +
-+    .line 422
++    .line 446
 +    :try_start_3
 +    sget-boolean v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->sensorRegistered:Z
 +
@@ -5963,18 +6168,18 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v1, v2}, Landroid/hardware/SensorManager;->unregisterListener(Landroid/hardware/SensorEventListener;)V
 +
-+    .line 423
++    .line 447
 +    :cond_12
 +    const/4 v1, 0x0
 +
 +    sput-boolean v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->sensorRegistered:Z
 +
-+    .line 424
++    .line 448
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->tracker:Ldev/denver/dressroomadvanced/TiltTracker;
 +
 +    invoke-virtual {v1}, Ldev/denver/dressroomadvanced/TiltTracker;->reset()V
 +
-+    .line 425
++    .line 449
 +    const/4 v1, 0x0
 +
 +    sput v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltY:F
@@ -5983,12 +6188,12 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    :try_end_1f
 +    .catchall {:try_start_3 .. :try_end_1f} :catchall_21
 +
-+    .line 426
++    .line 450
 +    monitor-exit v0
 +
 +    return-void
 +
-+    .line 421
++    .line 445
 +    :catchall_21
 +    move-exception v1
 +
@@ -6003,7 +6208,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method public static subject(Landroid/graphics/Canvas;Landroid/graphics/drawable/Drawable;)V
 +    .registers 19
 +
-+    .line 190
++    .line 194
 +    move-object/from16 v0, p1
 +
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->pass:Ljava/lang/ThreadLocal;
@@ -6014,7 +6219,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    check-cast v1, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;
 +
-+    .line 191
++    .line 195
 +    if-eqz v1, :cond_196
 +
 +    iget-boolean v2, v1, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->captured:Z
@@ -6037,7 +6242,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto/16 :goto_196
 +
-+    .line 194
++    .line 198
 +    :cond_20
 +    invoke-virtual/range {p0 .. p0}, Landroid/graphics/Canvas;->getWidth()I
 +
@@ -6047,14 +6252,14 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result v3
 +
-+    .line 195
++    .line 199
 +    if-lez v2, :cond_195
 +
 +    if-gtz v3, :cond_2e
 +
 +    goto/16 :goto_195
 +
-+    .line 196
++    .line 200
 +    :cond_2e
 +    sget v4, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltX:F
 +
@@ -6070,7 +6275,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    mul-float/2addr v4, v6
 +
-+    .line 197
++    .line 201
 +    sget v7, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltY:F
 +
 +    mul-float/2addr v7, v5
@@ -6083,7 +6288,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    mul-float/2addr v5, v7
 +
-+    .line 199
++    .line 203
 +    :try_start_43
 +    const-class v7, Ldev/denver/dressroomadvanced/NativeWallpaper;
 +
@@ -6092,11 +6297,11 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .catch Ljava/lang/RuntimeException; {:try_start_43 .. :try_end_46} :catch_18c
 +    .catch Ljava/lang/OutOfMemoryError; {:try_start_43 .. :try_end_46} :catch_18c
 +
-+    .line 200
++    .line 204
 +    :try_start_46
 +    sget-object v8, Ldev/denver/dressroomadvanced/NativeWallpaper;->profile:Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;
 +
-+    .line 201
++    .line 205
 +    sget-object v9, Ldev/denver/dressroomadvanced/NativeWallpaper;->appContext:Landroid/content/Context;
 +
 +    if-nez v9, :cond_4e
@@ -6105,7 +6310,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_5a
 +
-+    .line 202
++    .line 206
 +    :cond_4e
 +    sget-object v9, Ldev/denver/dressroomadvanced/NativeWallpaper;->appContext:Landroid/content/Context;
 +
@@ -6119,7 +6324,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    iget v9, v9, Landroid/content/res/Configuration;->orientation:I
 +
-+    .line 203
++    .line 207
 +    :goto_5a
 +    if-eqz v8, :cond_187
 +
@@ -6159,7 +6364,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    iget-object v9, v8, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->mask:Landroid/graphics/Bitmap;
 +
-+    .line 207
++    .line 211
 +    invoke-virtual {v9}, Landroid/graphics/Bitmap;->getWidth()I
 +
 +    move-result v9
@@ -6172,7 +6377,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    iget-object v9, v8, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->mask:Landroid/graphics/Bitmap;
 +
-+    .line 208
++    .line 212
 +    invoke-virtual {v9}, Landroid/graphics/Bitmap;->getHeight()I
 +
 +    move-result v9
@@ -6193,7 +6398,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sub-double/2addr v11, v13
 +
-+    .line 207
++    .line 211
 +    invoke-static {v11, v12}, Ljava/lang/Math;->abs(D)D
 +
 +    move-result-wide v10
@@ -6206,7 +6411,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto/16 :goto_187
 +
-+    .line 209
++    .line 213
 +    :cond_a4
 +    iget-object v10, v8, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->liveMesh:Ldev/denver/dressroomadvanced/DepthMesh;
 +
@@ -6214,7 +6419,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    if-eqz v10, :cond_125
 +
-+    .line 213
++    .line 217
 +    sget v2, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltX:F
 +
 +    cmpl-float v2, v2, v11
@@ -6231,7 +6436,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 214
++    .line 218
 +    :cond_b7
 +    move-object v2, v0
 +
@@ -6241,7 +6446,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    move-result-object v2
 +
-+    .line 215
++    .line 219
 +    if-eqz v2, :cond_123
 +
 +    invoke-virtual {v2}, Landroid/graphics/Bitmap;->isRecycled()Z
@@ -6252,18 +6457,18 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_123
 +
-+    .line 216
++    .line 220
 +    :cond_c7
 +    const/16 v3, 0x9
 +
 +    new-array v3, v3, [F
 +
-+    .line 217
++    .line 221
 +    iget-object v1, v1, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->imageMatrix:Landroid/graphics/Matrix;
 +
 +    invoke-virtual {v1, v3}, Landroid/graphics/Matrix;->getValues([F)V
 +
-+    .line 218
++    .line 222
 +    aget v1, v3, v9
 +
 +    cmpl-float v1, v1, v11
@@ -6280,7 +6485,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    goto :goto_121
 +
-+    .line 219
++    .line 223
 +    :cond_de
 +    move-object v4, v3
 +
@@ -6288,7 +6493,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-direct {v3}, Landroid/graphics/Matrix;-><init>()V
 +
-+    .line 220
++    .line 224
 +    new-instance v5, Landroid/graphics/RectF;
 +
 +    invoke-virtual {v2}, Landroid/graphics/Bitmap;->getWidth()I
@@ -6307,7 +6512,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    new-instance v10, Landroid/graphics/RectF;
 +
-+    .line 221
++    .line 225
 +    invoke-virtual {v0}, Landroid/graphics/drawable/Drawable;->getBounds()Landroid/graphics/Rect;
 +
 +    move-result-object v0
@@ -6316,10 +6521,10 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    sget-object v0, Landroid/graphics/Matrix$ScaleToFit;->FILL:Landroid/graphics/Matrix$ScaleToFit;
 +
-+    .line 220
++    .line 224
 +    invoke-virtual {v3, v5, v10, v0}, Landroid/graphics/Matrix;->setRectToRect(Landroid/graphics/RectF;Landroid/graphics/RectF;Landroid/graphics/Matrix$ScaleToFit;)Z
 +
-+    .line 222
++    .line 226
 +    iget v0, v8, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->strength:F
 +
 +    const v5, 0x3d3851ec    # 0.045f
@@ -6328,7 +6533,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    mul-float/2addr v0, v6
 +
-+    .line 223
++    .line 227
 +    sget v5, Ldev/denver/dressroomadvanced/NativeWallpaper;->tiltX:F
 +
 +    mul-float/2addr v5, v0
@@ -6345,7 +6550,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    div-float/2addr v6, v0
 +
-+    .line 224
++    .line 228
 +    iget-object v0, v8, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->liveMesh:Ldev/denver/dressroomadvanced/DepthMesh;
 +
 +    move v4, v5
@@ -6358,26 +6563,26 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual/range {v0 .. v6}, Ldev/denver/dressroomadvanced/DepthMesh;->draw(Landroid/graphics/Canvas;Landroid/graphics/Bitmap;Landroid/graphics/Matrix;FFLandroid/graphics/Paint;)V
 +
-+    .line 225
++    .line 229
 +    monitor-exit v7
 +
 +    return-void
 +
-+    .line 218
++    .line 222
 +    :cond_121
 +    :goto_121
 +    monitor-exit v7
 +
 +    return-void
 +
-+    .line 215
++    .line 219
 +    :cond_123
 +    :goto_123
 +    monitor-exit v7
 +
 +    return-void
 +
-+    .line 227
++    .line 231
 +    :cond_125
 +    move-object/from16 v6, p0
 +
@@ -6393,28 +6598,28 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 228
++    .line 232
 +    :cond_131
 +    invoke-static {v2, v3}, Ldev/denver/dressroomadvanced/NativeWallpaper;->ensureCutout(II)V
 +
-+    .line 229
++    .line 233
 +    sget-object v10, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutout:Landroid/graphics/Bitmap;
 +
 +    invoke-virtual {v10, v9}, Landroid/graphics/Bitmap;->eraseColor(I)V
 +
-+    .line 230
++    .line 234
 +    sget-object v10, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutoutCanvas:Landroid/graphics/Canvas;
 +
 +    iget-object v11, v1, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->imageMatrix:Landroid/graphics/Matrix;
 +
 +    invoke-virtual {v10, v11}, Landroid/graphics/Canvas;->setMatrix(Landroid/graphics/Matrix;)V
 +
-+    .line 231
++    .line 235
 +    sget-object v10, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutoutCanvas:Landroid/graphics/Canvas;
 +
 +    invoke-virtual {v0, v10}, Landroid/graphics/drawable/Drawable;->draw(Landroid/graphics/Canvas;)V
 +
-+    .line 232
++    .line 236
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutoutCanvas:Landroid/graphics/Canvas;
 +
 +    new-instance v10, Landroid/graphics/Matrix;
@@ -6423,7 +6628,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v0, v10}, Landroid/graphics/Canvas;->setMatrix(Landroid/graphics/Matrix;)V
 +
-+    .line 233
++    .line 237
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutoutCanvas:Landroid/graphics/Canvas;
 +
 +    iget-object v8, v8, Ldev/denver/dressroomadvanced/NativeWallpaper$Profile;->mask:Landroid/graphics/Bitmap;
@@ -6440,12 +6645,12 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    invoke-virtual {v0, v8, v3, v10, v2}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Rect;Landroid/graphics/Rect;Landroid/graphics/Paint;)V
 +
-+    .line 235
++    .line 239
 +    new-instance v0, Landroid/graphics/Matrix;
 +
 +    invoke-direct {v0}, Landroid/graphics/Matrix;-><init>()V
 +
-+    .line 236
++    .line 240
 +    iget-object v1, v1, Ldev/denver/dressroomadvanced/NativeWallpaper$Pass;->imageMatrix:Landroid/graphics/Matrix;
 +
 +    invoke-virtual {v1, v0}, Landroid/graphics/Matrix;->invert(Landroid/graphics/Matrix;)Z
@@ -6458,44 +6663,44 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    return-void
 +
-+    .line 237
++    .line 241
 +    :cond_16e
 +    new-instance v1, Landroid/graphics/Matrix;
 +
 +    invoke-direct {v1}, Landroid/graphics/Matrix;-><init>()V
 +
-+    .line 238
++    .line 242
 +    invoke-virtual {v1, v4, v5}, Landroid/graphics/Matrix;->setTranslate(FF)V
 +
-+    .line 239
++    .line 243
 +    new-instance v2, Landroid/graphics/Matrix;
 +
 +    invoke-direct {v2}, Landroid/graphics/Matrix;-><init>()V
 +
-+    .line 240
++    .line 244
 +    invoke-virtual {v2, v0, v1}, Landroid/graphics/Matrix;->setConcat(Landroid/graphics/Matrix;Landroid/graphics/Matrix;)Z
 +
-+    .line 241
++    .line 245
 +    sget-object v0, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutout:Landroid/graphics/Bitmap;
 +
 +    sget-object v1, Ldev/denver/dressroomadvanced/NativeWallpaper;->cutoutPaint:Landroid/graphics/Paint;
 +
 +    invoke-virtual {v6, v0, v2, v1}, Landroid/graphics/Canvas;->drawBitmap(Landroid/graphics/Bitmap;Landroid/graphics/Matrix;Landroid/graphics/Paint;)V
 +
-+    .line 242
++    .line 246
 +    monitor-exit v7
 +
-+    .line 245
++    .line 249
 +    goto :goto_194
 +
-+    .line 208
++    .line 212
 +    :cond_187
 +    :goto_187
 +    monitor-exit v7
 +
 +    return-void
 +
-+    .line 242
++    .line 246
 +    :catchall_189
 +    move-exception v0
 +
@@ -6509,27 +6714,27 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    .catch Ljava/lang/RuntimeException; {:try_start_18b .. :try_end_18c} :catch_18c
 +    .catch Ljava/lang/OutOfMemoryError; {:try_start_18b .. :try_end_18c} :catch_18c
 +
-+    .line 243
++    .line 247
 +    :catch_18c
 +    move-exception v0
 +
-+    .line 244
++    .line 248
 +    const-string v1, "Dressroom-Advanced"
 +
 +    const-string v2, "Depth parallax cutout skipped"
 +
 +    invoke-static {v1, v2, v0}, Landroid/util/Log;->w(Ljava/lang/String;Ljava/lang/String;Ljava/lang/Throwable;)I
 +
-+    .line 246
++    .line 250
 +    :goto_194
 +    return-void
 +
-+    .line 195
++    .line 199
 +    :cond_195
 +    :goto_195
 +    return-void
 +
-+    .line 193
++    .line 197
 +    :cond_196
 +    :goto_196
 +    return-void
@@ -6538,7 +6743,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +.method private static validProfileBitmap(Landroid/graphics/Bitmap;)Z
 +    .registers 5
 +
-+    .line 400
++    .line 424
 +    if-eqz p0, :cond_28
 +
 +    invoke-virtual {p0}, Landroid/graphics/Bitmap;->isRecycled()Z
@@ -6553,14 +6758,14 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +
 +    if-lez v0, :cond_28
 +
-+    .line 401
++    .line 425
 +    invoke-virtual {p0}, Landroid/graphics/Bitmap;->getHeight()I
 +
 +    move-result v0
 +
 +    if-lez v0, :cond_28
 +
-+    .line 402
++    .line 426
 +    invoke-virtual {p0}, Landroid/graphics/Bitmap;->getWidth()I
 +
 +    move-result v0
@@ -6588,7 +6793,7 @@ Subject: [PATCH] Add native Dressroom Advanced implementation and attribution
 +    :cond_28
 +    const/4 p0, 0x0
 +
-+    .line 400
++    .line 424
 +    :goto_29
 +    return p0
 +.end method

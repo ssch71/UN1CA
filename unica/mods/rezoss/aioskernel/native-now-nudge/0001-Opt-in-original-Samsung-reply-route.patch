@@ -36,8 +36,8 @@ Subject: [PATCH] Opt-in-original-Samsung-reply-route (One UI 9.5, no debug info)
      invoke-static {p1}, Lio/mesalabs/rezoss/ai/InAppReplies;->supports(Ljava/lang/String;)Z
 
      move-result v0
---- a/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
 @@ -1100,6 +1100,25 @@
 
      move-result-object p0
@@ -96,8 +96,8 @@ Subject: [PATCH] Opt-in-original-Samsung-reply-route (One UI 9.5, no debug info)
 +
 +    return v0
 +.end method
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/prompt/PromptProcessorFactory.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/prompt/PromptProcessorFactory.smali
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/prompt/PromptProcessorFactory.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/prompt/PromptProcessorFactory.smali
 @@ -121,6 +121,12 @@
 
      invoke-static {v0, p0}, Lxc/e;->i(Ljava/lang/String;Ljava/lang/String;)V

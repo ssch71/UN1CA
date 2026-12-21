@@ -1,0 +1,25 @@
+From 0000000000000000000000000000000000000000 Mon Sep 17 00:00:00 2001
+From: Rezoss Reza
+Date: Wed, 9 Dec 2026 07:45:00 +0100
+Subject: [PATCH] Query SecMP 9.5 scene tag name
+
+SecMediaProvider 17.1 serves secmedia/cmh/scene as scene_map JOIN scene_tag;
+the scene label column is scene_tag.tag_name (scene_name only exists in the
+scene/scene_view views). SmartManagerCN 18.0 privacy-image scan
+(tp.k.c, PrivacyImageQueryHelper) selected on scene_name and crashed with
+SQLiteException "no such column: scene_name".
+---
+diff --git a/smali_classes2/tp/k.smali b/smali_classes2/tp/k.smali
+--- a/smali_classes2/tp/k.smali
++++ b/smali_classes2/tp/k.smali
+@@ -255,7 +255,7 @@
+ 
+     new-instance v1, Ljava/lang/StringBuilder;
+ 
+-    const-string v2, "scene_name IN ("
++    const-string v2, "tag_name IN ("
+ 
+     invoke-direct {v1, v2}, Ljava/lang/StringBuilder;-><init>(Ljava/lang/String;)V
+ 
+-- 
+2.43.0

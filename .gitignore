@@ -56,6 +56,7 @@ prebuilts/samsung/m3qxxx/system/priv-app/DressRoom/DressRoom.apk
 prebuilts/samsung/m3qxxx/system/priv-app/SamsungCamera/SamsungCamera.apk
 prebuilts/samsung/m3qxxx/system/priv-app/SamsungGallery2018/SamsungGallery2018.apk
 prebuilts/samsung/m3qxxx/system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk
+prebuilts/samsung/m3qxxx/system/priv-app/MediaSearch/MediaSearch.apk
 prebuilts/samsung/m3qxxx/system/priv-app/SamsungIntelliVoiceServices/SamsungIntelliVoiceServices.apk
 prebuilts/samsung/m3qxxx/system/priv-app/SemanticSearchCore/SemanticSearchCore.apk
 prebuilts/samsung/pa2qxxx/system/app/SketchBook/SketchBook.apk
@@ -420,3 +421,8 @@ security/ssch71_ota.pk8
 
 # Selected CI kernel ZIP (wifi-mosey validates its driver/ against the boot image)
 !/unica/mods/rezoss/ksu-next/common-5.15.*.zip
+/prebuilts/samsung/m3qxxx/system/priv-app/Routines/Routines.apk
+/prebuilts/samsung/m3qxxx/system/priv-app/SamsungContacts/SamsungContacts.apk
+/prebuilts/samsung/m3qxxx/system/priv-app/SecMyFiles2020/SecMyFiles2020.apk
+/prebuilts/samsung/m3qxxx/system/priv-app/Bixby/Bixby.apk
+/prebuilts/samsung/m3qxxx/system/app/BixbyWakeup/BixbyWakeup.apk

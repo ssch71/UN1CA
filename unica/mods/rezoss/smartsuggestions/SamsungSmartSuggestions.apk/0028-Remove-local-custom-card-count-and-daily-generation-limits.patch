@@ -3,8 +3,8 @@ Subject: [PATCH] Remove local custom card count and daily generation limits
 Keep account, trusted-time, request, scheduling and server handling intact.
 Use the same count getter when enforcing enabled cards during reload.
 
---- a/smali_classes15/com/samsung/android/smartsuggestions/feature/aisuggestion/aiagent/ai/policy/CustomCardPolicyData.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/feature/aisuggestion/aiagent/ai/policy/CustomCardPolicyData.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/aiagent/ai/policy/CustomCardPolicyData.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/feature/aisuggestion/aiagent/ai/policy/CustomCardPolicyData.smali
 @@ -308,7 +308,7 @@
  .method public final getMaxCount()I
      .locals 0

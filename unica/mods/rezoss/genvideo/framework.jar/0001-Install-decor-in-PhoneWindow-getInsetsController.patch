@@ -1,0 +1,27 @@
+From: UN1CA rezoss
+Subject: [PATCH] Install decor in PhoneWindow.getInsetsController
+
+One UI 9.5 (S26U) PhoneWindow.getInsetsController() calls installDecor() when mDecor is null.
+The 9.0 method dereferences mDecor directly. Gallery 9.5 IntelligenceProgressDialog
+(ActivityStatusBarKeeper.apply) calls it before the dialog window has a decor: NPE on the
+Galaxy AI consent check (Zoom enhancer, Shorts). Ported 1:1 from the S26U 9.5 beta 2 framework.
+---
+--- a/smali_classes5/com/android/internal/policy/PhoneWindow.smali
++++ b/smali_classes5/com/android/internal/policy/PhoneWindow.smali
+@@ -6366,8 +6366,15 @@
+ .end method
+ 
+ .method public whitelist getInsetsController()Landroid/view/WindowInsetsController;
+-    .locals 0
++    .locals 1
+ 
++    iget-object v0, p0, Lcom/android/internal/policy/PhoneWindow;->mDecor:Lcom/android/internal/policy/DecorView;
++
++    if-nez v0, :cond_0
++
++    invoke-direct {p0}, Lcom/android/internal/policy/PhoneWindow;->installDecor()V
++
++    :cond_0
+     iget-object p0, p0, Lcom/android/internal/policy/PhoneWindow;->mDecor:Lcom/android/internal/policy/DecorView;
+ 
+     invoke-virtual {p0}, Lcom/android/internal/policy/DecorView;->getWindowInsetsController()Landroid/view/WindowInsetsController;

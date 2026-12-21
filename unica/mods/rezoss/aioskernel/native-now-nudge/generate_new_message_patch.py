@@ -81,7 +81,7 @@ marker = re.search(r"(    if-eqz p0, :\w+\n\n)(?=    sget-object p0, .*->replySe
 assert marker
 refresh = f'''    sget-object p0, {H}->currentSessionId:Landroid/view/contentcapture/ContentCaptureSessionId;
 
-    invoke-static {{p0, p3}}, Lkotlin/jvm/internal/h;->l(Ljava/lang/Object;Ljava/lang/Object;)Z
+    invoke-static {{p0, p3}}, Lkotlin/jvm/internal/h;->h(Ljava/lang/Object;Ljava/lang/Object;)Z
 
     move-result p0
 

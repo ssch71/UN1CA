@@ -23,7 +23,7 @@ fi
 PRIVATE_KEY_PATH+=".pk8"
 PUBLIC_KEY_PATH+=".x509.pem"
 
-trap 'rm -rf "$TMP_DIR"' EXIT INT
+trap 'declare -F ABORT_CONVERT > /dev/null && ABORT_CONVERT; rm -rf "$TMP_DIR"' EXIT INT
 
 # https://android.googlesource.com/platform/build/+/refs/tags/android-15.0.0_r1/tools/releasetools/build_super_image.py#72
 BUILD_SUPER_EMPTY()
@@ -306,40 +306,13 @@ cp -a "$SRC_DIR/prebuilts/bootable/deprecated-ota/updater" "$TMP_DIR/META-INF/co
 BUILD_INFO="$(GENERATE_BUILD_INFO)"
 OUTPUT_FILE="$(GENERATE_OUTPUT_FILE)"
 
-LOG_STEP_IN "- Building OS partitions"
-while IFS= read -r f; do
-    PARTITION=$(basename "$f")
-    IS_VALID_PARTITION_NAME "$PARTITION" || continue
-
-    if $TARGET_USE_DYNAMIC_PARTITIONS; then
-        "$SRC_DIR/scripts/build_fs_image.sh" "$TARGET_OS_FILE_SYSTEM_TYPE" \
-            -o "$TMP_DIR/$PARTITION.img" -m -S \
-            "$WORK_DIR/$PARTITION" "$WORK_DIR/configs/file_context-$PARTITION" "$WORK_DIR/configs/fs_config-$PARTITION" || exit 1
-    else
-        _GET_PARTITION_SIZE "$PARTITION" > /dev/null || exit 1
-
-        "$SRC_DIR/scripts/build_fs_image.sh" "$TARGET_OS_FILE_SYSTEM_TYPE" \
-            -o "$TMP_DIR/$PARTITION.img" -m -S -s "$(_GET_PARTITION_SIZE "$PARTITION")" \
-            "$WORK_DIR/$PARTITION" "$WORK_DIR/configs/file_context-$PARTITION" "$WORK_DIR/configs/fs_config-$PARTITION" || exit 1
-    fi
-done < <(find "$WORK_DIR" -maxdepth 1 -type d)
-LOG_STEP_OUT
-
-if $TARGET_USE_DYNAMIC_PARTITIONS; then
-    LOG "- Building unsparse_super_empty.img"
-    BUILD_SUPER_EMPTY
-
-    LOG "- Generating dynamic_partitions_op_list"
-    GENERATE_OP_LIST
-fi
-
 CONVERT_PARTITION()
 {
     local p="$1"
 
     LOG "- Converting $p.img to $p.new.dat"
+    # $p.img/$p.map are kept until GENERATE_OP_LIST/BUILD_SUPER_EMPTY have read them.
     EVAL "img2sdat -o \"$TMP_DIR\" --tgt-block-map \"$TMP_DIR/$p.map\" \"$TMP_DIR/$p.img\"" || return 1
-    rm -f "$TMP_DIR/$p.img" "$TMP_DIR/$p.map"
 
     if ! $DEBUG; then
         LOG "- Compressing $p.new.dat"
@@ -352,17 +325,67 @@ CONVERT_PARTITION()
     return 0
 }
 
-# brotli and img2sdat are single-threaded and every output is prefixed with the
-# partition name, so convert all partitions concurrently.
+# brotli and img2sdat are single-threaded, so each partition is converted in the
+# background as soon as its image is built. system.img is built first because its
+# brotli pass is the longest single-core step of the build.
 CONVERT_JOBS=()
-for p in $PARTITIONS_LIST; do
-    if [ ! -f "$TMP_DIR/$p.img" ]; then
-        continue
-    fi
+START_CONVERT()
+{
+    CONVERT_PARTITION "$1" < /dev/null &
+    CONVERT_JOBS+=("$!:$1")
+}
 
-    CONVERT_PARTITION "$p" &
-    CONVERT_JOBS+=("$!:$p")
-done
+_KILL_TREE()
+{
+    local c
+    for c in $(pgrep -P "$1" 2> /dev/null); do
+        _KILL_TREE "$c"
+    done
+    kill "$1" 2> /dev/null
+}
+
+# Stops conversions still running when the build fails (also run from the EXIT trap).
+ABORT_CONVERT()
+{
+    local j
+    for j in ${CONVERT_JOBS[@]+"${CONVERT_JOBS[@]}"}; do
+        _KILL_TREE "${j%%:*}"
+    done
+    CONVERT_JOBS=()
+    wait 2> /dev/null
+    return 0
+}
+
+LOG_STEP_IN "- Building OS partitions"
+while IFS= read -r f; do
+    PARTITION=$(basename "$f")
+    IS_VALID_PARTITION_NAME "$PARTITION" || continue
+
+    if $TARGET_USE_DYNAMIC_PARTITIONS; then
+        "$SRC_DIR/scripts/build_fs_image.sh" "$TARGET_OS_FILE_SYSTEM_TYPE" \
+            -o "$TMP_DIR/$PARTITION.img" -m -S \
+            "$WORK_DIR/$PARTITION" "$WORK_DIR/configs/file_context-$PARTITION" "$WORK_DIR/configs/fs_config-$PARTITION" || { ABORT_CONVERT; exit 1; }
+    else
+        _GET_PARTITION_SIZE "$PARTITION" > /dev/null || { ABORT_CONVERT; exit 1; }
+
+        "$SRC_DIR/scripts/build_fs_image.sh" "$TARGET_OS_FILE_SYSTEM_TYPE" \
+            -o "$TMP_DIR/$PARTITION.img" -m -S -s "$(_GET_PARTITION_SIZE "$PARTITION")" \
+            "$WORK_DIR/$PARTITION" "$WORK_DIR/configs/file_context-$PARTITION" "$WORK_DIR/configs/fs_config-$PARTITION" || { ABORT_CONVERT; exit 1; }
+    fi
+    START_CONVERT "$PARTITION"
+done < <(
+    [ -d "$WORK_DIR/system" ] && echo "$WORK_DIR/system"
+    find "$WORK_DIR" -maxdepth 1 -type d ! -path "$WORK_DIR/system"
+)
+LOG_STEP_OUT
+
+if $TARGET_USE_DYNAMIC_PARTITIONS; then
+    LOG "- Building unsparse_super_empty.img"
+    BUILD_SUPER_EMPTY
+
+    LOG "- Generating dynamic_partitions_op_list"
+    GENERATE_OP_LIST
+fi
 
 CONVERT_FAILED=false
 for j in "${CONVERT_JOBS[@]}"; do
@@ -371,7 +394,12 @@ for j in "${CONVERT_JOBS[@]}"; do
         CONVERT_FAILED=true
     fi
 done
+CONVERT_JOBS=()
 $CONVERT_FAILED && exit 1
+
+for p in $PARTITIONS_LIST; do
+    rm -f "$TMP_DIR/$p.img" "$TMP_DIR/$p.map"
+done
 
 if [ -d "$WORK_DIR/kernel" ]; then
     KERNEL_IMAGES="boot.img dt.img dtbo.img init_boot.img vendor_boot.img"
@@ -402,6 +430,12 @@ if [ -d "$SRC_DIR/target/$TARGET_CODENAME/installer/root" ]; then
     rsync -a --exclude='*.bak' --exclude='*.bak.*' --exclude='/unica/tee-simulator' -- "$SRC_DIR/target/$TARGET_CODENAME/installer/root/" "$TMP_DIR/" || exit 1
 fi
 
+if [ "${UNICA_CHANGELOG:-false}" = true ]; then
+    LOG "- Adding changelog"
+    python3 "$SRC_DIR/scripts/changelog.py" --output "$TMP_DIR/unica/changelog.txt" > /dev/null \
+        || LOGW "Changelog generation failed; building without it"
+fi
+
 if [ -f "$SRC_DIR/target/$TARGET_CODENAME/installer/customize.sh" ]; then
     LOG_STEP_IN "- Running target custom install script"
     (
@@ -420,10 +454,16 @@ fi
 LOG "- Creating zip"
 EVAL "rm -f \"$TMP_DIR/rom.zip\"" || exit 1
 # For S23U TWRP compatible
-# Keep every entry deflated. Storing the .br payloads makes system.new.dat.br a
-# >4 GiB STORED ZIP64 entry and makes signapk move all small entries past 9 GB;
-# that layout broke the SHA-256 preflight on sideload (2026-11-30).
-EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=1 -mmt=$(nproc) \"$TMP_DIR/rom.zip\" -r * -x!rom.zip -xr!*.bak -xr!*.bak.*" || exit 1
+# Store the brotli payloads (deflate gains ~0.06%) and deflate everything else.
+# signapk -w copies STORED entries raw but re-deflates DEFLATED ones at level 9 on
+# one thread, which cost ~9 min for the .br files. This layout (stored >4 GiB
+# ZIP64 entry, small entries after it) passed the update-binary-wrapper preflight
+# on device and via OrangeFox adb sideload (2026-12-01). It requires the wrapper's
+# streamed "unzip -t" path for large entries; "unzip -p" buffers whole entries in RAM.
+if compgen -G "$TMP_DIR/*.new.dat.br" > /dev/null; then
+    EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=0 \"$TMP_DIR/rom.zip\" *.new.dat.br" || exit 1
+fi
+EVAL "cd \"$TMP_DIR\" && 7z a -tzip -mx=1 -mmt=$(nproc) \"$TMP_DIR/rom.zip\" -r * -x!rom.zip -x!*.new.dat.br -xr!*.bak -xr!*.bak.*" || exit 1
 
 if ! $DEBUG || $ROM_IS_OFFICIAL; then
     LOG "- Signing zip"

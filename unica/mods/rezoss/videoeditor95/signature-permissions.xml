@@ -1,0 +1,35 @@
+<permissions>
+    <signature-permissions package="com.sec.android.app.vepreload">
+    <permission name="com.sec.android.app.vepreload.singleedit.provider.SharedMemoryProvider.WRITE" />
+    <permission name="com.sec.android.app.vepreload.singleedit.provider.SharedMemoryProvider.READ" />
+    <permission name="com.sec.android.app.vepreload.provider.SharedMemoryProvider.WRITE" />
+    <permission name="com.sec.android.app.vepreload.provider.SharedMemoryProvider.READ" />
+    <permission name="android.permission.ACCESS_MEDIA_LOCATION" />
+    <permission name="android.permission.ACCESS_SURFACE_FLINGER" />
+    <permission name="android.permission.CAMERA" />
+    <permission name="android.permission.DELETE_PACKAGES" />
+    <permission name="android.permission.INTERACT_ACROSS_USERS" />
+    <permission name="android.permission.MANAGE_MEDIA" />
+    <permission name="android.permission.POST_NOTIFICATIONS" />
+    <permission name="android.permission.QUERY_USERS" />
+    <permission name="android.permission.READ_EXTERNAL_STORAGE" />
+    <permission name="android.permission.READ_MEDIA_AUDIO" />
+    <permission name="android.permission.READ_MEDIA_IMAGES" />
+    <permission name="android.permission.READ_MEDIA_VIDEO" />
+    <permission name="android.permission.READ_MEDIA_VISUAL_USER_SELECTED" />
+    <permission name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
+    <permission name="android.permission.SET_ACTIVITY_WATCHER" />
+    <permission name="android.permission.WRITE_EXTERNAL_STORAGE" />
+    <permission name="com.samsung.android.activitymanager.permission.GET_ACTIVITY_STATE" />
+    <permission name="com.samsung.android.permission.GET_APP_LIST" />
+    <permission name="com.samsung.android.permission.MEDIA_CLOUD_CONTENTS" />
+    <permission name="com.samsung.android.permission.SEM_MEDIA_CONTENTS" />
+    <permission name="com.samsung.android.permission.SEM_VOLD_DATA_MOVE" />
+    <permission name="com.samsung.android.permission.SSRM_NOTIFICATION_PERMISSION" />
+    <permission name="com.samsung.android.providers.context.permission.WRITE_USE_APP_FEATURE_SURVEY" />
+    <permission name="com.samsung.android.scs.ai.asr.permission.BIND_SPEECH_RECOGNITION_SERVICE" />
+    <permission name="com.samsung.android.scs.ai.texttospeech.permission.BIND_TEXT_TO_SPEECH" />
+</signature-permissions>
+	
+    
+</permissions>

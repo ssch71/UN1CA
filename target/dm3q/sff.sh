@@ -59,6 +59,9 @@ SEC_FLOATING_FEATURE_AUDIO_CONFIG_SOUNDALIVE_VERSION=eq_custom,uhq_onoff,karaoke
 # Camera values intentionally differ from S26U or need dm3q camera IDs.
 SEC_FLOATING_FEATURE_CAMERA_CONFIG_SDK_FEATURE_INFO=version2,super_night,preview_dis,video_hdr,smooth_zoom,logical_rear_camera:camera_id=20,exposure_table_control,selfie_tone,physical_camera_tele:camera_id=52,physical_camera_tele2:camera_id=54
 SEC_FLOATING_FEATURE_CAMERA_CONFIG_WINE_DETECTOR=V1_SNAP_CPU
+# Document scan: SCANNER_FILTER enables Gallery "Scan" menu (SUPPORT_VEX_DOCUMENT_SCAN).
+# Do not add DOC_TYPE_DETECTOR (ProScan gate, needs AI_VERSION>=20271).
+SEC_FLOATING_FEATURE_CAMERA_DOCUMENTSCAN_SOLUTIONS=AI_DEWARPING,SHADOW_REMOVAL,DEBLUR,OBJECT_REMOVAL,SCANNER_FILTER
 
 # Framework/UI values are S23U-specific or intentionally different from S26U.
 SEC_FLOATING_FEATURE_COMMON_CONFIG_DEX_MODE=dual,wireless,dexforpc

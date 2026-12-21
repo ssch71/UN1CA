@@ -1,11 +1,11 @@
 Subject: [PATCH] Connect-in-app-and-notification-replies-to-RezossAI (One UI 9.5, no debug info)
 
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
-@@ -5880,6 +5880,15 @@
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/smartreply/SmartReplyResolver.smali
+@@ -5985,6 +5985,15 @@
          .end annotation
      .end param
-
+ 
 +    invoke-static {p1, p2, p3, p4}, Lio/mesalabs/rezoss/ai/InAppReplies;->start(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)Z
 +
 +    move-result v0
@@ -16,23 +16,23 @@ Subject: [PATCH] Connect-in-app-and-notification-replies-to-RezossAI (One UI 9.5
 +
 +    :rezoss_native_inapp
      const-string p0, "context"
-
-     invoke-static {p1, p0}, Lkotlin/jvm/internal/h;->q(Ljava/lang/Object;Ljava/lang/String;)V
-@@ -8276,6 +8285,8 @@
+ 
+     invoke-static {p1, p0}, Lkotlin/jvm/internal/h;->s(Ljava/lang/Object;Ljava/lang/String;)V
+@@ -8381,6 +8390,8 @@
          .end annotation
      .end param
-
+ 
 +    invoke-static {p1, p2, p3}, Lio/mesalabs/rezoss/ai/InAppReplies;->exit(Landroid/content/Context;Ljava/lang/Object;Ljava/lang/String;)V
 +
      const-string v0, "context"
-
-     invoke-static {p1, v0}, Lkotlin/jvm/internal/h;->q(Ljava/lang/Object;Ljava/lang/String;)V
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
+ 
+     invoke-static {p1, v0}, Lkotlin/jvm/internal/h;->s(Ljava/lang/Object;Ljava/lang/String;)V
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler.smali
 @@ -1370,6 +1370,13 @@
  .method private final isEnabledPackage(Landroid/content/Context;Landroid/content/ComponentName;)Z
      .locals 0
-
+ 
 +    invoke-virtual {p2}, Landroid/content/ComponentName;->getPackageName()Ljava/lang/String;
 +    move-result-object p0
 +    invoke-static {p0}, Lio/mesalabs/rezoss/ai/InAppReplies;->supports(Ljava/lang/String;)Z
@@ -41,79 +41,79 @@ Subject: [PATCH] Connect-in-app-and-notification-replies-to-RezossAI (One UI 9.5
 +    return p0
 +    :rezoss_native_package
      invoke-static {p1}, Lcom/samsung/android/smartsuggestions/service/policy/PolicyManager;->getInstance(Landroid/content/Context;)Lcom/samsung/android/smartsuggestions/service/policy/PolicyManager;
-
+ 
      move-result-object p0
 @@ -2122,6 +2129,8 @@
-
-     invoke-static {p4, v0}, Lkotlin/jvm/internal/h;->p(Ljava/lang/Object;Ljava/lang/String;)V
-
+ 
+     invoke-static {p4, v0}, Lkotlin/jvm/internal/h;->q(Ljava/lang/Object;Ljava/lang/String;)V
+ 
 +    invoke-static {p2, p4, p1, p3}, Lio/mesalabs/rezoss/ai/InAppReplies;->screen(Landroid/content/Context;Ljava/lang/String;Ljava/lang/Object;Ljava/util/List;)V
 +
      sget-object v0, Lcom/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/SmartReplyHandler;->isPackageEnabledMap:Ljava/util/HashMap;
-
+ 
      invoke-virtual {v0, p4}, Ljava/util/HashMap;->get(Ljava/lang/Object;)Ljava/lang/Object;
---- a/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
+--- a/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/CustomTextClassifierService.smali
 @@ -1100,7 +1100,7 @@
-
+ 
      move-result-object p0
-
+ 
 -    invoke-static {p0, p1}, Lcom/samsung/android/smartsuggestions/extservice/services/RezossLocalQwenActions;->suggest(Landroid/content/Context;Landroid/view/textclassifier/ConversationActions$Request;)Landroid/view/textclassifier/ConversationActions;
 +    invoke-static {p0, p1}, Lio/mesalabs/rezoss/ai/NotificationReplies;->suggest(Landroid/content/Context;Landroid/view/textclassifier/ConversationActions$Request;)Landroid/view/textclassifier/ConversationActions;
-
+ 
      move-result-object p0
-
---- a/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/ContentCaptureService.smali
-+++ b/smali_classes15/com/samsung/android/smartsuggestions/extservice/services/ContentCaptureService.smali
+ 
+--- a/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/ContentCaptureService.smali
++++ b/smali_classes16/com/samsung/android/smartsuggestions/extservice/services/ContentCaptureService.smali
 @@ -451,6 +451,11 @@
-
+ 
      invoke-virtual {p1}, Lcom/samsung/android/smartsuggestions/service/policy/Allowlist;->getActivityAllowlist()Ljava/util/Set;
-
+ 
 +    move-result-object p1
 +
 +    invoke-static {v0}, Lio/mesalabs/rezoss/ai/CapturePolicy;->packages(Ljava/util/Set;)Ljava/util/Set;
 +    move-result-object v0
 +    invoke-static {p1}, Lio/mesalabs/rezoss/ai/CapturePolicy;->activities(Ljava/util/Set;)Ljava/util/Set;
      move-result-object p1
-
+ 
      invoke-virtual {p0, v0, p1}, Landroid/service/contentcapture/ContentCaptureService;->setContentCaptureWhitelist(Ljava/util/Set;Ljava/util/Set;)V
 @@ -877,6 +882,8 @@
-
+ 
      invoke-super {p0, p1, p2}, Landroid/service/contentcapture/ContentCaptureService;->onContentCaptureEvent(Landroid/view/contentcapture/ContentCaptureSessionId;Landroid/view/contentcapture/ContentCaptureEvent;)V
-
+ 
 +    invoke-static {p1, p2}, Lio/mesalabs/rezoss/ai/TelegramCaptureProbe;->event(Ljava/lang/Object;Ljava/lang/Object;)V
 +
      iget-boolean v0, p0, Lcom/samsung/android/smartsuggestions/extservice/services/ContentCaptureService;->mIsOnConnected:Z
-
+ 
      if-eqz v0, :cond_1
 @@ -942,6 +949,8 @@
-
+ 
      invoke-super {p0, p1, p2}, Landroid/service/contentcapture/ContentCaptureService;->onCreateContentCaptureSession(Landroid/view/contentcapture/ContentCaptureContext;Landroid/view/contentcapture/ContentCaptureSessionId;)V
-
+ 
 +    invoke-static {p1, p2}, Lio/mesalabs/rezoss/ai/TelegramCaptureProbe;->start(Ljava/lang/Object;Ljava/lang/Object;)V
 +
      new-instance v0, Ljava/lang/StringBuilder;
-
+ 
      const-string v1, "onCreateContentCaptureSession() sessionId:"
 @@ -1086,6 +1095,8 @@
-
+ 
      invoke-super {p0, p1}, Landroid/service/contentcapture/ContentCaptureService;->onDestroyContentCaptureSession(Landroid/view/contentcapture/ContentCaptureSessionId;)V
-
+ 
 +    invoke-static {p1}, Lio/mesalabs/rezoss/ai/TelegramCaptureProbe;->end(Ljava/lang/Object;)V
 +
      new-instance v0, Ljava/lang/StringBuilder;
-
+ 
      const-string v1, "onDestroyContentCaptureSession() sessionId:"
---- a/smali_classes3/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/ScreenContentManager.smali
-+++ b/smali_classes3/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/ScreenContentManager.smali
+--- a/smali_classes15/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/ScreenContentManager.smali
++++ b/smali_classes15/com/samsung/android/smartsuggestions/service/deepscreencapture/screenunderstanding/ScreenContentManager.smali
 @@ -920,6 +920,8 @@
-
+ 
      invoke-direct {v1, v0}, Lorg/json/JSONObject;-><init>(Ljava/lang/String;)V
-
+ 
 +    invoke-static {v1, v13}, Lio/mesalabs/rezoss/ai/CapturePolicy;->inspect(Lorg/json/JSONObject;Ljava/lang/String;)V
 +
      invoke-virtual {v1, v13}, Lorg/json/JSONObject;->has(Ljava/lang/String;)Z
-
+ 
      move-result v0
 --- /dev/null
 +++ b/smali_classes18/com/android/tools/r8/annotations/LambdaMethod.smali

@@ -300,10 +300,15 @@ def prepare(work, stage):
     # Generate init's seven mounts from the same paths as the payload manifest.
     mounts = ''.join(f'    mount none {runtime_path(overlay_path(p))} {runtime_path(p)} bind\n'
                      for p in sorted(FINAL))
+    # early-boot, not load_persist_props_action: the latter is queued by
+    # post-fs-data behind late-init's boot trigger, so it ran after
+    # class_start hal/core and audioserver kept the original libcorefx.so.
+    # Persistent properties are already loaded synchronously in post-fs-data.
     rc = ('# SPDX-License-Identifier: GPL-3.0-or-later\n'
           '# Boot only: never mount or unmount in response to a live toggle.\n'
-          'on load_persist_props_action && property:persist.sys.unica.speaker_profile=true\n'
-          + mounts + '\non load_persist_props_action && property:persist.sys.unica.portrom_audio=true\n'
+          '# early-boot runs before boot (class_start hal/core) starts audio services.\n'
+          'on early-boot && property:persist.sys.unica.speaker_profile=true\n'
+          + mounts + '\non early-boot && property:persist.sys.unica.portrom_audio=true\n'
           '    mount none /system/etc/unica/portrom-audio/audio /system/media/audio bind\n')
     dest = stage / 'system/system/etc/init/unica_portrom_audio.rc'
     dest.parent.mkdir(parents=True, exist_ok=True)

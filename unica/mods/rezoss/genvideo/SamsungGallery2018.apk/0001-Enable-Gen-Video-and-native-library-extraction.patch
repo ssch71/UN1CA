@@ -9,10 +9,9 @@
          <meta-data android:name="com.samsung.android.multiwindow.customizable_laptop_window_headers" android:value="true"/>
          <profileable android:enabled="true" android:shell="true"/>
          <meta-data android:name="com.samsung.android.notification.blockable" android:value="true"/>
---- a/smali/com/samsung/android/gallery/support/utils/Features$237.smali
-+++ b/smali/com/samsung/android/gallery/support/utils/Features$237.smali
-@@ -41,8 +41,8 @@
- # virtual methods
+--- a/smali/com/samsung/android/gallery/support/utils/Features$238.smali
++++ b/smali/com/samsung/android/gallery/support/utils/Features$238.smali
+@@ -42,7 +42,7 @@
  .method public getEnabling()Z
      .locals 0
  

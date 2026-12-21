@@ -1,0 +1,20 @@
+Subject: [PATCH] Route SmartSuggestions internal logger to logcat (diagnostic only)
+
+User binaries install SemLogImpl, whose info lines are dropped at debug level
+LOW. Force the BuildConfig-debug branch so AndroidLogImpl is used and the
+[SmartReplyResolver[reply]] / [SmartReplyHandler[reply]] decisions reach logcat.
+One instruction added; register count, labels and control flow unchanged.
+Baksmali (.registers) form for 7.4.01.35 classes15. Not wired into customize.sh.
+Logs may contain message text: install only for a test session.
+
+--- a/smali_classes15/com/samsung/android/smartsuggestions/App.smali	2026-12-18 14:38:13.529223997 +0100
++++ b/smali_classes15/com/samsung/android/smartsuggestions/App.smali	2026-12-18 14:38:23.252878053 +0100
+@@ -3501,6 +3501,8 @@
+ 
+     move-result v0
+ 
++    const/4 v0, 0x1
++
+     if-eqz v0, :cond_19
+ 
+     sget-object p0, Lxc/e;->a:Lxc/c;

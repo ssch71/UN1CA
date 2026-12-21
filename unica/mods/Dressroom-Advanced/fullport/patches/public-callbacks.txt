@@ -223,6 +223,7 @@ Ldev/denver/dressroomadvanced/NativeRuntimeWidgets;->$r8$lambda$se10MpbFqHAArvFh
 Ldev/denver/dressroomadvanced/NativeSettings;->read(Landroid/content/Context;Ljava/lang/String;)Landroid/os/Bundle;
 Ldev/denver/dressroomadvanced/NativeSettings;->read(Landroid/content/Context;Ljava/lang/String;Landroid/os/Bundle;)Landroid/os/Bundle;
 Ldev/denver/dressroomadvanced/NativeSettings;->write(Landroid/content/Context;Ljava/lang/String;Landroid/os/Bundle;)Z
+Ldev/denver/dressroomadvanced/NativeWallpaper;->$r8$lambda$abPqj0CXDQ6A07nBZmIiza8NSwk()V
 Ldev/denver/dressroomadvanced/NativeWallpaper;->begin(Ljava/lang/Object;)V
 Ldev/denver/dressroomadvanced/NativeWallpaper;->bitmap(Landroid/graphics/Canvas;Landroid/graphics/drawable/Drawable;)V
 Ldev/denver/dressroomadvanced/NativeWallpaper;->command(Ljava/lang/String;Landroid/os/Bundle;)Z

@@ -1,0 +1,14 @@
+AUTHOR Rezoss
+
+diff --git a/smali_classes2/d4/u.smali b/smali_classes2/d4/u.smali
+--- a/smali_classes2/d4/u.smali
++++ b/smali_classes2/d4/u.smali
+@@ -856,7 +856,7 @@
+ 
+     move-result-object p1
+ 
+-    const-string v3, "(is_hide=-1 OR is_hide IS NULL) AND (media_type in (1, 3)) "
++    const-string v3, "(NOT EXISTS (SELECT 1 FROM hide_album h WHERE h.bucket_id=files.bucket_id AND h.is_hide IS NOT NULL AND h.is_hide<>-1)) AND (media_type in (1, 3)) "
+ 
+     :goto_0
+     invoke-interface {p1}, Ljava/util/Iterator;->hasNext()Z
