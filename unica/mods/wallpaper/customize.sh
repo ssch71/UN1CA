@@ -73,8 +73,7 @@ ENCODE_MP4()
 # until the port moves to another donor.
 case "$TARGET_CODENAME" in
     b5q) WALLPAPER_SOURCE="b8sxxx" ;;
-    # *) WALLPAPER_SOURCE="m3qxxx" ;;
-    *) WALLPAPER_SOURCE="" ;;
+     *) WALLPAPER_SOURCE="r14sxxx" ;;
 esac
 if [ -n "$WALLPAPER_SOURCE" ]; then
     WALLPAPER_APK="system/priv-app/wallpaper-res/wallpaper-res.apk"
