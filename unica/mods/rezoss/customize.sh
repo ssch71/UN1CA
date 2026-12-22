@@ -653,7 +653,8 @@ ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/vendor.samsung.hardware.media.mp
 # =============================================================================
 # These target the S23U-style SamsungCamera class layout and apply on the bar
 # phones (confirmed on dm1q and z3q). The foldables b5q/q5q ship a different
-# SamsungCamera, so skip them. Moved out of the auto-apply smali/ tree (kept
+# SamsungCamera, so skip them (b5q gets its own document scan patches in
+# target/b5q/patches/docscan-camera). Moved out of the auto-apply smali/ tree (kept
 # as .patch.disabled) so this gate is the single place they run.
 if [[ "$TARGET_CODENAME" != "b5q" && "$TARGET_CODENAME" != "q5q" ]]; then
     LOG "- Applying S-series SamsungCamera dual-recording/portrait patches"
@@ -661,7 +662,10 @@ if [[ "$TARGET_CODENAME" != "b5q" && "$TARGET_CODENAME" != "q5q" ]]; then
         "0003-Use-legacy-multiview-modes-for-dual-recording" \
         "0004-Add-opt-in-in-app-portrait-pair-diagnostic" \
         "0005-Trial-expanded-dual-recording-resolutions" \
-        "0007-Stage-wide-pair-Portrait-baseline-1-to-2"; do
+        "0007-Stage-wide-pair-Portrait-baseline-1-to-2" \
+        "0008-Re-enable-document-scan-activities" \
+        "0009-Skip-multi-scan-moire-and-finger-detection" \
+        "0010-Ignore-multi-scan-corner-fold-setting"; do
         APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
             "$MODPATH/smali/system/priv-app/SamsungCamera/SamsungCamera.apk/${_REZOSS_CAM_PATCH}.patch.disabled" || return 1
     done

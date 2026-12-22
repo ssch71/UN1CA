@@ -1,0 +1,76 @@
+From: ssch71 <ssch71@users.noreply.github.com>
+Subject: [PATCH] Re-enable document scan activities when SUPPORT_MULTI_SCAN is on
+
+b5q (flip-qssi, SM-F731N) port of rezoss 0008. CameraApplication.onCreate()
+disables the six scanner activities when SUPPORT_MULTI_SCAN is false but never
+re-enables them, so a dirty flash keeps SingleScanImageEditActivity disabled.
+Same fix as 0008 on the F731N class layout: smali_classes4, SUPPORT_MULTI_SCAN
+check h5/g.R, component toggle ui/x0.h. v0 still holds SUPPORT_MULTI_SCAN at
+:cond_1a. Uses only v1-v3 (.locals 10 unchanged).
+
+--- a/smali_classes4/com/sec/android/app/camera/CameraApplication.smali
++++ b/smali_classes4/com/sec/android/app/camera/CameraApplication.smali
+@@ -771,6 +771,63 @@
+     invoke-static {v1, v3, v2}, Lui/x0;->h(Landroid/content/Context;Ljava/lang/String;Z)V
+ 
+     :cond_1a
++    invoke-static {v0}, Lh5/g;->R(Lh5/d;)Z
++
++    move-result v1
++
++    if-eqz v1, :cond_unica_docscan_enable_done
++
++    const/4 v2, 0x1
++
++    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
++
++    move-result-object v1
++
++    const-string v3, "com.sec.android.app.camera.MultiScanActivity"
++
++    invoke-static {v1, v3, v2}, Lui/x0;->h(Landroid/content/Context;Ljava/lang/String;Z)V
++
++    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
++
++    move-result-object v1
++
++    const-string v3, "com.sec.android.app.camera.MultiScan"
++
++    invoke-static {v1, v3, v2}, Lui/x0;->h(Landroid/content/Context;Ljava/lang/String;Z)V
++
++    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
++
++    move-result-object v1
++
++    const-string v3, "com.sec.android.app.camera.scanner.multi.SingleScanImageEditActivity"
++
++    invoke-static {v1, v3, v2}, Lui/x0;->h(Landroid/content/Context;Ljava/lang/String;Z)V
++
++    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
++
++    move-result-object v1
++
++    const-string v3, "com.sec.android.app.camera.scanner.multi.SingleScanCropActivity"
++
++    invoke-static {v1, v3, v2}, Lui/x0;->h(Landroid/content/Context;Ljava/lang/String;Z)V
++
++    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
++
++    move-result-object v1
++
++    const-string v3, "com.sec.android.app.camera.scanner.multi.MultiScanImageEditActivity"
++
++    invoke-static {v1, v3, v2}, Lui/x0;->h(Landroid/content/Context;Ljava/lang/String;Z)V
++
++    invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
++
++    move-result-object v1
++
++    const-string v3, "com.sec.android.app.camera.scanner.multi.MultiScanImageSaveActivity"
++
++    invoke-static {v1, v3, v2}, Lui/x0;->h(Landroid/content/Context;Ljava/lang/String;Z)V
++
++    :cond_unica_docscan_enable_done
+     invoke-virtual {p0}, Landroid/content/Context;->getApplicationContext()Landroid/content/Context;
+ 
+     move-result-object p0

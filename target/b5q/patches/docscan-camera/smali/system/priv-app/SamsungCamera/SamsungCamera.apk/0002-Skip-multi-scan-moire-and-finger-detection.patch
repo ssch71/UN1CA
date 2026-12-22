@@ -1,0 +1,32 @@
+From: ssch71 <ssch71@users.noreply.github.com>
+Subject: [PATCH] Skip multi-scan moire and finger/dog-ear detection
+
+b5q (flip-qssi, SM-F731N) port of rezoss 0009. getProcessor (qf/o.i) returns
+null for DETECT_MOIRE (pf/e(3)) and DETECT_FINGER_AND_DOG_EAR (pf/e(1)), like
+its default branch; processScanImage is null-safe. Only p0 is used.
+
+--- a/smali_classes4/qf/o.smali
++++ b/smali_classes4/qf/o.smali
+@@ -308,20 +308,12 @@
+     return-object p0
+ 
+     :pswitch_0
+-    new-instance p0, Lpf/e;
+-
+-    const/4 v0, 0x3
+-
+-    invoke-direct {p0, v0}, Lpf/e;-><init>(I)V
++    const/4 p0, 0x0
+ 
+     return-object p0
+ 
+     :pswitch_1
+-    new-instance p0, Lpf/e;
+-
+-    const/4 v0, 0x1
+-
+-    invoke-direct {p0, v0}, Lpf/e;-><init>(I)V
++    const/4 p0, 0x0
+ 
+     return-object p0
+ 
