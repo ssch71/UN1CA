@@ -204,11 +204,81 @@ public final class PromptFit {
      */
     static String cleanNote(String out) { return cleanNote(out, ""); }
 
+    /*
+     * The 1B model's worst mistake is swapping the kind of message: a question
+     * told as a fact ("빌드 됐어?" -> "빌드가 됐다고 했다") or a fact as a
+     * question, and numbers nobody wrote. A wrong summary is worse than the
+     * message itself, so such output is not shown.
+     */
+    static final java.util.regex.Pattern ASKS = java.util.regex.Pattern.compile(
+            "[?？]|(나요|까요|가요|어때|는지|을까|ㄹ까|니|냐|래)[ㅋㅎㅠㅜ~.! ]*$|분[ㅋㅎㅠㅜ~.! ]*$|왜|언제|어디|누가|누구|뭐|뭘|무슨|어떻|어떤|얼마|몇|혹시|부탁|주세|주실|줘|주라");
+    static final java.util.regex.Pattern ASKED = java.util.regex.Pattern.compile(
+            "묻|물었|물어|물으|궁금|찾았|부탁|요청|제안|달라|자고|냐고|는지|을지|할지|말지|확인|구했|구한|모집|추천");
+
+    /** Broken UTF-8 from a cut token, or Cyrillic/Hanja/Thai/Arabic letters the input does not have. */
+    static boolean garbled(String out, String in) {
+        for (int i = 0; i < out.length(); i++) {
+            char c = out.charAt(i);
+            if (c == '\uFFFD') return true;
+            Character.UnicodeScript u = Character.UnicodeScript.of(c);
+            if (u != Character.UnicodeScript.CYRILLIC && u != Character.UnicodeScript.THAI
+                    && u != Character.UnicodeScript.ARABIC && u != Character.UnicodeScript.HAN) continue;
+            if (in.indexOf(c) < 0 && in.matches("(?s).*[가-힣].*") && out.matches("(?s).*[가-힣].*")
+                    || in.indexOf(c) < 0 && u != Character.UnicodeScript.HAN) return true;
+        }
+        return false;
+    }
+
+    static boolean misread(String out, String lines) {
+        if (garbled(out, lines)) return true;
+        String said = "";
+        boolean everyAsks = true, anyAsks = false;
+        int n = 0;
+        for (String l : lines.trim().split("\n")) {
+            int c = l.indexOf(": ");
+            String t = (c > 0 && c <= 40 ? l.substring(c + 2) : l).trim();
+            said += " " + t;
+            if (filler(t)) continue;
+            n++;
+            if (t.matches(".*[?？][^가-힣A-Za-z0-9]*[ㅋㅎㅠㅜ]*$")) anyAsks = true; else everyAsks = false;
+            if (ASKS.matcher(t).find()) anyAsks = true;
+        }
+        if (n == 0) return false;
+        boolean ko = out.matches("(?s).*[가-힣]{2}.*다[.!]?\\s*");   // the wording checks only know Korean
+        if (ko && everyAsks && !ASKED.matcher(out).find()) return true;
+        if (ko && !anyAsks && java.util.regex.Pattern.compile("물었|물으|묻").matcher(out).find()) return true;
+        String digits = lines.replaceAll("(?<=\\d),(?=\\d)", "");
+        java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(out.replaceAll("(?<=\\d),(?=\\d)", ""));
+        while (m.find()) if (!digits.contains(m.group())) return true;
+        return false;
+    }
+
+    /** The input when it is one person's short chat ("이름: 말" lines), else null. */
+    static String oneSpeaker(String src) {
+        if (src.isEmpty() || src.length() > 300) return null;
+        String who = null;
+        for (String l : src.split("\n")) {
+            int c = l.indexOf(": ");
+            if (c <= 0 || c > 24 || l.charAt(0) == '[') return null;
+            String w = l.substring(0, c);
+            if (who == null) who = w; else if (!who.equals(w)) return null;
+        }
+        return who == null ? null : src;
+    }
+
     static String cleanNote(String out, String prompt) {
         // Discord channel tags come out as "#혔폈" (emoji bytes): "서버 #혔폈에서" -> "서버에서"
-        out = out.replaceAll("\\s#[^\\s]*?((?:에서|에게|에|의)?)(?=\\s|$)", "$1");
+        out = out.replaceAll("\\s#(?!\\d)[^\\s]*?((?:에서|에게|에|의)?)(?=\\s|$)", "$1");
         String t = stripClaims(stripInvented(out.replace("\\/", "/"), prompt), prompt).trim();
         if (t.isEmpty()) return out;
+        if (garbled(t, prompt)) {
+            // half a character or a stray script: show the text itself, or drop those marks from a long summary
+            String src = body(prompt).trim();
+            if (src.length() < 600 && !src.isEmpty()) return src.replaceAll("\\s*\\n\\s*", " ");
+            t = t.replaceAll("[^\\s]*\uFFFD[^\\s]*\\s?", "").trim();
+        }
+        String chat = oneSpeaker(body(prompt));
+        if (chat != null && misread(t, chat)) return chat.substring(chat.lastIndexOf('\n') + 1);
         t = t.split("\\n\\s*\\n")[0].trim();
         t = grounded(t, prompt);
         t = direct(t);
@@ -292,7 +362,8 @@ public final class PromptFit {
      */
     static String dropPlace(String t, String prompt) {
         String low = body(prompt).toLowerCase(java.util.Locale.ROOT);
-        if (low.isEmpty()) return t;
+        // a translated message shares no words with its input, so nothing can be judged there
+        if (low.replaceAll("[^가-힣]", "").length() < 5) return t;
         java.util.regex.Matcher m = java.util.regex.Pattern
                 .compile("(?:(?<=^|\\s)[A-Za-z0-9_.@-]+\\s)?([가-힣A-Za-z0-9_]+?)(에서|에게|에|으로|로)\\s")
                 .matcher(t);
@@ -301,7 +372,8 @@ public final class PromptFit {
             String stem = m.group(1).toLowerCase(java.util.Locale.ROOT);
             String key = stem.length() >= 2 && Character.UnicodeBlock.of(stem.charAt(0))
                     == Character.UnicodeBlock.HANGUL_SYLLABLES ? stem.substring(0, 2) : stem;
-            if (key.length() < 2 || low.contains(key)) m.appendReplacement(b, java.util.regex.Matcher.quoteReplacement(m.group()));
+            boolean adverb = "로".equals(m.group(2)) && stem.matches(".*기|새|서|따|바|별|함부|그대|이대|제대|스스|앞으|실제|억지");
+            if (key.length() < 2 || adverb || stem.matches(".*\\d.*") || stem.matches("때문|덕분|동안|다음|이후|이전|나중|뒤|후|전|중|안|이번|만") || low.contains(key)) m.appendReplacement(b, java.util.regex.Matcher.quoteReplacement(m.group()));
             else m.appendReplacement(b, "");
         }
         m.appendTail(b);
@@ -383,7 +455,9 @@ public final class PromptFit {
         int last = 0;
         while (m.find()) {
             b.append(out, last, m.start());
-            if (src.contains(m.group())) b.append(m.group());
+            // "#318에서": an issue number keeps its particle
+            String tag = m.group().matches("#\\d+[가-힣]*") ? m.group().replaceAll("[가-힣]+$", "") : m.group();
+            if (src.contains(tag)) b.append(m.group());
             last = m.end();
         }
         b.append(out.substring(last));
@@ -788,7 +862,14 @@ public final class PromptFit {
                 String prompt = tmpl.replace("\u0000", in.toString().trim());
                 Object res = inf.invoke(eng, prompt, type, lang);
                 String out = res == null ? null : (String) call(res, "getResponse");
-                if (out == null || out.trim().isEmpty()) continue;
+                if (out != null && misread(out, in.toString()) && sp.length > 2) {
+                    // once more with the latest line alone, which is easier to read
+                    in = new StringBuilder(sp[0]).append(": ").append(sp[sp.length - 1]);
+                    prompt = tmpl.replace("\u0000", in.toString());
+                    res = inf.invoke(eng, prompt, type, lang);
+                    out = res == null ? null : (String) call(res, "getResponse");
+                }
+                if (out == null || out.trim().isEmpty() || misread(out, in.toString())) continue;   // keep their own words
                 String one = direct(grounded(stripClaims(stripInvented(out, prompt), prompt).trim(), prompt));
                 one = one.split("\n")[0].trim();
                 if (one.isEmpty()) continue;

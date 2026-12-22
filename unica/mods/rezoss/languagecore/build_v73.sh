@@ -241,17 +241,17 @@ PY
 # extraction_4w and custom; anything else is "Not supported operation". The
 # Java side is patched below to send reply_config as smart_reply and
 # summarize/generic as health (Samsung Health suggestions are not used on
-# these). "health" gets the summary LoRA (lora/summary_v18.npz for Korean,
-# lora/summary_ml_v19.npz, v18 continued on the other languages, for the rest:
+# these). "health" gets the summary LoRA (lora/summary_v20.npz for Korean,
+# lora/summary_ml_v20.npz, v20 continued on the other languages, for the rest:
 # r32 q/k/v/o trained by ssch71 on call/recording/note/notification summaries in the
 # "Keywords:/Summary:" layout, already quantized to the context's LoRA input
 # encodings) in every language it was trained on (ko, en, zh, ja, es, fr, de,
 # it, pt); lora_rezoss_base.bin, an all-zero LoRA, is kept for any other.
 echo "- Pointing the health operation at the summary LoRA"
 python3 - "$IN" ctx_info.json "$WORK/lora_rezoss_base.bin" <(unzip -p "$IN" assets/ssgen/data/lora_config.json) "$WORK/lora_config.json" \
-    "$HERE/lora/summary_v18.npz" "$WORK/lora_rezoss_summary.bin" \
+    "$HERE/lora/summary_v20.npz" "$WORK/lora_rezoss_summary.bin" \
     "$HERE/lora/recall_v1.npz" "$WORK/lora_rezoss_recall.bin" \
-    "$HERE/lora/summary_ml_v19.npz" "$WORK/lora_rezoss_summary_ml.bin" <<'PY'
+    "$HERE/lora/summary_ml_v20.npz" "$WORK/lora_rezoss_summary_ml.bin" <<'PY'
 import sys, json, re, struct, zipfile
 import numpy as np
 src_apk, ctx_info, out_lora, cfg_in, cfg_out, sum_npz, out_sum, rec_npz, out_rec, ml_npz, out_ml = sys.argv[1:12]
