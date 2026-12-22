@@ -1,14 +1,20 @@
-name: CI-flip-fold
+name: CI
 
 on:
   workflow_dispatch:
+    inputs:
+      target:
+        description: Device to build
+        type: choice
+        default: all
+        options: [all,dm1q,b5q,x1q,y2q,z3q,c1q,c2q,r8q,gts7lwifi]
   pull_request:
   push:
     branches:
       - 'sembilan'
 
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}-${{ inputs.target }}
   cancel-in-progress: true
 
 jobs:
@@ -19,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: [b5q]
+        target: ${{ fromJSON(inputs.target != '' && inputs.target != 'all' && format('["{0}"]', inputs.target) || '["dm1q","b5q","x1q","y2q","z3q","c1q","c2q","r8q","gts7lwifi"]') }}
 
     steps:
       - name: Checkout repo
@@ -198,6 +204,13 @@ jobs:
           name: bt-debug-${{ matrix.target }}
           path: bt-debug/
           if-no-files-found: warn
+
+      - name: Upload HoneyBoard smali
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: honeyboard-smali-${{ matrix.target }}
+          path: out/target/*/apktool/system/app/HoneyBoard/HoneyBoard.apk/smali_classes*/
 
       - name: Upload to GoFile
         id: gofile
