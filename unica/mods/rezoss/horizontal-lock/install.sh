@@ -30,7 +30,8 @@ REZOSS_INSTALL_HORIZON_LOCK()
             hl_node_payload="lib64/camera/components/com.qti.node.eisv3_rezoss_custom_S911NKSS8GZK3.so"
             ;;
         3123ff5ed2285ef07823e5e401706fcefa394e859d5f2c11ac2824a1da741732|\
-        ba62c947f025c55c82cd4b004c90d1b2ed2e0d6a3e79c271b5dc98abb450cfe5)
+        ba62c947f025c55c82cd4b004c90d1b2ed2e0d6a3e79c271b5dc98abb450cfe5|\
+        39a605c0e1756e03068d8b2e612572b82fe6ac584d706b0ca45ee961a524020d)
             hl_build="b5q"
             hl_node_payload="lib64/camera/components/com.qti.node.eisv3_rezoss_custom_b5q.so"
             ;;
