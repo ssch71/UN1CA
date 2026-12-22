@@ -1,3 +1,6 @@
+# r8q has Qualcomm Bluetooth, this is for the Broadcom HAL
+if [[ "$TARGET_CODENAME" == "r8q" ]]; then return 0; fi
+
 # The S20/Note20 vendor HIDL Bluetooth HAL turns on low power mode after the firmware is configured
 # (BT_VND_OP_LPM_SET_MODE, BT_VND_LPM_ENABLE). The bluesleep driver then switches the HS UART clock
 # off after every idle timeout, about once a second ("hsuart_power off [BT]"). On One UI 9 the

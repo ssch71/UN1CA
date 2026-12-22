@@ -91,6 +91,7 @@ DELETE_FROM_WORK_DIR "vendor" "etc/init/android.hardware.configstore@1.1-service
 DELETE_FROM_WORK_DIR "vendor" "etc/seccomp_policy/configstore@1.1.policy"
 LOG_STEP_OUT
 
+if [ ! -d "$SRC_DIR/target/$TARGET_CODENAME/patches/fbe" ]; then
 LOG_STEP_IN "- Remove Samsung Encryption"
 sed -i -E \
     's/^([^#].*?)fileencryption=[^,]*(.*)$/# &\n\1encryptable\2/' \
@@ -99,6 +100,8 @@ sed -i -E \
     's/^([^#].*?)forceencrypt=[^,]*(.*)$/# &\n\1encryptable\2/' \
     "$WORK_DIR/vendor/etc/fstab.qcom"
 LOG_STEP_OUT
+
+fi
 
 LOG_STEP_IN "- Allowing mremap in vendor Codec2 seccomp policies"
 C2_POLICY_FIRST=""
@@ -241,6 +244,10 @@ fi
 unset PLAT_SE ION_R ION_RW ION_DOM ION_APP ION_CIL
 
 
+
+if [ -f "$SRC_DIR/target/$TARGET_CODENAME/vintf/vendor_manifest.sh" ]; then
+    . "$SRC_DIR/target/$TARGET_CODENAME/vintf/vendor_manifest.sh"
+fi
 
 LOG "- Patching /vendor/etc/vintf/manifest.xml"
 

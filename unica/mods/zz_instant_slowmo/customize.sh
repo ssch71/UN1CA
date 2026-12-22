@@ -11,6 +11,8 @@ if [[ "$TARGET_PLATFORM" != "sm8250" ]]; then
     return 0
 fi
 
+[ -f "$WORK_DIR/vendor/lib64/libmppfrc.so" ] || { LOGW "No vendor libmppfrc.so, skipping Instant Slow-mo"; return 0; }
+
 # _MASKED_PATCH <file> <from> <to>
 # Like HEX_PATCH, but "??" in <from> matches any byte (used for PC-relative bl/adrp operands,
 # which move whenever the donor library is rebuilt) and "??" in <to> keeps the original byte.
