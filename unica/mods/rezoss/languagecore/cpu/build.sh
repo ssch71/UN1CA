@@ -4,7 +4,7 @@
 #
 # Helpers for the CPU (llama.cpp) Language Core backend, used by build_v73.sh
 # when LC_BACKEND=cpu.
-#   build.sh model CACHE HF_DIR OUT.gguf   ss_llm_1b HF weights -> Q4_0 GGUF
+#   build.sh model CACHE HF_DIR OUT.gguf   ss_llm_1b HF weights -> Q4_0/Q8_0 GGUF
 #   build.sh lib   CACHE OUT.so            llama.cpp JNI libsllm-native.so (NDK)
 #   build.sh lora  CACHE CTX_INFO XSCALE OUT.gguf IN.bin
 set -euo pipefail
@@ -58,7 +58,10 @@ model)
         quiet cmake --build "$SRC/build-host" --target llama-quantize -j"$(nproc)"
     fi
     quiet "$VENV/bin/python3" "$SRC/convert_hf_to_gguf.py" "$HF" --outtype f16 --outfile "$OUT.f16"
-    quiet "$SRC/build-host/bin/llama-quantize" "$OUT.f16" "$OUT" Q4_0 4
+    # the weights are int4/int8 already: store them as they are, not rounded again
+    PYTHONPATH=$SRC/gguf-py "$VENV/bin/python3" "$HERE/exact_gguf.py" "$SRC/build-host/bin/llama-quantize" "$OUT.f16" "$OUT" > "$OUT.log" 2>&1 \
+        || { tail -n 40 "$OUT.log" >&2; exit 1; }
+    tail -n 1 "$OUT.log"; rm -f "$OUT.log"
     rm -f "$OUT.f16"
     ;;
 lib)

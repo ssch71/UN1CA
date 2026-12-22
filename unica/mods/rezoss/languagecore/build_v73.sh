@@ -12,7 +12,7 @@
 # The Java/Kotlin code and every other asset of the stock APK stay untouched.
 #
 # LC_BACKEND=cpu builds for SoCs without a usable NPU (SM8250) instead: steps
-# 2-4 become a Q4_0 GGUF of the same weights run by a llama.cpp
+# 2-4 become a GGUF of the same weights run by a llama.cpp
 # libsllm-native.so (cpu/), with the LoRAs converted to GGUF adapters. The
 # model files go to <dir of OUTPUT_APK>/sllm, outside the APK.
 #
@@ -31,7 +31,7 @@ MLP_BITS=${LC_MLP_BITS:-4}
 BACKEND=${LC_BACKEND:-v73}
 PIPE_ID=$( (cat "$T"/*; echo "mlp$MLP_BITS") | sha256sum | cut -c1-16)
 CTX_CACHE=$CACHE/ctx-v73-$PIPE_ID.bin
-GGUF_CACHE=$CACHE/sslm-q4_0-$( (cat "$T/ctx2hf.py" "$T/ssllm_recipe.json" "$HERE/cpu/build.sh") | sha256sum | cut -c1-16).gguf
+GGUF_CACHE=$CACHE/sslm-exact-$( (cat "$T/ctx2hf.py" "$T/ssllm_recipe.json" "$HERE/cpu/build.sh" "$HERE/cpu/exact_gguf.py" "$T/int_levels.py") | sha256sum | cut -c1-16).gguf
 SLLM_DIR=$(dirname -- "$OUT")/sllm
 [[ "$BACKEND" == v73 || "$BACKEND" == cpu ]] || { echo "LC_BACKEND must be v73 or cpu" >&2; exit 1; }
 
@@ -42,6 +42,7 @@ WORK=$(mktemp -d "${TMPDIR:-/tmp}/languagecore-v73.XXXXXX")
 eval "$(bash "$HERE/setup_qairt.sh" "$CACHE")"
 SDK=$QAIRT_SDK_ROOT
 
+export PYTHONDONTWRITEBYTECODE=1   # tools/ is hashed for the cache name
 cd "$WORK"
 unzip -q "$IN" "$MODEL" assets/prompts.json assets/ssgen/data/tokenizer.json assets/ssgen/data/executor_config.json \
     assets/ssgen/models/lora_flatbuffer_style_style_v2_rc1_2505.bin \
@@ -51,7 +52,7 @@ qnn-context-binary-utility --context_binary "stock/$MODEL" --json_file ctx_info.
 if [[ "$BACKEND" == cpu ]]; then
     mkdir -p "$SLLM_DIR"
     if [[ -f "$GGUF_CACHE" ]]; then
-        echo "- Using cached Q4_0 GGUF ${GGUF_CACHE##*/}"
+        echo "- Using cached GGUF ${GGUF_CACHE##*/}"
     else
         echo "- Rebuilding ss_llm_1b weights from the stock context"
         python3 "$T/ctx2hf.py" "stock/$MODEL" "$T/ssllm_recipe.json" stock/assets/ssgen/data/tokenizer.json hf
@@ -61,7 +62,7 @@ if [[ "$BACKEND" == cpu ]]; then
 {"tokenizer_class": "PreTrainedTokenizerFast", "eos_token": "<|endoftext|>", "pad_token": "[PAD]",
  "unk_token": "[UNK]", "bos_token": null, "add_bos_token": false, "model_max_length": 2048}
 JSON
-        echo "- Converting ss_llm_1b to a Q4_0 GGUF"
+        echo "- Converting ss_llm_1b to a GGUF"
         bash "$HERE/cpu/build.sh" model "$CACHE" "$WORK/hf" "$GGUF_CACHE.tmp"
         mv "$GGUF_CACHE.tmp" "$GGUF_CACHE"
         rm -rf hf
@@ -426,7 +427,7 @@ PY
 # directory once and only recopies when the saved model version changes, so a
 # phone that ever ran the stock 2.0.00.04 kept the stock LoRA mapping. Tag the
 # version with the patched data so every changed build refreshes the copy.
-DATA_TAG=$(cat "$WORK/lora_config.json" "$WORK/lora_rezoss_summary.bin" "$WORK/lora_rezoss_recall.bin" "$WORK/lora_rezoss_summary_ml.bin" | sha256sum | cut -c1-10)
+DATA_TAG=$( (echo "$PIPE_ID"; cat "$WORK/lora_config.json" "$WORK/lora_rezoss_summary.bin" "$WORK/lora_rezoss_recall.bin" "$WORK/lora_rezoss_summary_ml.bin") | sha256sum | cut -c1-10)
 python3 - dex/src/smali/com/samsung/android/offline/languagemodel/engine/sllm/SLLMUtil.smali "$DATA_TAG" <<'PY'
 import sys
 p, tag = sys.argv[1:3]; s = open(p).read()
