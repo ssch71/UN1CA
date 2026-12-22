@@ -165,6 +165,7 @@ public final class PromptFit {
         try {
             if (out == null) return null;
             Object type = call(request, "getType");
+            if (type != null && ("reply_config".equals(type.toString()) || "reply".equals(type.toString()))) replyDone(request);
             if (type != null && "reply_config".equals(type.toString())) {
                 String json = replyJson(out, (String) call(policy, "getPrompt"));
                 if (json != null) return json;
@@ -431,7 +432,8 @@ public final class PromptFit {
 
     public static String fixRequest(String json) {
         if (json != null && json.indexOf(RECALL_TASK) >= 0) return recallRequest(json);
-        if (json != null && json.indexOf(REPLY_TASK) >= 0) return replyRequest(json);
+        if (json != null && json.indexOf(REPLY_TASK) >= 0) return gateReply(replyRequest(json), true);
+        if (json != null && REPLY_TYPE.matcher(json).find()) return gateReply(json, false);
         if (json == null || json.indexOf("action_point_summary") < 0) return json;
         String out = json.replaceAll("(\"type\"\\s*:\\s*\")action_point_summary\"", "$1summarize\"");
         if (out.equals(json)) return json;
@@ -488,6 +490,75 @@ public final class PromptFit {
     private static final String REPLY_TASK = "Suggest three different replies";
     private static final java.util.Map<String, String> REPLY_PENDING =
             new java.util.concurrent.ConcurrentHashMap<String, String>();
+
+    /*
+     * Smart reply runs for every incoming chat notification (Smart Suggestions)
+     * and every time the keyboard looks at a chat, so a busy group chat kept the
+     * engine generating one n-best after another and the phone stuttered. Before
+     * a reply request reaches the engine:
+     * - one reply at a time: while one runs (up to REPLY_BUSY_MS), the next is
+     *   turned away, since its answer would be stale before it started anyway;
+     * - the same conversation again within REPLY_SAME_MS (keyboard: _KEY_MS) is
+     *   turned away;
+     * - notification replies (not the keyboard) wait REPLY_GAP_MS after the
+     *   last reply of the same app finished.
+     * A turned-away request becomes type "error", which the service answers at
+     * once ("request is wrong") without running the model.
+     */
+    static final java.util.regex.Pattern REPLY_TYPE =
+            java.util.regex.Pattern.compile("\"type\"\\s*:\\s*\"(reply|reply_config)\"");
+    static final long REPLY_BUSY_MS = 15000, REPLY_SAME_MS = 30000, REPLY_SAME_KEY_MS = 3000, REPLY_GAP_MS = 10000;
+    private static long replyStart, replyLastAt;
+    private static boolean replyKeyboard;
+    private static int replyLastKey;
+    private static final java.util.Map<String, Long> REPLY_DONE = new java.util.HashMap<String, Long>();
+
+    static synchronized String gateReply(String json, boolean keyboard) {
+        if (json == null || !REPLY_TYPE.matcher(json).find()) return json;
+        if ("false".equals(prop("persist.rezoss.reply_gate"))) return json;
+        long now = android.os.SystemClock.elapsedRealtime();
+        String app = "?";
+        java.util.regex.Matcher r = java.util.regex.Pattern.compile("\"requestedApp\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
+        if (r.find()) app = r.group(1);
+        int k = json.indexOf("\"content\"");
+        int key = (app + (k < 0 ? json : json.substring(k))).hashCode();
+        String why = null;
+        // the keyboard is someone waiting for chips: it only yields to another keyboard run
+        if (replyStart > 0 && now - replyStart < REPLY_BUSY_MS && (!keyboard || replyKeyboard))
+            why = "busy " + (now - replyStart) + " ms";
+        else if (key == replyLastKey && now - replyLastAt < (keyboard ? REPLY_SAME_KEY_MS : REPLY_SAME_MS)) why = "same conversation";
+        else if (!keyboard) {
+            Long done = REPLY_DONE.get(app);
+            if (done != null && now - done < REPLY_GAP_MS) why = "cooldown " + (now - done) + " ms";
+        }
+        if (why != null) {
+            android.util.Log.i("RezossPromptFit", "reply skipped (" + why + ") for " + app + (keyboard ? " keyboard" : ""));
+            return "{\"type\":\"error\",\"content\":\"rezoss: reply skipped\"}";
+        }
+        replyStart = now; replyKeyboard = keyboard; replyLastKey = key; replyLastAt = now;
+        android.util.Log.i("RezossPromptFit", "reply run for " + app + (keyboard ? " keyboard" : ""));
+        return json;
+    }
+
+    static String prop(String name) {
+        try {
+            return (String) Class.forName("android.os.SystemProperties")
+                    .getMethod("get", String.class).invoke(null, name);
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
+    static synchronized void replyDone(Object request) {
+        long now = android.os.SystemClock.elapsedRealtime();
+        if (replyStart > 0) android.util.Log.i("RezossPromptFit", "reply done in " + (now - replyStart) + " ms");
+        replyStart = 0;
+        try {
+            Object app = call(request, "getRequestedApp");
+            if (app != null) REPLY_DONE.put(app.toString(), now);
+        } catch (Throwable ignored) {
+        }
+    }
 
     static String replyRequest(String json) {
         try {
