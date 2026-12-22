@@ -395,8 +395,18 @@ s = s[:m.start()] + m.group(1) + f'    iget-object p0, p0, {C}->TASK_SUGGESTION:
 # hand it the engine, the request types and the prompt template on entry.
 m = '.method public final inference(Ljava/lang/String;Lcom/samsung/android/offline/languagemodel/data/Type;Lcom/samsung/android/offline/languagemodel/data/LanguageType;)Lcom/samsung/android/offline/languagemodel/data/OnDeviceEngineResult;\n    .locals 9\n'
 assert s.count(m) == 1, 'SLLM.inference entry'
+R = 'Lcom/samsung/android/offline/languagemodel/data/OnDeviceEngineResult;'
 s = s.replace(m, m + ('\n    invoke-static {p0, p1, p2, p3}, Lcom/samsung/android/offline/languagemodel/rezoss/PromptFit;'
-                      '->engine(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V\n'))
+                      '->engine(Ljava/lang/Object;Ljava/lang/String;Ljava/lang/Object;Ljava/lang/Object;)V\n'
+                      # an answer that needs no model run (rules, cache) returns right away
+                      '\n    invoke-static {p1, p2}, Lcom/samsung/android/offline/languagemodel/rezoss/PromptFit;'
+                      '->shortcut(Ljava/lang/String;Ljava/lang/Object;)Ljava/lang/String;\n'
+                      '\n    move-result-object v3\n\n    if-eqz v3, :rz_model\n'
+                      f'\n    new-instance v7, {R}\n\n    const/4 v1, 0x1\n\n    const/4 v2, 0x0\n'
+                      '\n    const/4 v4, 0x0\n\n    const/16 v5, 0x8\n\n    const/4 v6, 0x0\n'
+                      '\n    move-object v0, v7\n'
+                      f'\n    invoke-direct/range {{v0 .. v6}}, {R}-><init>(ZILjava/lang/String;IILkotlin/jvm/internal/f;)V\n'
+                      '\n    return-object v7\n\n    :rz_model\n'))
 open(p, 'w').write(s)
 PY
 # AiCore sends screen-off notification summaries as "action_point_summary",
@@ -434,7 +444,7 @@ ANDROID_JAR=$(find "$ASDK/platforms" -mindepth 2 -maxdepth 2 -name android.jar 2
 [[ -x "$D8" && -f "$ANDROID_JAR" ]] || { echo "Android SDK d8/android.jar not found under $ASDK" >&2; exit 1; }
 mkdir -p dex/fit/classes dex/fit/dex
 javac -encoding UTF-8 -source 8 -target 8 -Xlint:-options -cp "$ANDROID_JAR" -d dex/fit/classes \
-    "$HERE/java/com/samsung/android/offline/languagemodel/rezoss/PromptFit.java"
+    "$HERE/java/com/samsung/android/offline/languagemodel/rezoss/"*.java
 mapfile -t FIT_CLASSES < <(find dex/fit/classes -name '*.class')
 "$D8" --min-api 30 --lib "$ANDROID_JAR" --output dex/fit/dex "${FIT_CLASSES[@]}"
 python3 - dex/fit <<'PY'

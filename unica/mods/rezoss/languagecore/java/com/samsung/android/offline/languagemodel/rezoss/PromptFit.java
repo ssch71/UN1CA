@@ -175,12 +175,13 @@ public final class PromptFit {
             if (prompt == null) return out;
             String digest = takeDigest(prompt);
             if (digest != null) return digest;
-            if (!isCallSummary(prompt)) return cleanNote(out, prompt);
+            if (!isCallSummary(prompt)) { remember(prompt, out); return cleanNote(out, prompt); }
             String t = out.trim();
             // a second "Keywords:" means the model started over; keep the first answer
             int k = t.indexOf("Keywords:"), again = k < 0 ? -1 : t.indexOf("Keywords:", k + 1);
             if (again > 0) t = t.substring(0, again).trim();
-            if (t.contains("Keywords:") && t.contains("Summary:")) return t.replaceAll("\\n{2,}", "\n");
+            if (t.contains("Keywords:") && t.contains("Summary:"))
+                return checkCall(t.replaceAll("\\n{2,}", "\n"), body(prompt));
             String body = t.replace("Keywords:", "").replace("Summary:", "").trim();
             if (body.length() == 0) return out;
             List<String> kw = new ArrayList<String>();
@@ -195,6 +196,76 @@ public final class PromptFit {
         } catch (Throwable e) {
             return out;
         }
+    }
+
+    private static final String[] HOURS = {"한", "두", "세", "네", "다섯", "여섯", "일곱", "여덟", "아홉", "열", "열한", "열두"};
+
+    /** "일곱 시" -> "7시", "3,000" -> "3000": times and sums compare equal however they are written. */
+    static String numbers(String t) {
+        t = t.replaceAll("(?<=\\d),(?=\\d)", "");
+        for (int i = HOURS.length - 1; i >= 0; i--)
+            t = t.replaceAll("(?<![가-힣])" + HOURS[i] + "\\s?시(?!간)", (i + 1) + "시");
+        return t;
+    }
+
+    /**
+     * Call and recording summaries: drop the lines the conversation does not
+     * back up (a number, time or sum nobody said, broken characters, or mostly
+     * words that never came up). If none is left, quote the line that says the
+     * most instead.
+     */
+    static String checkCall(String out, String src) {
+        int k = out.indexOf("Summary:");
+        if (k < 0 || src.isEmpty() || !out.matches("(?s).*[가-힣]{2}.*")) return out;
+        String said = numbers(src).toLowerCase(java.util.Locale.ROOT);
+        StringBuilder keep = new StringBuilder();
+        int all = 0, bad = 0;
+        for (String line : out.substring(k + 8).trim().split("\\n|(?<=[함임됨음림옴봄])\\.\\s+")) {
+            String l = line.trim();
+            if (l.isEmpty()) continue;
+            all++;
+            // "오후 열 시" when only "열 시" was said
+            for (String part : new String[]{"오전", "오후", "새벽", "아침", "저녁"})
+                if (said.indexOf(part) < 0) l = l.replaceAll(part + "\\s?(?=[가-힣0-9]{1,3}\\s?시)", "");
+            if (!backed(l, said)) { bad++; continue; }
+            if (keep.length() > 0) keep.append('\n');
+            keep.append(l.matches(".*[.!?]$") ? l : l + ".");
+        }
+        if (bad > 0) android.util.Log.i("RezossPromptFit", "call summary: dropped " + bad + "/" + all + " unbacked lines");
+        if (keep.length() == 0) keep.append(tellingLine(src));
+        return out.substring(0, k) + "Summary: " + keep;
+    }
+
+    static boolean backed(String line, String said) {
+        if (garbled(line, said)) return false;
+        String l = numbers(line).toLowerCase(java.util.Locale.ROOT);
+        java.util.regex.Matcher m = java.util.regex.Pattern
+                .compile("\\d+(?:시(?!간))?|[일이삼사오육칠팔구십백천만]{2,}\\s?원").matcher(l);
+        String flat = said.replaceAll("\\s", "");
+        while (m.find()) if (!flat.contains(m.group().replaceAll("\\s", ""))) return false;
+        int all = 0, hit = 0;
+        for (String w : l.split("[^\\p{L}\\p{N}]+")) {
+            // words every summary uses say nothing about the call
+            if (w.length() < 2 || w.matches("(상대방|하기로|기로|예정|다고|라고|통화|전화|안내|요청|확인|필요|해야|있음|없음|않음|했고|때문|이후|이전|이미|아직|함께|먼저|다시).*")) continue;
+            all++;
+            if (said.contains(w.substring(0, 2))) hit++;
+        }
+        return all == 0 || hit * 2 >= all;
+    }
+
+    /** The line of a call that carries the most: a time, a sum, a decision. */
+    static String tellingLine(String src) {
+        String best = "";
+        int top = -1;
+        for (String l : src.split("\n")) {
+            String t = l.replaceAll("^(나|상대방)\\s?:\\s?", "").trim();
+            int sc = Math.min(t.length(), 40) / 10;
+            if (numbers(t).matches(".*\\d+.*")) sc += 4;
+            if (t.matches(".*(할게|갈게|올게|드릴게|보자|만나|예정|까지|주세요|됩니다|됐습니다).*")) sc += 3;
+            if (t.matches(".*[?？]\\s*$")) sc -= 2;
+            if (sc > top) { top = sc; best = t; }
+        }
+        return best;
     }
 
     /**
@@ -790,6 +861,44 @@ public final class PromptFit {
     private static volatile Object sEngine, sType, sLang;
     private static volatile String sTemplate;
 
+    // Answers already given, so an unchanged notification or speaker costs nothing.
+    private static final java.util.Map<String, String> DONE = java.util.Collections.synchronizedMap(
+            new java.util.LinkedHashMap<String, String>(64, 0.75f, true) {
+                @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, String> e) { return size() > 64; }
+            });
+    private static final int SHORT_CHAT = 18;
+
+    static void remember(String prompt, String out) {
+        if (out != null && prompt != null && prompt.length() < 1500 && !out.trim().isEmpty()
+                && prompt.indexOf(DIGEST_MARK) < 0) DONE.put(prompt, out);
+    }
+
+    /**
+     * SLLM.inference() entry hook: an answer that needs no model run, or null.
+     * - a group digest's placeholder prompt (its output was thrown away anyway),
+     * - a prompt answered before,
+     * - Korean notifications with a fixed layout (NotiRules),
+     * - one short chat line, which no summary makes shorter.
+     */
+    public static String shortcut(String input, Object type) {
+        try {
+            if (input == null || type == null || !"summarize".equals(type.toString())) return null;
+            if ("false".equals(prop("persist.rezoss.summary_shortcut"))) return null;
+            if (input.indexOf(DIGEST_MARK) >= 0) return "-";
+            String why = "cache", out = DONE.get(input);
+            if (out == null && input.indexOf("요약한다") >= 0 && !isCallSummary(input) && input.indexOf(IN) >= 0) {
+                String src = body(input).trim();
+                out = NotiRules.apply(src); why = "rule";
+                if (out == null && src.indexOf('\n') < 0 && oneSpeaker(src) != null
+                        && src.length() - src.indexOf(": ") - 2 <= SHORT_CHAT) { out = src; why = "short"; }
+            }
+            if (out != null) android.util.Log.i("RezossPromptFit", "summary without model (" + why + ")");
+            return out;
+        } catch (Throwable t) {
+            return null;
+        }
+    }
+
     /** SLLM.inference() entry hook: remember the engine and the digest prompt template. */
     public static void engine(Object engine, String input, Object type, Object lang) {
         try {
@@ -860,8 +969,11 @@ public final class PromptFit {
                 StringBuilder in = new StringBuilder();
                 for (int i = 1; i < sp.length; i++) in.append(sp[0]).append(": ").append(sp[i]).append('\n');
                 String prompt = tmpl.replace("\u0000", in.toString().trim());
+                // one short line reads best as it is, and leaves the time for the others
+                if (sp.length == 2 && sp[1].length() <= SHORT_CHAT) continue;
                 Object res = inf.invoke(eng, prompt, type, lang);
                 String out = res == null ? null : (String) call(res, "getResponse");
+                remember(prompt, out);
                 if (out != null && misread(out, in.toString()) && sp.length > 2) {
                     // once more with the latest line alone, which is easier to read
                     in = new StringBuilder(sp[0]).append(": ").append(sp[sp.length - 1]);
