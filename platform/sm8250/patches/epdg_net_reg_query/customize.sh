@@ -4,6 +4,7 @@
 SKIPUNZIP=1
 
 # From MinsOS da44bfa33. The class names are obfuscated, so another donor may not take the patch.
+[ -f "$WORK_DIR/system/system/priv-app/EpdgService/EpdgService.apk" ] || return 0 # WiFi tablets have none
 DECODE_APK "system" "system/priv-app/EpdgService/EpdgService.apk" || return 1
 if LC_ALL=C git apply --check --directory="$APKTOOL_DIR/system/priv-app/EpdgService/EpdgService.apk" --unsafe-paths "$MODPATH/0001-Answer-the-RIL-IPC_NET_REGIST-query.patch" 2> /dev/null; then
     APPLY_PATCH "system" "system/priv-app/EpdgService/EpdgService.apk" "$MODPATH/0001-Answer-the-RIL-IPC_NET_REGIST-query.patch" || return 1
