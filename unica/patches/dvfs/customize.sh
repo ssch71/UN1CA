@@ -134,6 +134,12 @@ if [ -f "$SRC_DIR/target/$TARGET_CODENAME/dvfs/siop_model.xml" ]; then
         # Same as above, One UI 9 SDHMS crashes on OverheatComplexType.DEX
         EVAL "sed \"/<DEX[[:space:]]/d\" \"$SRC_DIR/target/$TARGET_CODENAME/dvfs/siop_model.xml\" > \"$APKTOOL_DIR/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk/assets/$TARGET_DVFSAPP_CONFIG_SSRM_POLICY_FILENAME.xml\""
     fi
+    # Optional device changes on top of the stock policy, nothing is written on failure
+    if [ -f "$SRC_DIR/target/$TARGET_CODENAME/dvfs/siop_tweaks.py" ]; then
+        python3 "$SRC_DIR/target/$TARGET_CODENAME/dvfs/siop_tweaks.py" \
+            "$APKTOOL_DIR/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk/assets/$TARGET_DVFSAPP_CONFIG_SSRM_POLICY_FILENAME.xml" \
+            || LOGW "Could not apply siop_tweaks.py, keeping the stock policy"
+    fi
     LOG "- Adding /system/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk/assets/ssrm_default.xml"
     EVAL "cp -a \"$MODPATH/assets/siop_default.xml\" \"$APKTOOL_DIR/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk/assets/ssrm_default.xml\""
 else

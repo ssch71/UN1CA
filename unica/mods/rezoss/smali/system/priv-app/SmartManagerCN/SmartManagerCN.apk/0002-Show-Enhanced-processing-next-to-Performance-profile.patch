@@ -1,0 +1,21 @@
+Subject: [PATCH] Show Enhanced processing next to Performance profile
+
+Only where SEC_FLOATING_FEATURE_SYSTEM_SUPPORT_ENHANCED_CPU_RESPONSIVENESS is set.
+
+--- a/smali_classes2/com/samsung/android/sm/score/ui/CDashBoardMenuSettingFragment.smali
++++ b/smali_classes2/com/samsung/android/sm/score/ui/CDashBoardMenuSettingFragment.smali
+@@ -1200,7 +1200,13 @@
+ 
+     iget-object v0, p0, Lcom/samsung/android/sm/score/ui/CDashBoardMenuSettingFragment;->w:Lcom/samsung/android/sm/common/view/DcSwitchPreference;
+ 
+-    invoke-virtual {v0, p1}, Landroidx/preference/Preference;->setVisible(Z)V
++    invoke-static {}, Ldj/b;->c()Z
++
++    move-result v1
++
++    invoke-virtual {v0, v1}, Landroidx/preference/Preference;->setVisible(Z)V
++
++    const/4 v1, 0x1
+ 
+     goto :goto_0
+ 
