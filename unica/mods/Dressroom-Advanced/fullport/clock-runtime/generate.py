@@ -77,11 +77,6 @@ def norm(s):
   if writes(line,view):raise ValueError('setFontType receiver register is reused: '+line.strip())
  if fontreg==result or 'v'+str(view) in (fontreg,result):raise ValueError('setFontType normalizer registers overlap: '+m[0])
  print(f'AOD clock normalizer: {owner}->{name} (view v{view}, font {fontreg}, result {result})',flush=True)
- # NativeClockRuntime.lockFont() reflects aod.qn1.Y(String) and silently keeps the
- # original font when it is missing; report that here instead of only on device.
- parser=list(a.decoded.glob('smali*/aod/qn1.smali'))
- if len(parser)!=1 or not re.search(r'^\.method [^\n]*static [^\n]*\bY\(Ljava/lang/String;\)Ljava/util/List;$',parser[0].read_text(),re.M):
-  print('WARNING: aod.qn1.Y(String) moved; update NativeClockRuntime.lockFont or custom lockscreen fonts will not follow on AOD',flush=True)
  return s[:m.end()]+f'\n\n    invoke-static {{v{view}, {fontreg}, {result}}}, {B}->normalized(Landroid/view/View;Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;\n\n    move-result-object {result}'+s[m.end():]
 edit(clock,lambda s:method(s,'setFontType('+font+')V',norm))
 edit(clock,lambda s:wrap(s,'setFontType('+font+')V',f'''    invoke-static {{p0, p1}}, {B}->font(Landroid/view/View;Ljava/lang/Object;)Ljava/lang/Object;

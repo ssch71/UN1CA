@@ -177,6 +177,27 @@ def dressroom(p):
   return s.replace(old,'    invoke-static {v3, v2}, '+W+'->pickerTablet(Ljava/lang/Object;Ljava/lang/Object;)Z')
  p.method('sd/d','a(Lcom/samsung/android/lockscreen/editor/item/domain/entity/preview/UIMode;Lcom/samsung/android/lockscreen/editor/item/domain/entity/system/DeviceType;)Ljava/util/ArrayList;',tallPicker)
 
+# Galaxy Store AOD updates reshuffle obfuscated names. Keep the known name while it
+# still has the expected shape, otherwise follow the unique class/method that does.
+def resolve_class(p,known,*shape):
+ def fits(text):return all(re.search(x,text,re.M) for x in shape)
+ path=next(iter(p.root.glob('smali*/'+known+'.smali')),None)
+ if path and fits(path.read_text()):return known
+ hits=[q for q in p.root.glob('smali*/aod/*.smali') if fits(q.read_text())]
+ if len(hits)==1:
+  found='aod/'+hits[0].stem;print(f'AOD class moved: {known} -> {found}',flush=True);return found
+ if path is None:raise ValueError((known,'class missing, candidates',[q.stem for q in hits]))
+ print(f'WARNING: {known} no longer matches its expected shape ({len(hits)} candidates); keeping the known name',flush=True)
+ return known
+def resolve_method(p,suffix,known,proto,static):
+ text=p.files[p.file(suffix)][1]
+ names=[n for flags,n in re.findall(r'^\.method ([^\n]*?)([\w$<>-]+)'+re.escape(proto)+r'$',text,re.M) if ('static' in flags.split())==static and not n.startswith('nativeAdvancedOriginal')]
+ if known in names:return known
+ if len(names)==1:
+  print(f'AOD method moved: {suffix}.{known} -> {names[0]}',flush=True);return names[0]
+ print(f'WARNING: {suffix}.{known}{proto} not resolved, candidates {names}',flush=True)
+ return None
+
 def aod(p):
  base='com/samsung/android/app/facewidget/complication/'
  for sig,cb in [('getColumn()I','columnOverride'),('getRow()I','rowOverride'),('isBiggerSize()Z','biggerOverride')]:p.override(base+'ComplicationWidgetSizeManager',sig,W+'->'+cb+'(Ljava/lang/Object;)I')
@@ -202,13 +223,14 @@ def aod(p):
   if m[1] in ('initialize','setDarkAmount','setDozing','requestAODState','onFinishedWakingUp','refreshComplicationGridAndWidgets','updateWidgetLayout','onCompleteUpdate'):
    p.callback(ctl,m[1]+m[2],W+'->controllerChanged(Ljava/lang/Object;)V',['p0'],'O')
  p.callback(ctl,'release()V',W+'->controllerRelease(Ljava/lang/Object;)V',['p0'],'O','before')
- p.callback('aod/fa2',next(re.search(r'^\.method.* (<init>\([^\n]+)',line)[1] for line in (p.root/'smali/aod/fa2.smali').read_text().splitlines() if line.startswith('.method') and '<init>(' in line),E+'->artworkHolder(Ljava/lang/Object;)V',['p0'],'O')
+ holder=resolve_class(p,'aod/fa2',*[r'^\.field [^\n]*:L'+re.escape(x)+r';$' for x in ('com/samsung/android/app/facewidget/pages/music/FaceWidgetMusicPage','com/samsung/android/app/facewidget/pages/music/FaceWidgetMusicViewModel','com/samsung/android/uniform/nowbar/MediaMaskingFrameLayout')])
+ p.callback(holder,next(re.search(r'^\.method.* (<init>\([^\n]+)',line)[1] for line in (p.root/p.file(holder)).read_text().splitlines() if line.startswith('.method') and '<init>(' in line),E+'->artworkHolder(Ljava/lang/Object;)V',['p0'],'O')
  stack='com/samsung/android/app/facewidget/utils/NowBarCardStackView'
  for sig,api in [('q(Ljava/util/concurrent/CopyOnWriteArrayList;)V','stackAfterRefresh'),('onAttachedToWindow()V','stackLayout'),('setExpandedCardState(Z)V','stackState'),('setExpandVIStarted(Z)V','stackState'),('z()V','stackState'),('onConfigurationChanged(Landroid/content/res/Configuration;)V','stackConfiguration')]:p.callback(stack,sig,E+'->'+api+'(Landroid/view/ViewGroup;)V',['p0'],'O')
  p.callback(stack,'q(Ljava/util/concurrent/CopyOnWriteArrayList;)V',E+'->stackBeforeRefresh(Landroid/view/ViewGroup;Ljava/util/concurrent/CopyOnWriteArrayList;)V',['p0','p1'],'OO','before')
  p.callback(stack,'onDetachedFromWindow()V',E+'->stackDetached(Landroid/view/ViewGroup;)V',['p0'],'O','before')
 
- p.callback('aod/n82','invoke()Ljava/lang/Object;',E+'->artworkExpansion(Ljava/lang/Object;)V',['p0'],'O')
+ p.callback(resolve_class(p,'aod/n82',r'^\.method [^\n]*<init>\((?:Ljava/lang/Object;){4}I\)V$',r'^\.method [^\n]* invoke\(\)Ljava/lang/Object;$'),'invoke()Ljava/lang/Object;',E+'->artworkExpansion(Ljava/lang/Object;)V',['p0'],'O')
  card='com/samsung/android/app/facewidget/presentation/NowBarMediaCardView'
  p.callback(card,'D(Z)V',E+'->cardReveal(Ljava/lang/Object;Z)V',['p0','p1'],'OI','before')
  p.callback(card,'g0(Lcom/samsung/android/app/facewidget/presentation/NowBarMediaCardView;Landroid/view/ViewGroup;Landroid/view/View;Landroid/view/View;FFFFLaod/xn2;)V',E+'->artworkCollapsed(Ljava/lang/Object;Landroid/view/View;Landroid/view/View;Landroid/view/View;)V',['p0','p1','p2','p3'],'OOOO')
@@ -295,22 +317,29 @@ def aod(p):
     invoke-virtual {p0, p1}, Lcom/samsung/android/app/facewidget/utils/NowBarCardStackView;->@ORIGINAL@
     move-result v0
     return v0''')
- p.wrapper('aod/di1','D(Landroid/view/View;II)Z','''    invoke-static {p0, p1, p2}, '''+E+'''->pillBounds(Landroid/view/View;II)I
+ pill_proto='(Landroid/view/View;II)Z'
+ pill=resolve_class(p,'aod/di1',r'^\.method [^\n]*static [^\n]*'+re.escape(pill_proto)+'$',r'^\.method [^\n]*static [^\n]*\(Ljava/lang/String;\)Lcom/samsung/android/app/aodservice/common/provider/DB/LockWidgetDBItem;$')
+ pill_name=resolve_method(p,pill,'D',pill_proto,True)
+ if pill_name:p.wrapper(pill,pill_name+pill_proto,'''    invoke-static {p0, p1, p2}, '''+E+'''->pillBounds(Landroid/view/View;II)I
     move-result v0
     if-ltz v0, :native_pill_bounds
     return v0
     :native_pill_bounds
-    invoke-static {p0, p1, p2}, Laod/di1;->@ORIGINAL@
+    invoke-static {p0, p1, p2}, L'''+pill+''';->@ORIGINAL@
     move-result v0
     return v0''')
- coordinator='aod/ag4';r=p.file(coordinator);text=p.files[r][1]
- anchor='    invoke-virtual {v2}, Landroid/animation/AnimatorSet;->start()V'
- if text.count(anchor)!=1:raise ValueError('Song animator ABI')
- p.files[r][1]=text.replace(anchor,anchor+'\n\n    invoke-static {v2}, '+E+'->songAnimator(Landroid/animation/Animator;)V')
- p.wrapper(coordinator,'d(Landroid/graphics/drawable/Drawable;)V','''    invoke-static {p0}, '''+E+'''->songBegin(Ljava/lang/Object;)Ljava/lang/Object;
+ else:print('WARNING: Now Bar pill touch bounds left to Samsung',flush=True)
+ coordinator=resolve_class(p,'aod/ag4',r'^\.method [^\n]*<init>\(Landroid/content/Context;Landroid/os/Handler;Z\)V$',r'^\.method [^\n]*\(Landroid/graphics/drawable/Drawable;\)V$');r=p.file(coordinator);text=p.files[r][1]
+ starts=re.findall(r'^    invoke-virtual \{([vp]\d+)\}, Landroid/animation/AnimatorSet;->start\(\)V$',text,re.M)
+ if len(starts)!=1:raise ValueError(('Song animator ABI',coordinator,starts))
+ anchor='    invoke-virtual {'+starts[0]+'}, Landroid/animation/AnimatorSet;->start()V'
+ p.files[r][1]=text.replace(anchor,anchor+'\n\n    invoke-static {'+starts[0]+'}, '+E+'->songAnimator(Landroid/animation/Animator;)V')
+ song=resolve_method(p,coordinator,'d','(Landroid/graphics/drawable/Drawable;)V',False)
+ if song is None:raise ValueError('Song artwork method ABI')
+ p.wrapper(coordinator,song+'(Landroid/graphics/drawable/Drawable;)V','''    invoke-static {p0}, '''+E+'''->songBegin(Ljava/lang/Object;)Ljava/lang/Object;
     move-result-object v0
     :native_song_start
-    invoke-virtual {p0, p1}, Laod/ag4;->@ORIGINAL@
+    invoke-virtual {p0, p1}, L'''+coordinator+''';->@ORIGINAL@
     :native_song_end
     invoke-static {v0}, '''+E+'''->songEnd(Ljava/lang/Object;)V
     return-void
