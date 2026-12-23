@@ -56,9 +56,33 @@ for path in sorted(a.decoded.glob('smali*/com/samsung/android/uniform/widget/clo
     move-result-object p1
     check-cast p1, {font}''')))
 # Adjust the post-normalization result only for the exact saved clock/font/path.
+# Galaxy Store AOD updates rename the obfuscated normalizer and move registers, so
+# find the call by its Samsung type signature and read the registers from the match.
+def writes(line,register):
+ m=re.match(r'    ([a-z][\w/-]*) v(\d+)\b',line)
+ if not m or re.match(r'if-|[ais]put|return|throw|goto|monitor-|check-cast|packed-switch|sparse-switch|fill-array',m[1]):return False
+ wide='wide' in m[1] or re.search(r'(to|-)(long|double)\b',m[1])
+ return int(m[2])==register or (bool(wide) and int(m[2])+1==register)
 def norm(s):
- anchor='    invoke-static {v4, v3, v5}, Laod/qn1;->X(ILcom/samsung/android/clockpack/plugins/clock/ClockFontData;Ljava/util/List;)Ljava/util/List;\n\n    move-result-object v4'
- return once(s,anchor,anchor+f'\n\n    invoke-static {{v0, v3, v4}}, {B}->normalized(Landroid/view/View;Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;\n\n    move-result-object v4')
+ call=re.compile(r'^    invoke-static \{v\d+, (v\d+), v\d+\}, (L[^;\s]+;)->([^\s(]+)\(I'+re.escape(font)+r'Ljava/util/List;\)Ljava/util/List;\n(?:\n|    \.line \d+\n)*    move-result-object (v\d+)$',re.M)
+ hits=list(call.finditer(s))
+ if len(hits)!=1:
+  seen=[l.strip() for l in s.splitlines() if l.startswith('    invoke-') and 'Ljava/util/List;' in l]
+  raise ValueError(f'setFontType normalizer: expected one call, found {len(hits)}; List calls in method:\n'+'\n'.join(seen))
+ m=hits[0];fontreg,owner,name,result=m.groups();before=s[:m.start()]
+ copies=re.findall(r'^    move-object(?:/from16|/16)? v(\d+), p0$',before,re.M)
+ if len(copies)!=1 or int(copies[0])>15:raise ValueError(f'setFontType receiver copy changed: {copies}')
+ view=int(copies[0]);tail=re.split(r'^    move-object(?:/from16|/16)? v\d+, p0$',before,flags=re.M)[1]
+ for line in tail.splitlines():
+  if writes(line,view):raise ValueError('setFontType receiver register is reused: '+line.strip())
+ if fontreg==result or 'v'+str(view) in (fontreg,result):raise ValueError('setFontType normalizer registers overlap: '+m[0])
+ print(f'AOD clock normalizer: {owner}->{name} (view v{view}, font {fontreg}, result {result})',flush=True)
+ # NativeClockRuntime.lockFont() reflects aod.qn1.Y(String) and silently keeps the
+ # original font when it is missing; report that here instead of only on device.
+ parser=list(a.decoded.glob('smali*/aod/qn1.smali'))
+ if len(parser)!=1 or not re.search(r'^\.method [^\n]*static [^\n]*\bY\(Ljava/lang/String;\)Ljava/util/List;$',parser[0].read_text(),re.M):
+  print('WARNING: aod.qn1.Y(String) moved; update NativeClockRuntime.lockFont or custom lockscreen fonts will not follow on AOD',flush=True)
+ return s[:m.end()]+f'\n\n    invoke-static {{v{view}, {fontreg}, {result}}}, {B}->normalized(Landroid/view/View;Ljava/lang/Object;Ljava/util/List;)Ljava/util/List;\n\n    move-result-object {result}'+s[m.end():]
 edit(clock,lambda s:method(s,'setFontType('+font+')V',norm))
 edit(clock,lambda s:wrap(s,'setFontType('+font+')V',f'''    invoke-static {{p0, p1}}, {B}->font(Landroid/view/View;Ljava/lang/Object;)Ljava/lang/Object;
     move-result-object p1
