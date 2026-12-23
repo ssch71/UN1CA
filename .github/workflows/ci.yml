@@ -165,6 +165,14 @@ jobs:
             [ -f "${r%.rej}" ] && cp "${r%.rej}" "${d%.rej}"
             [ -f "${r%.rej}.orig" ] && cp "${r%.rej}.orig" "${d%.rej}.orig"
           done
+          for f in out/target/*/apktool/system_ext/priv-app/SystemUI/SystemUI.apk/smali/com/android/systemui/BasicRune.smali; do
+            [ -f "$f" ] && cp "$f" patch-rejects/BasicRune.smali
+          done
+          AOD="$(find out/target -type d -path '*/apktool/*/AODService_v80.apk' 2> /dev/null | head -1)"
+          if [ -n "$AOD" ]; then
+            (cd "$AOD" && find . -type f \( -path '*/smali*/aod/*' -o -path '*/uniform/*' -o -path '*/facewidget/*' -o -path '*/settingdata/*' -o -name apktool.yml \) -print0 \
+              | tar --null -czf "$GITHUB_WORKSPACE/patch-rejects/aod-smali.tar.gz" -T -) || true
+          fi
           find patch-rejects -type f | head -50
 
       - name: Upload patch rejects on failure
