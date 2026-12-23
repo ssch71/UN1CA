@@ -14,6 +14,46 @@ DEKNOX_HEX_PATCH()
     HEX_PATCH "$FILE" "$FROM" "$TO"
 }
 
+# APPLY_HDM_PATCH <partition> <apk/jar> <patch>
+# getHdmVersion() differs between source firmwares (phone/tablet), so its hunk
+# is dropped from the patch and the method is stubbed regardless of its body.
+APPLY_HDM_PATCH()
+{
+    local FILE_PATH="$APKTOOL_DIR/$1/${2//system\//}"
+    local METHOD="getHdmVersion()Ljava/lang/String;"
+    local SMALI
+    local TMP_PATCH
+
+    SMALI="$(sed -n 's|^+++ b/||p' "$3")"
+    TMP_PATCH="$(mktemp --suffix=.patch)"
+    awk -v FN="$METHOD" '
+        /^(diff --git |@@ )/{ if (!skip) printf "%s", blk; blk=""; skip=0 }
+        /^ \.method/ && index($0, FN){ skip=1 }
+        { blk = blk $0 "\n" }
+        END{ if (!skip) printf "%s", blk }
+    ' "$3" > "$TMP_PATCH"
+    APPLY_PATCH "$1" "$2" "$TMP_PATCH" || return 1
+    rm -f "$TMP_PATCH"
+
+    if ! grep -q -F "$METHOD" "$FILE_PATH/$SMALI"; then
+        LOGE "Method \"$METHOD\" not found in /$1/$2/$SMALI"
+        return 1
+    fi
+
+    LOG "- Stubbing \"$METHOD\" in /$1/$2/$SMALI"
+    awk -v FN="$METHOD" '
+        /^\.method/ && index($0, FN) {
+            print
+            print "    .locals 1\n\n    const/4 v0, 0x0\n\n    return-object v0"
+            inside = 1
+            next
+        }
+        /^\.end method/ { inside = 0 }
+        !inside { print }
+    ' "$FILE_PATH/$SMALI" > "$FILE_PATH/$SMALI.tmp" && \
+        mv "$FILE_PATH/$SMALI.tmp" "$FILE_PATH/$SMALI"
+}
+
 # One UI 9 audioserver calls this audit logger while holding the audio-policy
 # lock. With edmnativehelper absent, getService() waits and createRecord times
 # out. Stub nativeLoggerEventAsUser (void).
@@ -273,9 +313,9 @@ APPLY_PATCH "system_ext" "priv-app/StorageManager/StorageManager.apk" \
     "$MODPATH/ddar/StorageManager.apk/0001-Nuke-Knox-DualDAR.patch"
 
 # SEC_PRODUCT_FEATURE_KNOX_SUPPORT_HDM
-APPLY_PATCH "system" "system/app/Traceur/Traceur.apk" \
+APPLY_HDM_PATCH "system" "system/app/Traceur/Traceur.apk" \
     "$MODPATH/hdm/Traceur.apk/0001-Nuke-Knox-HDM.patch"
-APPLY_PATCH "system" "system/framework/knoxsdk.jar" \
+APPLY_HDM_PATCH "system" "system/framework/knoxsdk.jar" \
     "$MODPATH/hdm/knoxsdk.jar/0001-Nuke-Knox-HDM.patch"
 if [[ "$SOURCE_PRODUCT_SHIPPING_API_LEVEL" != "$TARGET_PRODUCT_SHIPPING_API_LEVEL" ]]; then
     SMALI_PATCH "system" "system/framework/services.jar" \
@@ -312,15 +352,15 @@ while read -r HDM_CLASS; do
         sed "s|^$APKTOOL_DIR/system/framework/services.jar/|    - Deleted |"
 done < <(awk '/^diff --git /{ f=$3; sub(/^a\//, "", f) } /^deleted file mode/{ print f }' "$HDM_PATCH")
 unset HDM_PATCH HDM_TMP_PATCH HDM_CLASS
-APPLY_PATCH "system" "system/priv-app/DeviceDiagnostics/DeviceDiagnostics.apk" \
+APPLY_HDM_PATCH "system" "system/priv-app/DeviceDiagnostics/DeviceDiagnostics.apk" \
     "$MODPATH/hdm/DeviceDiagnostics.apk/0001-Nuke-Knox-HDM.patch"
-APPLY_PATCH "system" "system/priv-app/ManagedProvisioning/ManagedProvisioning.apk" \
+APPLY_HDM_PATCH "system" "system/priv-app/ManagedProvisioning/ManagedProvisioning.apk" \
     "$MODPATH/hdm/ManagedProvisioning.apk/0001-Nuke-Knox-HDM.patch"
-APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+APPLY_HDM_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
     "$MODPATH/hdm/SecSettings.apk/0001-Nuke-Knox-HDM.patch"
-APPLY_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
+APPLY_HDM_PATCH "system" "system/priv-app/SecSettingsIntelligence/SecSettingsIntelligence.apk" \
     "$MODPATH/hdm/SecSettingsIntelligence.apk/0001-Nuke-Knox-HDM.patch"
-APPLY_PATCH "system_ext" "priv-app/StorageManager/StorageManager.apk" \
+APPLY_HDM_PATCH "system_ext" "priv-app/StorageManager/StorageManager.apk" \
     "$MODPATH/hdm/StorageManager.apk/0001-Nuke-Knox-HDM.patch"
 
 
