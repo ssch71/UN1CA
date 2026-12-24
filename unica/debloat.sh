@@ -63,6 +63,7 @@ system/priv-app/LGUOZStore
 system/priv-app/OneStoreService
 system/priv-app/SKTHiddenMenu
 system/priv-app/SKTOneStore
+system/priv-app/SmartPush
 system/priv-app/SmartPush_64
 system/priv-app/TPhoneOnePackage
 system/priv-app/TService
