@@ -88,10 +88,15 @@ done
 # BixbyWakeup follows the 9.5 Bixby agent: same Samsung platform signer as stock
 # (android.uid.system), same 36 native libs, identical privapp/preinstalled XMLs;
 # adds Hi Bixby models for plPL/thTH/viVN.
-LOG "- Using S26U One UI 9.5 Weather, Routines, Contacts, Phone, My Files, Bixby and Bixby Wake-up"
+# Call stack (TelephonyUI/SamsungInCallUI/CallAssistant 18.5) enables "Record calls in other
+# apps" (VoIP recording, device-tested 2026-12-19). TelephonyUI and InCallUI keep the stock
+# android.uid.phone platform signer; CallAssistant has no shared UID. The trigger lives in the
+# 9.0 TeleService (smali patch, source in voiprecord/), the menu gate in TelephonyUI.
+LOG "- Using S26U One UI 9.5 Weather, Routines, Contacts, Phone, Call stack, My Files, Bixby and Bixby Wake-up"
 for f in "app/SamsungWeather" "priv-app/Routines" "priv-app/SamsungContacts" \
     "priv-app/SamsungContactsProvider" "priv-app/ContactsPicker" "priv-app/SecMyFiles2020" \
-    "priv-app/Bixby" "app/BixbyWakeup" "priv-app/SamsungDialer"; do
+    "priv-app/Bixby" "app/BixbyWakeup" "priv-app/SamsungDialer" \
+    "priv-app/TelephonyUI" "priv-app/SamsungInCallUI" "priv-app/CallAssistant"; do
     if [ -d "$WORK_DIR/system/system/$f/oat" ]; then
         DELETE_FROM_WORK_DIR "system" "system/$f/oat"
     fi
@@ -108,6 +113,8 @@ for f in \
     "permissions/privapp-permissions-com.samsung.android.app.routines.xml" \
     "default-permissions/default-permissions-com.samsung.android.app.routines.xml" \
     "permissions/privapp-permissions-com.samsung.android.app.contacts.xml" \
+    "permissions/privapp-permissions-com.samsung.android.app.telephonyui.xml" \
+    "permissions/privapp-permissions-com.samsung.android.callassistant.xml" \
     "permissions/privapp-permissions-com.samsung.android.bixby.agent.xml" \
     "permissions/signature-permissions-com.samsung.android.bixby.agent.xml"; do
     ADD_TO_WORK_DIR "m3qxxx" "system" "system/etc/$f" 0 0 644 "u:object_r:system_file:s0"
@@ -1338,6 +1345,24 @@ ADD_TO_WORK_DIR "$QWEN_STUB_BUILD" "system" "system/priv-app/QWEN_LLM_rezoss_stu
 SET_METADATA "system" "system/priv-app/QWEN_LLM_rezoss_stub" 0 0 755 "u:object_r:system_file:s0"
 SET_METADATA "system" "system/priv-app/QWEN_LLM_rezoss_stub/QWEN_LLM_rezoss_stub.apk" 0 0 644 "u:object_r:system_file:s0"
 unset QWEN_STUB_BUILD
+# Gallery Gen Video fallback through the user's own Gemini app. Off until the user picks
+# "Samsung first, Gemini app on failure" in AI backend settings (source in geminivideo/).
+LOG "- Build Gemini video bridge (opt-in Gen Video fallback via the user's Gemini app)"
+GEMINI_BRIDGE_BUILD=$(mktemp -d "$TMP_DIR/geminivideo.XXXXXX") || return 1
+EVAL "bash \"$MODPATH/geminivideo/build.sh\" \"$GEMINI_BRIDGE_BUILD/system/priv-app/GeminiVideoBridge\"" || return 1
+ADD_TO_WORK_DIR "$GEMINI_BRIDGE_BUILD" "system" "system/priv-app/GeminiVideoBridge/GeminiVideoBridge.apk" 0 0 644 "u:object_r:system_file:s0" || return 1
+SET_METADATA "system" "system/priv-app/GeminiVideoBridge" 0 0 755 "u:object_r:system_file:s0"
+SET_METADATA "system" "system/priv-app/GeminiVideoBridge/GeminiVideoBridge.apk" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH/geminivideo/payload" "system" "system/etc/permissions/privapp-permissions-io.mesalabs.rezoss.geminibridge.xml" 0 0 644 "u:object_r:system_file:s0"
+ADD_TO_WORK_DIR "$MODPATH/geminivideo/payload" "system" "system/etc/default-permissions/default-permissions-io.mesalabs.rezoss.geminibridge.xml" 0 0 644 "u:object_r:system_file:s0"
+GEMINI_BRIDGE_ALLOWLIST="$WORK_DIR/system/system/etc/sysconfig/allowed-system-preload-apps.xml"
+if ! grep -q -F 'package="io.mesalabs.rezoss.geminibridge"' "$GEMINI_BRIDGE_ALLOWLIST"; then
+    EVAL "LC_ALL=C patch --batch --fuzz=0 -p1 -d \"$WORK_DIR/system/system/etc/sysconfig\" < \"$MODPATH/geminivideo/allowed-system-preload-apps.xml/0001-Allow-Gemini-video-bridge.patch\"" \
+        || ABORT "Failed to allow the Gemini video bridge"
+fi
+EVAL "rm -f \"$GEMINI_BRIDGE_ALLOWLIST.orig\" \"$GEMINI_BRIDGE_ALLOWLIST.rej\"" \
+    || ABORT "Failed to remove stale Gemini bridge allowlist patch artifacts"
+unset GEMINI_BRIDGE_ALLOWLIST GEMINI_BRIDGE_BUILD
 # The separately installed app holds local model assets and private API settings.
 # Remove legacy payloads from incremental builds; keep only the bridge.
 DELETE_FROM_WORK_DIR "system" "system/bin/unica-summary-llama"

@@ -1,20 +1,27 @@
 #!/usr/bin/env bash
-# shellcheck disable=SC2034
 # Copyright (c) 2026 Rezoss
 # SPDX-License-Identifier: GPL-3.0-or-later
 
 SKIPUNZIP=1
 
-if [[ ! "$TARGET_CODENAME" =~ ^(dm1q|dm2q|dm3q|b5q|q5q|x1q|y2q|z3q)$ || "$SOURCE_PLATFORM_SDK_VERSION" != "37" ]]; then
-    LOG "- Skipping TEE Simulator: requires an SM8550 or S20 (SM8250) target with SDK 37"
+if [[ ! "$TARGET_CODENAME" =~ ^(dm1q|dm2q|dm3q|b5q|q5q|x1q|y2q|z3q|c1q|c2q|gts7l|gts7lwifi)$ || "$SOURCE_PLATFORM_SDK_VERSION" != "37" ]]; then
+    LOG "- Skipping TEE Simulator: requires dm3q with SDK 37"
     return 0
 fi
 if [ ! -f "$SRC_DIR/unica/mods/keybox/disable" ]; then
     ABORT "Disable the old keybox mod before enabling TEE Simulator" || return 1
 fi
-# The committed payload is the source of truth here: the CI runners have no
-# Rust/NDK toolchain, so do not rebuild when source/ drifts from source.sha256.
-# Rebuild locally with build_backend.py and commit payload/ + payload.sha256.
+if ! python3 "$MODPATH/check_sources.py"; then
+    LOG "- TEE Simulator sources changed; rebuilding backend"
+    local_teesim_build="$(mktemp -d /tmp/unica-teesim-rom-build.XXXXXX)" || return 1
+    REGISTER_TMP_CLEANUP "$local_teesim_build"
+    python3 "$MODPATH/build_backend.py" --work-dir "$local_teesim_build" || {
+        ABORT "TEE Simulator sources changed; backend rebuild failed" || return 1
+    }
+    python3 "$MODPATH/check_sources.py" || {
+        ABORT "TEE Simulator sources changed during rebuild" || return 1
+    }
+fi
 if [ ! -f "$MODPATH/payload.sha256" ] || \
     ! (cd "$MODPATH/payload" && sha256sum --check --status "$MODPATH/payload.sha256"); then
     ABORT "Missing or modified TEE Simulator payload; run $MODPATH/build_backend.py" || return 1
@@ -33,6 +40,9 @@ ADD_TO_WORK_DIR "$MODPATH" "system" "system/etc/unica/tee-simulator/daemon.sh" 0
 python3 "$MODPATH/install_policy.py" "$WORK_DIR" "$MODPATH" || return 1
 APPLY_PATCH "system" "system/framework/framework.jar" \
     "$MODPATH/patches/framework.jar/0001-Keep-keybox-Settings-and-PIF-compatibility.patch"
+# Skip the one-time log access dialog for the system TEE Settings app (diagnostics view).
+APPLY_PATCH "system" "system/framework/services.jar" \
+    "$MODPATH/patches/services.jar/0001-Auto-approve-TEE-Simulator-Settings-log-access.patch"
 
 # Normal-UID WebView frontend; same ROM signing key as SecSettings.
 local_teesim_cert=aosp

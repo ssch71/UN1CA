@@ -23,6 +23,7 @@ public final class RomSettingsActivity extends Activity {
     private String exportText;
     private volatile Uri importedDocument;
     private volatile boolean destroyed;
+    private String repoRequest; // bridge id awaiting KeyboxRepoActivity (UI thread only)
     private RomStore store;
     @Override public void onCreate(Bundle state){
         super.onCreate(state);
@@ -71,12 +72,12 @@ public final class RomSettingsActivity extends Activity {
     private final class Bridge {
         @JavascriptInterface public void request(String id,String action,String raw){
             if(destroyed||id==null||!id.matches("[0-9]{1,10}")||raw==null||raw.length()>512*1024)return;
+            if("keyboxRepo".equals(action)){runOnUiThread(()->openRepo(id));return;}
             try{worker.execute(()->{
                 JSONObject response;
                 try{response=store.call(action,new JSONObject(raw));}
                 catch(Exception e){response=new JSONObject();try{response.put("ok",false).put("error",e instanceof IllegalArgumentException?e.getMessage():"Operation unavailable; the ROM backend may be stopped or out of date.");}catch(Exception ignored){}}
-                final String encoded=JSONObject.quote(response.toString());
-                runOnUiThread(()->{if(!destroyed)web.evaluateJavascript("window.romReply("+JSONObject.quote(id)+","+encoded+")",null);});
+                reply(id,response);
             });}catch(RejectedExecutionException ignored){}
         }
         @JavascriptInterface public void saveLogs(String text){
@@ -87,8 +88,37 @@ public final class RomSettingsActivity extends Activity {
             });
         }
     }
+    private void reply(String id,JSONObject response){
+        final String encoded=JSONObject.quote(response.toString());
+        runOnUiThread(()->{if(!destroyed)web.evaluateJavascript("window.romReply("+JSONObject.quote(id)+","+encoded+")",null);});
+    }
+    private static JSONObject failure(String message,boolean cancelled){
+        JSONObject r=new JSONObject();try{r.put("ok",false).put("error",message).put("cancelled",cancelled);}catch(Exception ignored){}return r;
+    }
+    /** Keybox repository: the user solves the site's bot challenge in KeyboxRepoActivity; only the link comes back. */
+    private void openRepo(String id){
+        if(destroyed)return;
+        if(repoRequest!=null){reply(id,failure("The keybox repository is already open",false));return;}
+        repoRequest=id;
+        try{startActivityForResult(new Intent(this,KeyboxRepoActivity.class),43);}
+        catch(Exception e){repoRequest=null;reply(id,failure("Keybox repository unavailable",false));}
+    }
+    private void repoResult(int result,Intent data){
+        String id=repoRequest;repoRequest=null;if(id==null)return;
+        String url=result==RESULT_OK&&data!=null?data.getStringExtra(KeyboxRepoActivity.EXTRA_URL):null;
+        if(url==null){String error=data!=null?data.getStringExtra(KeyboxRepoActivity.EXTRA_ERROR):null;reply(id,failure(error!=null?error:"Cancelled",error==null));return;}
+        try{worker.execute(()->{
+            JSONObject response;
+            try{response=KeyboxRepo.importFrom(store,url);}
+            catch(IllegalArgumentException e){response=failure(e.getMessage(),false);}
+            catch(IOException e){response=failure("Network error: "+(e.getMessage()!=null?e.getMessage():e.getClass().getSimpleName()),false);}
+            catch(Exception e){response=failure("Download failed: "+e.getClass().getSimpleName(),false);}
+            reply(id,response);
+        });}catch(RejectedExecutionException ignored){}
+    }
     @Override protected void onActivityResult(int request,int result,Intent data){
         super.onActivityResult(request,result,data);
+        if(request==43){repoResult(result,data);return;}
         if(request==41&&picker!=null){importedDocument=result==RESULT_OK&&data!=null?data.getData():null;picker.onReceiveValue(importedDocument!=null?new Uri[]{importedDocument}:null);picker=null;}
         if(request==42){String text=exportText;exportText=null;if(result==RESULT_OK&&data!=null&&data.getData()!=null&&text!=null){Uri uri=data.getData();worker.execute(()->{try(OutputStream out=getContentResolver().openOutputStream(uri)){if(out!=null)out.write(text.getBytes(StandardCharsets.UTF_8));}catch(IOException ignored){}});}}
     }
