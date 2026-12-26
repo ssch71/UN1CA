@@ -56,6 +56,18 @@ public final class RomStoreTest {
         final JSONObject invalid=fresh;String before=Settings.Secure.values.get(Profiles.SETTING);
         reject(()->store.call("configSave",request("config",invalid)));
         if(!before.equals(Settings.Secure.values.get(Profiles.SETTING)))throw new AssertionError("Failed edit mutated settings");
+        JSONObject dl=store.importDownloaded("TAKR_69.xml","REPO-KEYBOX-A");
+        if(!dl.getString("name").equals("TAKR_69.xml")||dl.optBoolean("unchanged"))throw new AssertionError("Repository import");
+        if(!store.importDownloaded("TAKR_70.xml","REPO-KEYBOX-A").getString("name").equals("TAKR_69.xml"))throw new AssertionError("Duplicate repository material stored twice");
+        reject(()->store.importDownloaded("TAKR_69.xml","REPO-KEYBOX-B"));
+        reject(()->store.importDownloaded("../TAKR_1.xml","REPO-KEYBOX-C"));
+        reject(()->store.importDownloaded(RomStore.CURRENT,"REPO-KEYBOX-D"));
+        if(!new JSONObject(Settings.Secure.values.get(Profiles.SETTING)).getJSONObject("keyboxes").getString("TAKR_69.xml").equals("REPO-KEYBOX-A"))throw new AssertionError("Repository import overwrote");
+        JSONArray listing=new JSONArray("[{\"id\":69,\"nearest_expiry\":\"2026-12-26T00:28:28Z\",\"cert_count\":4},{\"id\":68,\"nearest_expiry\":\"2026-12-27T07:54:08Z\",\"cert_count\":3},{\"id\":67,\"nearest_expiry\":\"2026-12-27T07:54:08Z\",\"cert_count\":4},{\"id\":66,\"nearest_expiry\":\"bogus\"}]");
+        if(KeyboxRepo.match(listing,java.time.Instant.parse("2026-12-26T00:28:28Z").getEpochSecond(),4)!=69)throw new AssertionError("Repository id match");
+        if(KeyboxRepo.match(listing,java.time.Instant.parse("2026-12-27T07:54:08Z").getEpochSecond(),4)!=67)throw new AssertionError("Repository cert_count tiebreak");
+        if(KeyboxRepo.match(listing,java.time.Instant.parse("2026-12-27T07:54:08Z").getEpochSecond(),9)!=68)throw new AssertionError("Repository expiry fallback");
+        if(KeyboxRepo.match(listing,0,4)!=-1)throw new AssertionError("Repository false match");
         System.out.println("PASS ROM adapter: secret-free load, schema preservation, atomic rename, stale-edit rejection, invalid-date rejection, protected operations and current signer preservation");
     }
 }

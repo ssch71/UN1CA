@@ -147,6 +147,13 @@ final class RomStore {
             .put("chainLength",chain.size()).put("chainVerified",true).put("revocationChecked",false).put("rootAuthority",key.aosp?"aosp":"google").put("certs",certs));}
         return ok().put("name",name).put("revocationListAvailable",false).put("keys",keys);
     }
+    /** Repository download: the caller validated text with Keybox.parse. Identical material is never stored twice. */
+    JSONObject importDownloaded(String n,String text)throws Exception {
+        name(n);JSONObject r=root(),boxes=r.getJSONObject("keyboxes");
+        for(Iterator<String> it=boxes.keys();it.hasNext();){String k=it.next();if(text.equals(boxes.optString(k)))return ok().put("name",k).put("unchanged",true);}
+        if(boxes.has(n))throw new IllegalArgumentException(n+" already exists with different content; rename or delete it first");
+        boxes.put(n,text);put(r);return ok().put("name",n);
+    }
     JSONObject call(String action,JSONObject args)throws Exception {
         switch(action){
         case "configLoad":return loadConfig();

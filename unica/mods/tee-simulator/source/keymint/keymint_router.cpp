@@ -77,9 +77,6 @@ struct Profile {
   // auto-included one. Only used to name the caller in the log — routing never reads it.
   std::vector<std::string> uid_names;
   bool patch_mode = false;
-  // This profile named a StrongBox keybox, so ta_strongbox signs with a batch key distinct from
-  // ta_tee's. Only the staged-profile log line reads it; routing never does.
-  bool strongbox_own_keybox = false;
 
   // The TA that serves requests arriving at `level`. Software-level KeyMint is never wrapped, so any
   // non-StrongBox level maps to the TrustedEnvironment instance.
@@ -95,10 +92,6 @@ std::vector<Profile> g_profiles;
 // failing while the daemon has not pushed a config yet; see WaitForDefaultTa.
 std::condition_variable g_cfg_cv;
 bool g_strongbox_ok = false;  // device can patch real StrongBox keys; else StrongBox forces generation
-// Force a broken StrongBox, device-wide (see TsBootInfo in common/control.h): the level refuses to
-// create an attested key at all, overriding any profile's StrongBox keybox. Guarded by g_cfg_mu,
-// swapped by teesim_cfg_commit alongside the profile set.
-bool g_strongbox_force_broken = false;
 // The device-wide MODULE_HASH to seed a freshly built TA with, so a generation-mode key carries the
 // tag keystore2 only sends once per boot (and never resends to a TA built afterwards). Preference:
 // the exact bytes keystore2 pushed via setAdditionalAttestationInfo, captured below; the daemon's own
@@ -116,7 +109,6 @@ int32_t g_stage_vb_state = 0;
 bool g_stage_strongbox_ok = false;
 int32_t g_stage_attest_version_tee = 400;
 int32_t g_stage_attest_version_strongbox = 300;
-bool g_stage_strongbox_force_broken = false;
 
 // --- Per-caller usage stats --------------------------------------------------
 // Every app that asks us for a key this boot is recorded here from generateKey,
@@ -194,43 +186,37 @@ struct RequestTarget {
   // The profile's id, for the log: on a device with more than one profile it says which keybox
   // signed a chain.
   std::string id;
-  // We decline to attest at the level this request arrived on: there is no keybox for that level,
-  // and signing with the other level's would be visible in the leaf (see RefuseLevel). Set only for
-  // StrongBox — a profile's own keybox is a TEE keybox, and always serves the TEE level.
-  bool refuse_attestation = false;
 };
-
-// Whether we decline to attest at `level`. Only StrongBox can be declined, and only when the user
-// asked for a broken StrongBox: the point of that setting is that no target app reaches the level,
-// so it overrides a profile's StrongBox keybox rather than deferring to it.
-//
-// Device-wide, like the StrongBox it speaks for. Callers must hold g_cfg_mu.
-bool RefusesAttestationAt(SecurityLevel level) {
-  return level == SecurityLevel::STRONGBOX && g_strongbox_force_broken;
-}
 
 RequestTarget ProfileForRequest(const std::vector<KeyParameter>& params, uid_t caller_uid,
                                 SecurityLevel level) {
   // Never select a profile for platform/shared/system UIDs, even via an app-id match.
   if (!unica::IsOwnerApp(caller_uid)) return {};
-  // Credential-bound and encryption keys always belong to the hardware backend.
+  // Storage keys (wrapped FBE/metadata keys) always belong to the hardware backend.
+  // Keys bound to user auth, device state or confirmation, and keys with a non-signing purpose,
+  // are "bound": they are routed only when they request attestation (see protected_key below).
+  bool bound_key = false;
   for (const auto& p : params) {
+    if (p.tag == Tag::STORAGE_KEY) return {};
     if (p.tag == Tag::USER_SECURE_ID || p.tag == Tag::USER_AUTH_TYPE ||
         p.tag == Tag::AUTH_TIMEOUT || p.tag == Tag::UNLOCKED_DEVICE_REQUIRED ||
         p.tag == Tag::BOOTLOADER_ONLY || p.tag == Tag::EARLY_BOOT_ONLY ||
         p.tag == Tag::TRUSTED_USER_PRESENCE_REQUIRED ||
-        p.tag == Tag::TRUSTED_CONFIRMATION_REQUIRED || p.tag == Tag::STORAGE_KEY)
-      return {};
+        p.tag == Tag::TRUSTED_CONFIRMATION_REQUIRED)
+      bound_key = true;
     if (p.tag == Tag::PURPOSE && p.value.getTag() == KeyParameterValue::keyPurpose) {
       auto purpose = p.value.get<KeyParameterValue::keyPurpose>();
       if (purpose == KeyPurpose::ENCRYPT || purpose == KeyPurpose::DECRYPT ||
-          purpose == KeyPurpose::WRAP_KEY || purpose == KeyPurpose::AGREE_KEY) return {};
+          purpose == KeyPurpose::WRAP_KEY || purpose == KeyPurpose::AGREE_KEY)
+        bound_key = true;
     }
   }
   // UN1CA: the ROM has one global switch, so scope only attestation requests.
   // UID matching must not move ordinary, unattested app keys into software.
   bool attestation_request = false;
   bool asymmetric = false;
+  bool has_challenge = false;
+  bool attest_key_purpose = false;
   for (const auto& p : params) {
     if (p.tag == Tag::ALGORITHM && p.value.getTag() == KeyParameterValue::algorithm) {
       auto algorithm = p.value.get<KeyParameterValue::algorithm>();
@@ -238,12 +224,24 @@ RequestTarget ProfileForRequest(const std::vector<KeyParameter>& params, uid_t c
     }
     if (p.tag == Tag::ATTESTATION_CHALLENGE &&
         p.value.getTag() == KeyParameterValue::blob &&
-        !p.value.get<KeyParameterValue::blob>().empty()) attestation_request = true;
-    if (p.tag == Tag::PURPOSE && p.value.getTag() == KeyParameterValue::keyPurpose &&
-        p.value.get<KeyParameterValue::keyPurpose>() == KeyPurpose::ATTEST_KEY)
+        !p.value.get<KeyParameterValue::blob>().empty()) {
       attestation_request = true;
+      has_challenge = true;
+    }
+    if (p.tag == Tag::PURPOSE && p.value.getTag() == KeyParameterValue::keyPurpose &&
+        p.value.get<KeyParameterValue::keyPurpose>() == KeyPurpose::ATTEST_KEY) {
+      attestation_request = true;
+      attest_key_purpose = true;
+    }
   }
-  if (!unica::MayAttest(caller_uid, asymmetric, attestation_request, false)) return {};
+  // A bound key is routed only for a challenge-carrying, non-ATTEST_KEY request. Such a request can
+  // only reach PatchAttest (real key blob kept, so the binding/purpose stays enforced by the real
+  // TEE; only the certificate is re-rooted), the real HAL, or an INCOMPATIBLE_PURPOSE refusal —
+  // never a software operational key. Leaving it unpatched would hand a target a real chain showing
+  // the unlocked bootloader next to its keybox-rooted siblings (DroidGuard's fingerprint-bound .B
+  // key); the module (upstream) patches these too. Without a challenge it stays on the real HAL.
+  const bool protected_key = bound_key && (!has_challenge || attest_key_purpose);
+  if (!unica::MayAttest(caller_uid, asymmetric, attestation_request, protected_key)) return {};
   std::lock_guard<std::mutex> lk(g_cfg_mu);
   if (g_profiles.empty()) return {};
   // The Android user the request came from, or -1 when the caller is unknown (no binder transaction
@@ -270,7 +268,7 @@ RequestTarget ProfileForRequest(const std::vector<KeyParameter>& params, uid_t c
                pkg.name.c_str(), prof.id.c_str(), pkg.user_id, caller_user);
           continue;
         }
-        return {prof.TaFor(level), prof.patch_mode, prof.id, RefusesAttestationAt(level)};
+        return {prof.TaFor(level), prof.patch_mode, prof.id};
       }
     }
   }
@@ -280,8 +278,7 @@ RequestTarget ProfileForRequest(const std::vector<KeyParameter>& params, uid_t c
   if (caller_uid != static_cast<uid_t>(-1)) {
     for (const auto& prof : g_profiles) {
       for (int32_t uid : prof.uids) {
-        if (static_cast<uid_t>(uid) == caller_uid)
-          return {prof.TaFor(level), prof.patch_mode, prof.id, RefusesAttestationAt(level)};
+        if (static_cast<uid_t>(uid) == caller_uid) return {prof.TaFor(level), prof.patch_mode, prof.id};
       }
     }
   }
@@ -350,8 +347,9 @@ constexpr int32_t kNotYetAvailable = -85;
 
 // The TA used for operations on an existing blob of ours (begin/upgrade/etc.), at the level the op
 // arrived on. Any profile's TA can decrypt any of our blobs (the KEK is level- and profile-
-// independent), but the level must match so the reference TA finds the key's characteristics at its
-// own level; the front profile's instance for `level` serves as that default.
+// independent: kmr-ta derives it from the boot key, state and lock flag, never a profile's hash),
+// but the level must match so the reference TA finds the key's characteristics at its own level;
+// the front profile's instance for `level` serves as that default.
 //
 // It waits out the window between this library taking over keystore2's KeyMint and the daemon
 // pushing the config that builds those TAs. keystore2 resolves KeyMint — and apps start using their
@@ -562,23 +560,6 @@ ndk::ScopedAStatus NoRealHal(const char* what) {
   LOGW("%s: FAILED, not ours to serve and no real HAL to forward to; reporting rc=-100(%s)", what,
        teesim_km_err_name(-100));
   return Status(-100);
-}
-
-// ErrorCode::HARDWARE_TYPE_UNAVAILABLE. The answer a KeyMint instance gives when it cannot serve the
-// security level asked of it; keystore2's framework layer turns it into the
-// StrongBoxUnavailableException an app already handles, which is why refusing reads to the caller as
-// "this device has no StrongBox for you" rather than as a broken key store.
-constexpr int32_t kHardwareTypeUnavailable = -68;
-
-// The reply to a request that would attest at a level this profile holds no keybox for. Declining is
-// the quieter answer: the alternatives are to sign the StrongBox leaf with the TEE batch key (whose
-// subject then contradicts the level inside that same leaf) or to let the real StrongBox serve it
-// (an authentic chain, but carrying the device's real, unlocked root of trust).
-ndk::ScopedAStatus RefuseLevel(const char* what, const char* level) {
-  LOGI("%s: %s is forced broken; refusing to attest there with rc=%d(%s) so the caller falls back "
-       "to a level we can sign for",
-       what, level, kHardwareTypeUnavailable, teesim_km_err_name(kHardwareTypeUnavailable));
-  return Status(kHardwareTypeUnavailable);
 }
 
 // The reply to an operation on one of our keys that arrives with no TA to serve it.
@@ -1095,15 +1076,6 @@ class TeesimKeyMintDevice : public BnKeyMintDevice {
       }
       return NoRealHal(__func__);
     }
-    // A level this profile has no keybox for. Only a request that would EMIT an attestation is
-    // refused: an attestation is the only thing that carries a batch certificate, so a plain
-    // StrongBox-backed key (no challenge) stays available and keeps working. An ATTEST_KEY is
-    // refused with them — it carries no challenge itself, but it exists to sign later leaves, and
-    // its own keybox chain would reach them.
-    if (t.refuse_attestation &&
-        (HasAttestationChallenge(keyParams) || IsAttestKeyRequest(keyParams))) {
-      return RefuseLevel(__func__, LevelName(level_));
-    }
     // Creating an ATTESTATION KEY (ATTEST_KEY purpose) always mints it in the TA (ours). Unless the
     // caller named one of our keys as its attest key (the "ours" case just below), we ignore any
     // injected attest key and self-attest the new key under the keybox. This MUST come before the
@@ -1198,14 +1170,11 @@ class TeesimKeyMintDevice : public BnKeyMintDevice {
       }
       return NoRealHal(__func__);
     }
+    // UN1CA request-level scope: only an explicitly requested attestation signing key (ATTEST_KEY
+    // or a request that carries an attestation challenge) is imported into the simulator. An
+    // operational key that would be bound to our attest key cannot be kept in hardware here.
     if (!IsAttestKeyRequest(keyParams) && attestationKey && IsOurs(attestationKey->keyBlob))
       return Status(-6); // INCOMPATIBLE_PURPOSE: cannot keep this operational key in hardware.
-    // As in generateKey, a level this profile holds no keybox for (or a StrongBox forced broken)
-    // refuses the requests that would emit an attestation under it.
-    if (t.refuse_attestation &&
-        (HasAttestationChallenge(keyParams) || IsAttestKeyRequest(keyParams))) {
-      return RefuseLevel(__func__, LevelName(level_));
-    }
     // Only explicitly requested attestation signing keys may be imported into the simulator.
     if (!IsAttestKeyRequest(keyParams) ||
         (attestationKey && !IsOurs(attestationKey->keyBlob))) {
@@ -1685,35 +1654,29 @@ extern "C" void teesim_cfg_begin(const TsBootInfo* boot) {
   g_stage_strongbox_ok = boot->strongbox_available;
   g_stage_attest_version_tee = boot->attest_version_tee;
   g_stage_attest_version_strongbox = boot->attest_version_strongbox;
-  g_stage_strongbox_force_broken = boot->strongbox_force_broken;
-  LOGI("teesim_cfg_begin: StrongBox = %s",
-       g_stage_strongbox_force_broken
-           ? "forced broken (attested StrongBox keys are refused for target apps)"
-           : "served per profile");
 }
 
 extern "C" bool teesim_cfg_add_profile(const TsProfile* p) {
+  // The root of trust this profile attests: its own when it carries one (a spoofed hash, or the one
+  // its keybox states), else the device-wide hash every other profile shares. Both of its levels
+  // are built from the same hash, so the root of trust a key attests does not depend on the level
+  // it was minted at. The hash is not a key-encryption-key input, which WaitForDefaultTa relies on.
+  const uint8_t* vb_hash =
+      p->verified_boot_hash && p->verified_boot_hash_len ? p->verified_boot_hash
+                                                         : g_stage_vb_hash.data();
+  const size_t vb_hash_len = p->verified_boot_hash && p->verified_boot_hash_len
+                                 ? p->verified_boot_hash_len
+                                 : g_stage_vb_hash.size();
   // A real device runs a separate KeyMint instance per security level; we mirror that with one fixed-
-  // level TA per level. Both share the boot state, so their key-encryption keys match and any of our
-  // blobs decrypts under either — but each stamps its own level into the keys it mints, so operations
-  // read a key's characteristics at the level it was minted at with no per-request override.
-  // `p->security_level` is retained only for the staged-profile log line.
-  //
-  // The StrongBox instance signs with this profile's StrongBox keybox when it names one. A real
-  // device's two levels are separately provisioned secure elements with their own batch keys, and
-  // the batch certificate names its level, so a shared keybox is visible in one leaf. Without one
-  // the instance still exists and still shares `keybox` — it has to decrypt and operate on
-  // StrongBox blobs this profile minted before, and a forced-broken StrongBox refuses attestation
-  // above it regardless.
-  const bool sb_own_keybox = p->keybox_strongbox && p->keybox_strongbox_len > 0;
+  // level TA per level. Both are built from the same keybox and boot state, so their key-encryption
+  // keys match and any of our blobs decrypts under either — but each stamps its own level into the
+  // keys it mints, so operations read a key's characteristics at the level it was minted at with no
+  // per-request override. `p->security_level` is retained only for the staged-profile log line.
   auto buildTa = [&](int32_t level) -> ::Ta* {
-    const bool sb = level == static_cast<int32_t>(SecurityLevel::STRONGBOX);
-    const uint8_t* kb = (sb && sb_own_keybox) ? p->keybox_strongbox : p->keybox;
-    const size_t kb_len = (sb && sb_own_keybox) ? p->keybox_strongbox_len : p->keybox_len;
-    return teesim_km_init_ex(kb, kb_len, level, p->os_version, p->os_patchlevel,
+    return teesim_km_init_ex(p->keybox, p->keybox_len, level, p->os_version, p->os_patchlevel,
                              p->vendor_patchlevel, p->boot_patchlevel, g_stage_vb_key.data(),
-                             g_stage_vb_key.size(), g_stage_vb_hash.data(), g_stage_vb_hash.size(),
-                             g_stage_locked, g_stage_vb_state, g_stage_attest_version_tee,
+                             g_stage_vb_key.size(), vb_hash, vb_hash_len, g_stage_locked,
+                             g_stage_vb_state, g_stage_attest_version_tee,
                              g_stage_attest_version_strongbox, p->ids);
   };
   ::Ta* ta_tee = buildTa(static_cast<int32_t>(SecurityLevel::TRUSTED_ENVIRONMENT));
@@ -1729,7 +1692,6 @@ extern "C" bool teesim_cfg_add_profile(const TsProfile* p) {
   prof.ta_tee = WrapTa(ta_tee);
   prof.ta_strongbox = WrapTa(ta_sb);
   prof.patch_mode = p->mode && std::string(p->mode) == "patch";
-  prof.strongbox_own_keybox = sb_own_keybox;
   // Seed both instances with the device-wide MODULE_HASH so a generation-mode key either mints carries
   // the tag, independent of keystore2's one-shot delivery. Prefer keystore2's captured bytes; fall
   // back to the daemon's computed value when we never saw that call. The reference TA emits the tag
@@ -1755,14 +1717,12 @@ extern "C" bool teesim_cfg_add_profile(const TsProfile* p) {
     const char* name = (p->uid_packages && p->uid_packages[i]) ? p->uid_packages[i] : "";
     prof.uid_names.emplace_back(name);
   }
-  LOGI("teesim_cfg_add_profile: staged profile '%s' (mode=%s, security_level=%s, strongbox=%s, "
-       "%zu package(s), %zu uid(s))",
+  LOGI("teesim_cfg_add_profile: staged profile '%s' (mode=%s, security_level=%s, %zu package(s), "
+       "%zu uid(s), root of trust %s)",
        prof.id.c_str(), prof.patch_mode ? "patch" : "generation",
        LevelName(static_cast<SecurityLevel>(p->security_level)),
-       g_stage_strongbox_force_broken ? "forced broken"
-                                      : (prof.strongbox_own_keybox ? "own keybox"
-                                                                   : "shares the profile keybox"),
-       prof.packages.size(), prof.uids.size());
+       prof.packages.size(), prof.uids.size(),
+       p->verified_boot_hash && p->verified_boot_hash_len ? "its own" : "device-wide");
   for (const auto& pkg : prof.packages)
     LOGD("teesim_cfg_add_profile:   package '%s' in user %d", pkg.name.c_str(), pkg.user_id);
   g_staging.push_back(std::move(prof));
@@ -1776,7 +1736,6 @@ extern "C" int teesim_cfg_commit(uint64_t /*epoch*/, char* /*err*/, size_t /*err
     g_profiles = std::move(g_staging);
     g_staging.clear();
     g_strongbox_ok = g_stage_strongbox_ok;
-    g_strongbox_force_broken = g_stage_strongbox_force_broken;
     n = static_cast<int>(g_profiles.size());
   }
   // Release anything parked in WaitForDefaultTa now that there is a TA to serve it.
@@ -1852,38 +1811,23 @@ extern "C" char* teesim_rkp_reassert_json_alloc(void) {
   return strdup(out.c_str());
 }
 
-extern "C" bool teesim_cfg_resign(const char* profile_id, int32_t security_level,
-                                  const uint8_t* leaf, size_t leaf_len, TsCertSink sink,
-                                  void* ctx) {
+extern "C" bool teesim_cfg_resign(const char* profile_id, const uint8_t* leaf, size_t leaf_len,
+                                  TsCertSink sink, void* ctx) {
   if (!profile_id || !leaf || leaf_len == 0 || !sink) return false;
-  const SecurityLevel level = static_cast<SecurityLevel>(security_level);
-  LOGI("teesim_cfg_resign: request for profile '%s' at level=%s (leaf %zu bytes)", profile_id,
-       LevelName(level), leaf_len);
+  LOGI("teesim_cfg_resign: request for profile '%s' (leaf %zu bytes)", profile_id, leaf_len);
   TaPtr ta;
-  bool known = false;
-  bool refused = false;
   {
     std::lock_guard<std::mutex> lk(g_cfg_mu);
-    // Patching keeps the leaf's own attestation record, security level included, so the keybox that
-    // signs it has to be the one for that level: a StrongBox record re-rooted under a TEE keybox is
-    // the very chain a StrongBox keybox exists to avoid.
-    refused = RefusesAttestationAt(level);
     for (const auto& prof : g_profiles) {
-      if (prof.id != profile_id) continue;
-      known = true;
-      if (!refused) ta = prof.TaFor(level);
-      break;
+      if (prof.id == profile_id) {
+        // Re-signing is level-independent (same keybox and patched root of trust at either level).
+        ta = prof.ta_tee;
+        break;
+      }
     }
   }
-  if (refused) {
-    LOGI("teesim_cfg_resign: %s is forced broken; leaving this key on its real attestation rather "
-         "than re-rooting a %s record under a keybox",
-         LevelName(level), LevelName(level));
-    return false;
-  }
   if (!ta) {
-    LOGW("teesim_cfg_resign: %s profile '%s'", known ? "no TA for the level of" : "unknown",
-         profile_id);
+    LOGW("teesim_cfg_resign: unknown profile '%s'", profile_id);
     return false;
   }
   // Re-sign the existing leaf exactly as patch mode does for a fresh key: keep its public key and

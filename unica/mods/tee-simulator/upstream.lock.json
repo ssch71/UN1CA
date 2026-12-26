@@ -1,6 +1,6 @@
 {
   "repository": "https://github.com/JingMatrix/TEESimulator.git",
-  "revision": "6602444a2c180819b1f21a1066e4a2ae0218d87d",
+  "revision": "83f75fceda18c771052a8066723881c8dab955b6",
   "dependencies": [
     {
       "path": "third_party/lsplt",
