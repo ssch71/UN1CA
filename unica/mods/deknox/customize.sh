@@ -427,10 +427,12 @@ APPLY_PATCH "system" "system/framework/framework.jar" \
 
 #SEC_PRODUCT_FEATURE_FRAMEWORK_SUPPORT_BLOCKCHAIN_SERVICE
 SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_FRAMEWORK_SUPPORT_BLOCKCHAIN_SERVICE" --delete
+if grep -qs "SERVICE_SAMSUNG_BLOCKCHAIN:Z = true" "$APKTOOL_DIR/system/framework/framework.jar/smali_classes6/com/samsung/android/ProductPackagesRune.smali"; then
 SMALI_PATCH "system" "system/framework/framework.jar" \
     "smali_classes6/com/samsung/android/ProductPackagesRune.smali" "replaceall" \
     "SERVICE_SAMSUNG_BLOCKCHAIN:Z = true" \
     "SERVICE_SAMSUNG_BLOCKCHAIN:Z = false"
+fi
 # Both variants only remove BlockchainTZService; they differ in the SystemServer
 # lambda/register layout of the *source* services.jar, so pick the one that
 # matches instead of keying it off the target eSE config (z3q has an eSE).
