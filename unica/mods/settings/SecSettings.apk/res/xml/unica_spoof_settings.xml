@@ -2,8 +2,7 @@
 <PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:settings="http://schemas.android.com/apk/res-auto" android:title="@string/unica_spoof_settings_title" settings:hierarchicalParentFragment="io.mesalabs.unica.settings.UnicaSettingsFragment" settings:topLevelPreferenceKey="unica_spoof_settings">
     <SecPreferenceCategory android:key="unica_design_141126_unica_spoof_settings_0" android:title="@string/unica_design_141126_unica_spoof_settings_group_0" />
     <SecSwitchPreference android:title="@string/unica_keybox_title" android:key="unica_keybox" android:summary="@string/summary_placeholder" settings:controller="io.mesalabs.unica.settings.keybox.KeyboxPreferenceController" />
-    <SecPreference android:title="@string/unica_keybox_load_title" android:key="unica_keybox_load" />
-    <SecPreference android:title="@string/unica_keybox_clear_title" android:key="unica_keybox_clear" settings:controller="io.mesalabs.unica.settings.keybox.KeyboxClearPreferenceController" />
+    <SecPreference android:title="@string/unica_dash_keybox_manage_title" android:key="unica_keybox_settings" android:summary="@string/unica_dash_keybox_manage_summary"><intent android:targetPackage="com.android.settings" android:targetClass="io.mesalabs.unica.keybox.KeyboxActivity" /></SecPreference>
     <com.samsung.android.settings.widget.SecInsetCategoryPreference />
     <SecPreferenceCategory android:key="unica_design_141126_unica_spoof_settings_1" android:title="@string/unica_design_141126_unica_spoof_settings_group_1" />
     <SecSwitchPreference android:title="@string/unica_pif_title" android:key="unica_pif" android:summary="@string/summary_placeholder" settings:controller="io.mesalabs.unica.settings.pif.PIFPreferenceController" />
