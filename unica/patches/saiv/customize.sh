@@ -42,7 +42,7 @@ SAIV_ADD "$TARGET_FIRMWARE" "system" "system/saiv" 0 0 755 "u:object_r:system_fi
 
 # Models which the source libraries load from system. libImageCropper crashes
 # FaceService when its model is missing.
-for MODEL in "imageCropper"; do
+for MODEL in "imageCropper" "text_alignment"; do
     if [ ! -d "$WORK_DIR/system/system/saiv/$MODEL" ] && \
             [ -d "$FW_DIR/$SOURCE_FIRMWARE_PATH/system/system/saiv/$MODEL" ]; then
         ADD_TO_WORK_DIR "$SOURCE_FIRMWARE" "system" "system/saiv/$MODEL" 0 0 755 "u:object_r:system_file:s0"
