@@ -45,5 +45,4 @@
     <public type="integer" name="config_defaultRefreshRateInLowZone" id="0x7f050009" />
     <public type="integer" name="config_defaultPeakRefreshRate" id="0x7f05000a" />
     <public type="integer" name="config_defaultRefreshRate" id="0x7f05000b" />
-    <public type="drawable" name="default_wallpaper" id="0x7f060000" />
 </resources>
