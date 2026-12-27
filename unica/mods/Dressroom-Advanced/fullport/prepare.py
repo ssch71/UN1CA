@@ -71,8 +71,8 @@ if a.implementation:
   raise SystemExit('Native implementation already exists; use a clean target: '+str(source))
  dex='smali_classes'+str(max(indices)+1)
  content=canonical.read_text().replace('+++ b/smali_classes4/','+++ b/'+dex+'/')
- if heights_parser and heights_parser!='Y':
-  content,n=re.subn(r'(\+    const-string v\d+, "aod\.qn1"\n(?:\+[^\n]*\n){1,8}?\+    const-string v\d+, ")Y(")',lambda m:m[1]+heights_parser+m[2],content)
+ if heights_parser and heights_parser!='W':
+  content,n=re.subn(r'(\+    const-string v\d+, "aod\.qn1"\n(?:\+[^\n]*\n){1,8}?\+    const-string v\d+, ")W(")',lambda m:m[1]+heights_parser+m[2],content)
   if n!=1:raise SystemExit('NativeClockRuntime.lockFont heights parser reference changed')
  implementation=a.output/'0190-implementation.patch';implementation.write_text(content)
  subprocess.run(['patch','--batch','--dry-run','--fuzz=0','-p1','-d',str(a.decoded),'-i',str(implementation)],check=True,stdout=subprocess.DEVNULL)
