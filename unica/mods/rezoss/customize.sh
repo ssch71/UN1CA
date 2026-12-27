@@ -663,7 +663,7 @@ ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/vendor.samsung.hardware.media.mp
 # SamsungCamera, so skip them (b5q gets its own document scan patches in
 # target/b5q/patches/docscan-camera). Moved out of the auto-apply smali/ tree (kept
 # as .patch.disabled) so this gate is the single place they run.
-if [[ "$TARGET_CODENAME" != "b5q" && "$TARGET_CODENAME" != "q5q" ]]; then
+if [[ ! "$TARGET_CODENAME" =~ ^(b5q|q5q|gts7l|gts7lwifi)$ ]]; then
     LOG "- Applying S-series SamsungCamera dual-recording/portrait patches"
     for _REZOSS_CAM_PATCH in \
         "0003-Use-legacy-multiview-modes-for-dual-recording" \
@@ -672,7 +672,7 @@ if [[ "$TARGET_CODENAME" != "b5q" && "$TARGET_CODENAME" != "q5q" ]]; then
         "0007-Stage-wide-pair-Portrait-baseline-1-to-2" \
         "0008-Re-enable-document-scan-activities" \
         "0009-Skip-multi-scan-moire-and-finger-detection" \
-        "0010-Ignore-multi-scan-corner-fold-setting"; do
+        "0010-Ignore-multi-scan-corner-fold-setting" "0011-Add-opt-in-eased-lens-zoom-transition"; do
         APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
             "$MODPATH/smali/system/priv-app/SamsungCamera/SamsungCamera.apk/${_REZOSS_CAM_PATCH}.patch.disabled" || return 1
     done
