@@ -177,7 +177,10 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
     PATCHED=true
     APPLY_PATCH "system" "system/framework/framework.jar" \
         "$MODPATH/camera/framework.jar/0001-Backport-legacy-CameraMetadataNative-code.patch"
-    if $TARGET_CAMERA_SUPPORT_MASS_APP_FLAVOR; then
+    # target/r8q/patches/camera does this and the two camera app steps below on its own
+    if [[ "$TARGET_CODENAME" == "r8q" ]]; then
+        LOG "- Leaving SamsungCamera to target/r8q/patches/camera"
+    elif $TARGET_CAMERA_SUPPORT_MASS_APP_FLAVOR; then
         APPLY_CAMERA_PATCH \
             "$MODPATH/camera_mass/SamsungCamera.apk/0001-Backport-legacy-Scene-detection-code.patch"
     else
@@ -185,7 +188,7 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "34" ]; then
             "$MODPATH/camera/SamsungCamera.apk/0001-Backport-legacy-Scene-detection-code.patch"
     fi
 fi
-if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
+if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ] && [[ "$TARGET_CODENAME" != "r8q" ]]; then
     PATCHED=true
     if $TARGET_CAMERA_SUPPORT_MASS_APP_FLAVOR; then
         APPLY_CAMERA_PATCH \
@@ -598,9 +601,11 @@ if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "35" ]; then
         PATCH_OMX_COLOR_FORMAT "system/priv-app/GlobalPostProcMgr/GlobalPostProcMgr.apk" \
             "com/samsung/android/sum/core/filter/EncoderFilter.smali" \
             "configCodec(Lcom/samsung/android/sum/core/message/Message;)V"
-        PATCH_OMX_COLOR_FORMAT "system/priv-app/SamsungCamera/SamsungCamera.apk" \
-            "com/samsung/android/sum/core/filter/EncoderFilter.smali" \
-            "configCodec(Lcom/samsung/android/sum/core/message/Message;)V"
+        if [[ "$TARGET_CODENAME" != "r8q" ]]; then
+            PATCH_OMX_COLOR_FORMAT "system/priv-app/SamsungCamera/SamsungCamera.apk" \
+                "com/samsung/android/sum/core/filter/EncoderFilter.smali" \
+                "configCodec(Lcom/samsung/android/sum/core/message/Message;)V"
+        fi
         PATCH_OMX_COLOR_FORMAT "system/priv-app/vexfwk_service/vexfwk_service.apk" \
             "com/samsung/android/sum/core/filter/EncoderFilter.smali" \
             "configCodec(Lcom/samsung/android/sum/core/message/Message;)V"

@@ -1,4 +1,4 @@
 id=camera
-name=Camera patches
-author=salvogiangri
-description=Various camera-related patches.
+name=Camera
+author=AstroByteX-Code, salvogiangri
+description=Samsung Camera 17 fitted to the Galaxy S20 FE, with the libraries and data its camera HAL needs.

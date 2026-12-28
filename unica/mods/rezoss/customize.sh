@@ -665,18 +665,29 @@ ADD_TO_WORK_DIR "m3qxxx" "system" "system/lib64/vendor.samsung.hardware.media.mp
 # as .patch.disabled) so this gate is the single place they run.
 if [[ ! "$TARGET_CODENAME" =~ ^(b5q|q5q|gts7l|gts7lwifi)$ ]]; then
     LOG "- Applying S-series SamsungCamera dual-recording/portrait patches"
-    for _REZOSS_CAM_PATCH in \
-        "0003-Use-legacy-multiview-modes-for-dual-recording" \
-        "0004-Add-opt-in-in-app-portrait-pair-diagnostic" \
-        "0005-Trial-expanded-dual-recording-resolutions" \
-        "0007-Stage-wide-pair-Portrait-baseline-1-to-2" \
-        "0008-Re-enable-document-scan-activities" \
-        "0009-Skip-multi-scan-moire-and-finger-detection" \
-        "0010-Ignore-multi-scan-corner-fold-setting" "0011-Add-opt-in-eased-lens-zoom-transition"; do
+    _REZOSS_CAM_PATCHES=(
+        "0003-Use-legacy-multiview-modes-for-dual-recording"
+        "0004-Add-opt-in-in-app-portrait-pair-diagnostic"
+        "0005-Trial-expanded-dual-recording-resolutions"
+        "0007-Stage-wide-pair-Portrait-baseline-1-to-2"
+        "0008-Re-enable-document-scan-activities"
+        "0009-Skip-multi-scan-moire-and-finger-detection"
+        "0010-Ignore-multi-scan-corner-fold-setting"
+        "0011-Add-opt-in-eased-lens-zoom-transition"
+    )
+    # target/r8q/patches/camera fits the app to the S20 FE and moves the classes it changes to another smali
+    # folder, so 0008 can not apply there. Only close the scan crashes on r8q.
+    if [[ "$TARGET_CODENAME" == "r8q" ]]; then
+        _REZOSS_CAM_PATCHES=(
+            "0009-Skip-multi-scan-moire-and-finger-detection"
+            "0010-Ignore-multi-scan-corner-fold-setting"
+        )
+    fi
+    for _REZOSS_CAM_PATCH in "${_REZOSS_CAM_PATCHES[@]}"; do
         APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
             "$MODPATH/smali/system/priv-app/SamsungCamera/SamsungCamera.apk/${_REZOSS_CAM_PATCH}.patch.disabled" || return 1
     done
-    unset _REZOSS_CAM_PATCH
+    unset _REZOSS_CAM_PATCH _REZOSS_CAM_PATCHES
 fi
 
 # =============================================================================
