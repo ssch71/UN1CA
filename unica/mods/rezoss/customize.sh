@@ -1065,6 +1065,10 @@ unset REZOSS_DEPTH_SYSTEMUI_DIR REZOSS_DEPTH_SYSTEMUI_HOOK
 # (sharedUserId android.uid.systemui must match SystemUI).
 UNICA_AOD_S26U_TEST="${UNICA_AOD_S26U_TEST:-false}"
 REZOSS_AOD_S26U_APK="$SRC_DIR/out/archived/s26u95/beta2/filesystems/system/system/priv-app/AODService_v80/AODService_v80.apk"
+# Tab S7 debloats AOD. Downloading it again leaves files without fs_config entries and mkfs.erofs fails.
+if [ ! -f "$WORK_DIR/system/system/priv-app/AODService_v80/AODService_v80.apk" ]; then
+    LOG "- AODService is not in this ROM, skipping its patches"
+else
 if [[ "$UNICA_AOD_S26U_TEST" == "true" ]]; then
     LOGW "UNICA_AOD_S26U_TEST: using S26U beta2 AODService 8.9.81.83; UN1CA AOD font and Dressroom AOD patches are skipped"
     if [ ! -f "$REZOSS_AOD_S26U_APK" ]; then
@@ -1207,6 +1211,7 @@ source "$SRC_DIR/unica/mods/Dressroom-Advanced/integrate.sh" aod || return 1
 LOG "- Patch AODService GenUI client to use SmartSuggestions host provider"
 APPLY_PATCH "system" "system/priv-app/AODService_v80/AODService_v80.apk" \
     "$MODPATH/aodservice/genui-bridge/0001-Bridge-GenUI-client-to-SmartSuggestions-host-provider.patch" || return 1
+fi
 fi
 source "$SRC_DIR/unica/mods/Dressroom-Advanced/integrate.sh" systemui || return 1
 source "$SRC_DIR/unica/mods/Dressroom-Advanced/integrate.sh" wallpaper || return 1
