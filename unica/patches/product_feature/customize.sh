@@ -467,40 +467,63 @@ if [[ "$SOURCE_FINGERPRINT_CONFIG_SENSOR" != "$TARGET_FINGERPRINT_CONFIG_SENSOR"
             if [[ "$(GET_FINGERPRINT_SENSOR_TYPE "$TARGET_FINGERPRINT_CONFIG_SENSOR")" == "optical" ]]; then
                 SOURCE_FINGERPRINT_CONFIG_SENSOR="google_touch_display_optical,settings=3"
 
-                if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]]; then
-                    ADD_TO_WORK_DIR "r9qxxx" "system" "system/bin/surfaceflinger" 0 2000 755 "u:object_r:surfaceflinger_exec:s0"
-                    # Ensure IQtiComposer support (pre-API 36)
-                    # Check unica/patches/legacy/customize.sh for more info.
-                    if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
-                        if ! grep -q -r "IQtiComposer" "$WORK_DIR/vendor/etc/vintf"; then
-                            # [b.lt #0x72914c] -> [nop]
-                            HEX_PATCH "$WORK_DIR/system/system/bin/surfaceflinger" "9f8a00712b03005400068052" "9f8a00711f2003d500068052"
-                        fi
+                if [ "$SOURCE_PLATFORM_SDK_VERSION" -ge 37 ]; then
+                    # From AstroByteX-Code/UN1CA-SM8250 329ce5178.
+                    # The r9q graphics libs are Android 16 and do not link with an Android 17 source, so keep the
+                    # source ones. The vendor HWC raises the finger mask HBM for a layer with gralloc usage bit 34:
+                    # let libui accept that bit and attach such a layer (UdfpsFodFlagLayer) below the mask window.
+                    # Settings and SystemUI already support optical sensors.
+                    HEX_PATCH "$WORK_DIR/system/system/lib64/libui.so" "e8ffdff289ffdff2" "68ffdff209ffdff2" || return 1
+                    APPLY_PATCH "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" \
+                        "$MODPATH/fingerprint/optical_fod/BiometricSetting.apk/0002-Attach-FP-flag-layer-for-optical-FOD-HBM.patch" || return 1
+                    PF_APPLY_PATCH "system" "system/framework/framework.jar" \
+                        "$MODPATH/fingerprint/optical_fod/framework.jar/0001-Add-optical-FOD-support.patch"
+
+                    # OPTICAL follows the floating feature, ULTRASONIC is always true in the source (v2 = true, v3 = false)
+                    DECODE_APK "system" "system/framework/services.jar" || return 1
+                    FP_FEATURE_SMALI="$APKTOOL_DIR/system/framework/services.jar/smali/com/android/server/biometrics/SemBiometricFeature.smali"
+                    sed -i "/FP_FEATURE_SENSOR_IS_ULTRASONIC:Z/s/sput-boolean v2,/sput-boolean v3,/" "$FP_FEATURE_SMALI"
+                    if ! grep -q "sput-boolean v3, .*FP_FEATURE_SENSOR_IS_ULTRASONIC:Z" "$FP_FEATURE_SMALI"; then
+                        ABORT "Failed to disable FP_FEATURE_SENSOR_IS_ULTRASONIC"
+                        return 1
                     fi
-                    ADD_TO_WORK_DIR "r9qxxx" "system" "system/lib/libgui.so" 0 0 644 "u:object_r:system_lib_file:s0"
-                    ADD_TO_WORK_DIR "r9qxxx" "system" "system/lib/libui.so" 0 0 644 "u:object_r:system_lib_file:s0"
-                    ADD_TO_WORK_DIR "r9qxxx" "system" "system/lib64/libgui.so" 0 0 644 "u:object_r:system_lib_file:s0"
-                    ADD_TO_WORK_DIR "r9qxxx" "system" "system/lib64/libui.so" 0 0 644 "u:object_r:system_lib_file:s0"
-                elif [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "essi" ]]; then
-                    ADD_TO_WORK_DIR "r9sxxx" "system" "system/bin/surfaceflinger" 0 2000 755 "u:object_r:surfaceflinger_exec:s0"
-                    ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib/libgui.so" 0 0 644 "u:object_r:system_lib_file:s0"
-                    ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib/libui.so" 0 0 644 "u:object_r:system_lib_file:s0"
-                    ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib64/libgui.so" 0 0 644 "u:object_r:system_lib_file:s0"
-                    ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib64/libui.so" 0 0 644 "u:object_r:system_lib_file:s0"
+                    unset FP_FEATURE_SMALI
                 else
-                    ABORT "Unknown SSI: $TARGET_OS_SINGLE_SYSTEM_IMAGE"
+                    if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]]; then
+                        ADD_TO_WORK_DIR "r9qxxx" "system" "system/bin/surfaceflinger" 0 2000 755 "u:object_r:surfaceflinger_exec:s0"
+                        # Ensure IQtiComposer support (pre-API 36)
+                        # Check unica/patches/legacy/customize.sh for more info.
+                        if [ "$TARGET_PLATFORM_SDK_VERSION" -lt "36" ]; then
+                            if ! grep -q -r "IQtiComposer" "$WORK_DIR/vendor/etc/vintf"; then
+                                # [b.lt #0x72914c] -> [nop]
+                                HEX_PATCH "$WORK_DIR/system/system/bin/surfaceflinger" "9f8a00712b03005400068052" "9f8a00711f2003d500068052"
+                            fi
+                        fi
+                        ADD_TO_WORK_DIR "r9qxxx" "system" "system/lib/libgui.so" 0 0 644 "u:object_r:system_lib_file:s0"
+                        ADD_TO_WORK_DIR "r9qxxx" "system" "system/lib/libui.so" 0 0 644 "u:object_r:system_lib_file:s0"
+                        ADD_TO_WORK_DIR "r9qxxx" "system" "system/lib64/libgui.so" 0 0 644 "u:object_r:system_lib_file:s0"
+                        ADD_TO_WORK_DIR "r9qxxx" "system" "system/lib64/libui.so" 0 0 644 "u:object_r:system_lib_file:s0"
+                    elif [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "essi" ]]; then
+                        ADD_TO_WORK_DIR "r9sxxx" "system" "system/bin/surfaceflinger" 0 2000 755 "u:object_r:surfaceflinger_exec:s0"
+                        ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib/libgui.so" 0 0 644 "u:object_r:system_lib_file:s0"
+                        ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib/libui.so" 0 0 644 "u:object_r:system_lib_file:s0"
+                        ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib64/libgui.so" 0 0 644 "u:object_r:system_lib_file:s0"
+                        ADD_TO_WORK_DIR "r9sxxx" "system" "system/lib64/libui.so" 0 0 644 "u:object_r:system_lib_file:s0"
+                    else
+                        ABORT "Unknown SSI: $TARGET_OS_SINGLE_SYSTEM_IMAGE"
+                    fi
+
+                    ADD_TO_WORK_DIR "r9qxxx" "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" 0 0 644 "u:object_r:system_file:s0"
+
+                    PF_APPLY_PATCH "system" "system/framework/framework.jar" \
+                        "$MODPATH/fingerprint/optical_fod/framework.jar/0001-Add-optical-FOD-support.patch"
+                    PF_APPLY_PATCH "system" "system/framework/services.jar" \
+                        "$MODPATH/fingerprint/optical_fod/services.jar/0001-Add-optical-FOD-support.patch"
+                    PF_APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
+                        "$MODPATH/fingerprint/optical_fod/SecSettings.apk/0001-Add-optical-FOD-support.patch"
+                    PF_APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
+                        "$MODPATH/fingerprint/optical_fod/SystemUI.apk/0001-Add-optical-FOD-support.patch"
                 fi
-
-                ADD_TO_WORK_DIR "r9qxxx" "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" 0 0 644 "u:object_r:system_file:s0"
-
-                PF_APPLY_PATCH "system" "system/framework/framework.jar" \
-                    "$MODPATH/fingerprint/optical_fod/framework.jar/0001-Add-optical-FOD-support.patch"
-                PF_APPLY_PATCH "system" "system/framework/services.jar" \
-                    "$MODPATH/fingerprint/optical_fod/services.jar/0001-Add-optical-FOD-support.patch"
-                PF_APPLY_PATCH "system" "system/priv-app/SecSettings/SecSettings.apk" \
-                    "$MODPATH/fingerprint/optical_fod/SecSettings.apk/0001-Add-optical-FOD-support.patch"
-                PF_APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" \
-                    "$MODPATH/fingerprint/optical_fod/SystemUI.apk/0001-Add-optical-FOD-support.patch"
 
                 if [[ "$TARGET_FINGERPRINT_CONFIG_SENSOR" == *"no_delay_in_screen_off"* ]]; then
                     PF_APPLY_PATCH "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" \
