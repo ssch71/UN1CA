@@ -25,7 +25,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        target: ${{ fromJSON(inputs.target != '' && inputs.target != 'all' && format('["{0}"]', inputs.target) || '["dm1q","b5q","x1q","y2q","z3q","c1q","c2q","r8q","gts7lwifi"]') }}
+        target: ${{ fromJSON(inputs.target != '' && inputs.target != 'all' && format('["{0}"]', inputs.target) || '["dm1q","dm2q","dm3q","b5q","q5q","x1q","y2q","z3q","c1q","c2q","r8q","gts7lwifi"]') }}
 
     steps:
       - name: Checkout repo
