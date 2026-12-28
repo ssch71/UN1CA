@@ -8,7 +8,8 @@ SKIPUNZIP=1
 # "getResolution : argument is invalid - -1" on every start. Return the default back resolution for -1 instead.
 # MinsOS does not add the missing keys because the HAL is not verified with them.
 _X="$SRC_DIR/target/$TARGET_CODENAME/camera/camera-feature.xml"
-if ! grep -q 'name="BACK_CAMERA_RESOLUTION_SUPER_RESOLUTION"' "$_X" ||
+# r8q keeps its file in patches/camera, whose adapt.py converts the stored sizes itself
+if [ ! -f "$_X" ] || ! grep -q 'name="BACK_CAMERA_RESOLUTION_SUPER_RESOLUTION"' "$_X" ||
         grep -q 'name="BACK_CAMERA_RESOLUTION_HIGH_RESOLUTION_16BY9"' "$_X"; then
     LOG "- $TARGET_CODENAME does not need the camera resolution guard. Skipping"
     unset _X
