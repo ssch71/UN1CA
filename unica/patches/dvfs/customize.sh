@@ -140,6 +140,18 @@ if [ -f "$SRC_DIR/target/$TARGET_CODENAME/dvfs/siop_model.xml" ]; then
             "$APKTOOL_DIR/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk/assets/$TARGET_DVFSAPP_CONFIG_SSRM_POLICY_FILENAME.xml" \
             || LOGW "Could not apply siop_tweaks.py, keeping the stock policy"
     fi
+    _SDHMS_DIR="$APKTOOL_DIR/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk"
+    _SIOP="$_SDHMS_DIR/assets/$TARGET_DVFSAPP_CONFIG_SSRM_POLICY_FILENAME.xml"
+    # Overheat types unknown to the One UI 9 SDHMS (MW, FPS, ...) crash it in a loop
+    python3 "$MODPATH/siop_common.py" types "$_SIOP" "$_SDHMS_DIR" || \
+        LOGW "Could not check the overheat types of the SIOP policy"
+    # Light performance profile, hide the menu when the policy has no limits for it
+    if [[ "$(GET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_SYSTEM_SUPPORT_LOW_HEAT_MODE")" == "TRUE" ]] && \
+            ! python3 "$MODPATH/siop_common.py" light "$_SIOP"; then
+        LOGW "Could not add the Light performance profile, disabling it"
+        SET_FLOATING_FEATURE_CONFIG "SEC_FLOATING_FEATURE_SYSTEM_SUPPORT_LOW_HEAT_MODE" --delete
+    fi
+    unset _SDHMS_DIR _SIOP
     LOG "- Adding /system/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk/assets/ssrm_default.xml"
     EVAL "cp -a \"$MODPATH/assets/siop_default.xml\" \"$APKTOOL_DIR/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk/assets/ssrm_default.xml\""
 else

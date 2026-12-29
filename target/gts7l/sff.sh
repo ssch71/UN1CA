@@ -61,7 +61,6 @@ SEC_FLOATING_FEATURE_LOCKSCREEN_CONFIG_SUBDISPLAY_POLICY=
 # -> libFrucPSVTLib (GPU frame interpolation); patches/camera no longer deletes those two, or Gallery dies with
 # UnsatisfiedLinkError when the button is tapped. From MinsOS (kmu1757), checked there on a T970.
 SEC_FLOATING_FEATURE_MMFW_SUPPORT_LONGEXPOSURE_EFFECT=TRUE
-SEC_FLOATING_FEATURE_SYSTEM_SUPPORT_LOW_HEAT_MODE=
 SEC_FLOATING_FEATURE_VIDEO_CONFIG_VIDEO_CLIPPING_MODE=
 
 # LCD panel, not AMOLED - delete every HDR/AMOLED key the X810 donor advertises.
