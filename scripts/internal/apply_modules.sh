@@ -141,6 +141,16 @@ elif [ ! -d "$1" ]; then
     exit 1
 fi
 
+# The fold sources are new here: record patches that do not match and go on, so
+# make_rom.sh can stop once with the full list instead of at the first one.
+if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "fold-qssi" ]]; then
+    eval "_$(declare -f APPLY_PATCH)"
+    eval "_$(declare -f SMALI_PATCH)"
+    APPLY_PATCH() { _APPLY_PATCH "$@" || echo "$2: ${3##*/}" >> "${APKTOOL_DIR%/*}/patch-failures.txt"; }
+    SMALI_PATCH() { _SMALI_PATCH "$@" || echo "$2: $3 $4 $5" >> "${APKTOOL_DIR%/*}/patch-failures.txt"; }
+    trap 'RC=$?; CLEAN_REGISTERED_TMP; [ "$RC" = 0 ] || cat "${APKTOOL_DIR%/*}/patch-failures.txt" >&2 || true; exit $RC' EXIT
+fi
+
 while IFS= read -r f; do
     APPLY_MODULE "$f"
 done < <(find "$1" -mindepth 1 -maxdepth 1 -type d | LC_ALL=C sort)

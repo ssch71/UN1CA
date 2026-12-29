@@ -156,6 +156,7 @@ trap 'PRINT_BUILD_OUTCOME' EXIT
 trap 'echo' INT
 
 if $BUILD_ROM; then
+    rm -f "${APKTOOL_DIR%/*}/patch-failures.txt"
     [ -d "$APKTOOL_DIR" ] && rm -rf "$APKTOOL_DIR"
     [ -f "$WORK_DIR/.completed" ] && rm -f "$WORK_DIR/.completed"
 
@@ -194,6 +195,13 @@ if $BUILD_ROM; then
         LOG_STEP_IN true "Applying ROM mods"
         "$SRC_DIR/scripts/internal/apply_modules.sh" "$SRC_DIR/unica/mods" || exit 1
         LOG_STEP_OUT
+    fi
+
+    if [ -s "${APKTOOL_DIR%/*}/patch-failures.txt" ]; then
+        LOGE "These patches do not match the source firmware:"
+        cat "${APKTOOL_DIR%/*}/patch-failures.txt" >&2
+        rm -f "${APKTOOL_DIR%/*}/patch-failures.txt"
+        exit 1
     fi
 
     BUILD_APKS

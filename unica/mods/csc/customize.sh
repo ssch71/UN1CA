@@ -19,3 +19,27 @@ for CSC_PATCH in "$MODPATH/SystemUI.apk/"*.patch; do
     APPLY_PATCH "system_ext" "priv-app/SystemUI/SystemUI.apk" "$CSC_PATCH"
 done
 unset CSC_SYSUI_DIR CSC_PATCH
+
+# Enable Smart View tile visibility settings. Registers differ per SystemUI, so
+# only override the value read from the CSC feature.
+QPRUNE="$APKTOOL_DIR/system_ext/priv-app/SystemUI/SystemUI.apk/smali/com/android/systemui/QpRune.smali"
+if [ -f "$QPRUNE" ] && awk '
+    /const-string.*"CscFeature_Common_SupportZProjectFunctionInGlobal"/ { key = 1 }
+    key && $1 == "move-result" { reg = $2; key = 0 }
+    $1 == "sput-boolean" {
+        if (reg != "" && $2 == reg "," && /QpRune;->QUICK_TILE_HIDE_FROM_BAR:Z/) {
+            print "    const/16 " reg ", 0x1\n"
+            done = 1
+        }
+        reg = ""
+    }
+    { print }
+    END { exit !done }
+' "$QPRUNE" > "$QPRUNE.tmp"; then
+    LOG "- Enabling Smart View tile visibility settings in SystemUI.apk"
+    mv "$QPRUNE.tmp" "$QPRUNE"
+else
+    rm -f "$QPRUNE.tmp"
+    LOGW "Smart View tile visibility flag not found in SystemUI, skipping"
+fi
+unset QPRUNE
