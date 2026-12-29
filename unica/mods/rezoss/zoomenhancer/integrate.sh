@@ -75,6 +75,11 @@ _REZOSS_INTEGRATE_ZOOM_ENHANCER()
     # Patched: both midas_proc calls to SRIBMidas::SetParameter (vtable+0x58, vaddr 0x35564/0x35688,
     # file 0x31564/0x31688) are NOP; the S23U libmidas_core vtable has no such slot (SIGSEGV).
     ADD_TO_WORK_DIR "$root/payload" system "system/lib64/libRemasterEngine.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
+    # runHDREnhancer: [bl midas_proc] -> [mov x23, x24]. The S23U libmidas crashes when the target has no HDR model;
+    # hand the input on instead, PRS then still runs its regular HDR correction on it.
+    if ! compgen -G "$WORK_DIR/vendor/etc/midas/SRIBMidas_aiHDR_*" > /dev/null; then
+        HEX_PATCH "$WORK_DIR/system/system/lib64/libRemasterEngine.camera.samsung.so" "ff0300b9546d0094" "ff0300b9f70318aa" || return 1
+    fi
     # dm3q has no artifact-detector model; the stock lib aborts in cv::resize under PRS 9.5.
     ADD_TO_WORK_DIR "$root/payload" system "system/lib64/libArtifactDetector_v1.camera.samsung.so" 0 0 644 "u:object_r:system_lib_file:s0" || return 1
 

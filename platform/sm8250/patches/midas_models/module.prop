@@ -1,0 +1,5 @@
+id=midas_models
+name=MIDAS Remaster models
+version=1.0.0
+author=ssch71
+description=Adds the DEBLUR and CLARITY models that the 4.0.7 midas_config.json expects.
