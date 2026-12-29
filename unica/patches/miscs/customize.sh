@@ -26,3 +26,12 @@ SMALI_PATCH "system" "system/framework/services.jar" \
     '<clinit>()V' \
     'ro.product.model' \
     'ro.product.vendor.model'
+
+# Disable the vendor mismatch warning. The lambda differs per source firmware, so find it by its log string.
+f="$(grep -rlF --include="*.smali" "Build fingerprint is not consistent, warning user" "$APKTOOL_DIR/system/framework/services.jar" | head -n 1 || true)"
+if [ "$f" ] && sed -n '/Build fingerprint is not consistent, warning user"/,/^\.end method/p' "$f" | grep -q 'Handler;->post(Ljava/lang/Runnable;)Z'; then
+    LOG "- Disabling vendor mismatch warning in /system/system/framework/services.jar/${f#*/services.jar/}"
+    sed -i '/Build fingerprint is not consistent, warning user"/,/Handler;->post(/{/Handler;->post(/d}' "$f"
+else
+    LOGW "Vendor mismatch warning not found in services.jar, skipping"
+fi

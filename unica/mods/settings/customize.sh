@@ -34,12 +34,20 @@ DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 # Relax SDHMS uses the inspected dm3q persistent process, with no root shell,
 # kernel changes or cross-app data writes. Reject an unreviewed SDHMS ABI.
 if [[ "$TARGET_CODENAME" == "dm3q" ]]; then
-    python3 "$MODPATH/thermal/verify-input.py" \
-        "$WORK_DIR/system/system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk" \
-        || ABORT "Relax SDHMS firmware compatibility check failed"
-    APPLY_PATCH "system" "system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk" \
-        "$MODPATH/thermal/patches/0001-Add-protected-SDHMS-policy-switch.patch" \
-        || ABORT "Failed to install Relax SDHMS policy control"
+    SDHMS_APK="system/priv-app/SamsungDeviceHealthManagerService/SamsungDeviceHealthManagerService.apk"
+    SDHMS_PATCH="$MODPATH/thermal/patches/0001-Add-protected-SDHMS-policy-switch.patch"
+    DECODE_APK "system" "$SDHMS_APK" || return 1
+    # SDHMS changes with every firmware, so only patch it when the hooked code still matches exactly.
+    if LC_ALL=C patch --dry-run --batch --forward --fuzz=0 -l -p1 -d "$APKTOOL_DIR/$SDHMS_APK" < "$SDHMS_PATCH" > /dev/null && \
+            grep -q '^\.method .* l()Z$' "$APKTOOL_DIR/$SDHMS_APK/smali/com/sec/android/sdhms/settings/k.smali" && \
+            grep -q '^\.method .*static .* g()Lcom/sec/android/sdhms/settings/k;$' "$APKTOOL_DIR/$SDHMS_APK/smali/com/sec/android/sdhms/settings/k.smali" && \
+            grep -qE '^\.field .*static .*b:Z' "$APKTOOL_DIR/$SDHMS_APK"/smali*/n5/i0.smali; then
+        APPLY_PATCH "system" "$SDHMS_APK" "$SDHMS_PATCH" || ABORT "Failed to install Relax SDHMS policy control"
+    else
+        LOGW "Skipping Relax SDHMS: the SDHMS code in this firmware does not match the patch"
+        rm -rf "$APKTOOL_DIR/$SDHMS_APK"
+    fi
+    unset SDHMS_APK SDHMS_PATCH
 fi
 
 # Let SamsungCamera read the camera-feature override written by UN1CA Settings.
