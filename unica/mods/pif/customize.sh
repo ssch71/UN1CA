@@ -3,7 +3,7 @@ APPLY_PATCH "system" "system/framework/framework.jar" \
 APPLY_PATCH "system" "system/framework/framework.jar" \
     "$MODPATH/framework.jar/0002-Spoof-PIF-system-properties.patch"
 # SDK 37 child startup hook; retain the existing implementation on other targets.
-if [[ "$TARGET_CODENAME" == "dm3q" && "$SOURCE_PLATFORM_SDK_VERSION" == "37" ]]; then
+if [[ "$SOURCE_PLATFORM_SDK_VERSION" == "37" ]]; then
     python3 "$MODPATH/native/build_native.py" --check || {
         ABORT "PIF native payload is stale; run $MODPATH/native/build_native.py" || return 1
     }

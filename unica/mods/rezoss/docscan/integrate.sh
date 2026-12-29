@@ -22,7 +22,7 @@
 #     See tools/remap_camera_demoire.py.
 _REZOSS_DOCSCAN_SOLUTIONS="AI_DEWARPING,SHADOW_REMOVAL,DEBLUR,OBJECT_REMOVAL"
 
-if [[ -f "$MODPATH/docscan/disable" || "${UNICA_ENABLE_DOCSCAN:-true}" != "true" || "$TARGET_CODENAME" != "dm3q" ]]; then
+if [[ -f "$MODPATH/docscan/disable" || "${UNICA_ENABLE_DOCSCAN:-true}" != "true" ]] || ! _REZOSS_FEATURE_OK docscan; then
     # Without the beta2 stack SCANNER_FILTER crashes vexfwk_service: never leave it enabled.
     if [[ "$TARGET_CODENAME" == "dm3q" ]]; then
         LOG "- Document scan stack disabled, removing SCANNER_FILTER"

@@ -6,7 +6,7 @@
     "source/jni/bixby_hook.cpp": "a5f6e1e29c972afd8e76fc3a65f5b7c3732702b67e8a9aec9a5cb6ab923aa021",
     "source/jni/xdl_ext.h": "49616382188601c6623fef00e7ef345d139aa68c2376518811e22fa49d66cb2b",
     "source/jni/xdl_prefix.c": "94a583de13eb50cc4c35112fa05ba2a92ebdbaf52a207d5541b99873d89a3a13",
-    "<wifi-mosey vendor tree>": "79027d2acb9f3b1bcd8594663876355d110410689d180f14651395c5547c3419"
+    "<wifi-mosey vendor tree>": "8047b1fc4b25c186b1b0e68a17dd6db66340451d46d58ffa6c2344bdb31368cd"
   },
   "outputs": {
     "framework.jar/0001-Introduce-BixbyWakeupHooks.patch": "d7f846245fd42d9171dc801db86716ff665ef3933cc1ed1e3a5ae8822fb841af",

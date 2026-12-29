@@ -270,6 +270,7 @@ jobs:
         run: |
           sudo apt install -yq smali
           echo "$ANDROID_HOME/build-tools/37.0.0" >> "$GITHUB_PATH"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/27.2.12479018" >> "$GITHUB_ENV"
 
       - name: Set Language Core cache dir
         run: echo "LANGUAGECORE_CACHE=$RUNNER_TEMP/languagecore" >> "$GITHUB_ENV"

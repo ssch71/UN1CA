@@ -1853,6 +1853,7 @@ fi
 
 
 # S26U One UI 9.5 Gallery / Photo Editor Gen Video port (dm3q).
+source "$MODPATH/feature-gate.sh" || return 1
 source "$MODPATH/genvideo/integrate.sh" || return 1
 source "$MODPATH/zoomenhancer/integrate.sh" || return 1
 source "$MODPATH/videoeditor95/integrate.sh" || return 1

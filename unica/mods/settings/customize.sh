@@ -303,7 +303,7 @@ LOG_STEP_OUT
 # ROM-native Battery Saving: the native worker only accepts fixed kernel controls.
 LOG "- Installing Battery Saving service policy"
 python3 "$MODPATH/battery/install-policy.py" "$WORK_DIR" || ABORT "Failed to install Battery Saving service policy"
-if [[ "$TARGET_CODENAME" == "dm3q" ]]; then
+if [[ "$SOURCE_PLATFORM_SDK_VERSION" == "37" ]]; then
     python3 "$MODPATH/movecertificate/install-policy.py" "$WORK_DIR" || ABORT "Failed to install Move Certificate service policy"
 else
     DELETE_FROM_WORK_DIR "system" "system/bin/unica-movecert"
@@ -325,18 +325,10 @@ else
         "$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/res/xml/unica_battery_performance_settings.xml"
 fi
 
-# User-triggered Troubleshooting worker; no automatic boot-time module changes.
-# Compile verified compatibility rules for this source tree; no network access.
-python3 "$MODPATH/troubleshooting/compile-catalog.py" \
-    --output-dir "$WORK_DIR/system/system/etc/unica" --no-backup || ABORT "Failed to compile compatibility catalog"
-for _UNICA_COMPAT_TABLE in troubleshooting-root-purposes.tsv troubleshooting-lsposed-purposes.json troubleshooting-lsposed-conflicts.json troubleshooting-registry-info.json; do
-    SET_METADATA "system" "system/etc/unica/$_UNICA_COMPAT_TABLE" 0 0 644 "u:object_r:system_file:s0"
+# Troubleshooting is left out: Create problem report covers it.
+for f in bin/unica-troubleshooting etc/init/unica_troubleshooting.rc etc/unica/troubleshooting-{root-purposes.tsv,lsposed-purposes.json,lsposed-conflicts.json,registry-info.json}; do
+    DELETE_FROM_WORK_DIR "system" "system/$f"
 done
-unset _UNICA_COMPAT_TABLE
-python3 "$MODPATH/troubleshooting/install-policy.py" "$WORK_DIR" || ABORT "Failed to install Troubleshooting policy"
-python3 "$MODPATH/troubleshooting/registry.py" "$WORK_DIR/system/system/etc/unica/troubleshooting-targets.tsv" || ABORT "Failed to index ROM conflict targets"
-SET_METADATA "system" "system/etc/unica/troubleshooting-targets.tsv" 0 0 644 "u:object_r:system_file:s0"
-SET_METADATA "system" "system/bin/unica-troubleshooting" 0 0 755 "u:object_r:unica_troubleshooting_exec:s0"
 
 # Settings > UN1CA Settings > Create problem report (collector from GoRhanHee-World/UN1CA, derived from MinsOS)
 LOG "- Adding the problem report collector to UN1CA Settings"

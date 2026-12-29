@@ -11,7 +11,7 @@ SKIPUNZIP=1
 #   for the support check, the language-change fallback and the Labs provisioning.
 # Runtime switch: persist.sys.unica.bixby_custom_wakeup=false.
 # Sources and rebuild: framework-hook/build.py (README.txt).
-[[ "$TARGET_CODENAME" == "dm3q" ]] || return 0
+[[ "$SOURCE_PLATFORM_SDK_VERSION" == "37" ]] || return 0
 _BIXBY_CW_DIR="$SRC_DIR/unica/mods/bixby-custom-wakeup"
 if [[ "${REZOSS_ENABLE_BIXBY_CUSTOM_WAKEUP:-true}" == true ]]; then
     python3 "$_BIXBY_CW_DIR/framework-hook/build.py" --check \

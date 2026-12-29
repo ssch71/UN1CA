@@ -6,7 +6,7 @@ if [[ -f "$MODPATH/media95/disable" || "${UNICA_ENABLE_MEDIA95:-true}" != "true"
     LOG "- One UI 9.5 media apps disabled"
     return 0
 fi
-[[ "$TARGET_CODENAME" == "dm3q" ]] || return 0
+_REZOSS_FEATURE_OK media95 || return 0
 
 _REZOSS_INTEGRATE_MEDIA95()
 {

@@ -4,7 +4,7 @@ if [[ -f "$MODPATH/videoeditor95/disable" || "${UNICA_ENABLE_VIDEOEDITOR95:-true
     LOG "- One UI 9.5 Video Editor disabled"
     return 0
 fi
-[[ "$TARGET_CODENAME" == "dm3q" ]] || return 0
+_REZOSS_FEATURE_OK videoeditor95 || return 0
 
 _REZOSS_INTEGRATE_VIDEOEDITOR95()
 {

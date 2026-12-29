@@ -8,7 +8,7 @@ if [[ -f "$MODPATH/sdtrinpaint/disable" || "${UNICA_ENABLE_SDTR_INPAINT:-true}" 
     LOG "- SDTR text inpainting (MI-GAN) disabled"
     return 0
 fi
-[[ "$TARGET_CODENAME" == "dm3q" ]] || return 0
+_REZOSS_FEATURE_OK sdtrinpaint || return 0
 
 _REZOSS_INTEGRATE_SDTR_INPAINT()
 {

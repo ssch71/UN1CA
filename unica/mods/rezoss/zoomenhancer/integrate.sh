@@ -6,7 +6,7 @@ if [[ -f "$MODPATH/zoomenhancer/disable" || "${UNICA_ENABLE_ZOOM_ENHANCER:-true}
     LOG "- Zoom enhancer disabled"
     return 0
 fi
-if [[ "$TARGET_CODENAME" != "dm3q" ]]; then
+if ! _REZOSS_FEATURE_OK zoomenhancer; then
     return 0
 fi
 

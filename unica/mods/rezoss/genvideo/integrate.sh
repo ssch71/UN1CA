@@ -4,7 +4,7 @@ if [[ -f "$MODPATH/genvideo/disable" || "${UNICA_ENABLE_GEN_VIDEO:-true}" != "tr
     LOG "- Gen Video port disabled"
     return 0
 fi
-if [[ "$TARGET_CODENAME" != "dm3q" ]]; then
+if ! _REZOSS_FEATURE_OK genvideo; then
     return 0
 fi
 
