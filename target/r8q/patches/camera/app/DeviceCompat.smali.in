@@ -183,7 +183,7 @@
 
     aget v3, v1, v2
 
-    const/16 v4, 0x14
+    const/16 v4, 0x7fff
 
     if-ne v3, v4, :next
 
