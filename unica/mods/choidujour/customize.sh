@@ -53,6 +53,12 @@ if [[ "$_OTA_KEY" == "ssch71_ota" ]]; then
     python3 "$MODPATH/point_manifest.py" "$_SMALI" "$_METHOD" "$_OTA_URL" \
         || ABORT "ChoiDujour: could not patch the update URLs"
 
+    if [ "$TARGET_PLATFORM" = "sm8250" ]; then
+        LOG "- Installing updates straight from encrypted /data"
+        python3 "$MODPATH/direct_install.py" "$_DIR" \
+            || ABORT "ChoiDujour: could not patch the install step"
+    fi
+
     unset _OTA_URL _APK _DIR _CALL _CLASS _METHOD _SMALI
 fi
 
