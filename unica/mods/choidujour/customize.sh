@@ -53,15 +53,11 @@ if [[ "$_OTA_KEY" == "ssch71_ota" ]]; then
     python3 "$MODPATH/point_manifest.py" "$_SMALI" "$_METHOD" "$_OTA_URL" \
         || ABORT "ChoiDujour: could not patch the update URLs"
 
-    if [ "$TARGET_PLATFORM" = "sm8250" ]; then
-        LOG "- Installing updates straight from encrypted /data"
-        python3 "$MODPATH/direct_install.py" "$_DIR" \
-            || ABORT "ChoiDujour: could not patch the install step"
-    fi
 
     unset _OTA_URL _APK _DIR _CALL _CLASS _METHOD _SMALI
 fi
 
+grep -q "allow uncrypt userdata_block_device" "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil" || { echo; echo "(allow uncrypt userdata_block_device (blk_file (getattr)))"; } >> "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 _SETTINGS="$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk"
 
