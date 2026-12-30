@@ -8,11 +8,12 @@ DOWNLOAD_FILE "$(GET_GALAXY_STORE_DOWNLOAD_URL "com.sec.android.app.sbrowser")" 
 # https://github.com/KernelSU-Next/KernelSU-Next
 # The kernel looks for the manager in /data/app only, so it has to be a preload app (installed to /data on
 # first boot) and keep its original signature.
+# Samsung keeps the file name of a preload app in /data/app and the kernel only checks base.apk, so name it so.
 if [ -f "$SRC_DIR/target/$TARGET_CODENAME/patches/kernel/customize.sh" ] || \
         [[ "$TARGET_CODENAME" =~ ^(dm1q|dm3q|b5q)$ ]]; then
     LOG "- Adding KernelSU-Next manager"
     EVAL "mkdir -p \"$WORK_DIR/system/system/preload/KernelSUNext\"" || ABORT
-    EVAL "cp \"$MODPATH/ksu-next/KernelSUNext.apk\" \"$WORK_DIR/system/system/preload/KernelSUNext/KernelSUNext.apk\"" || ABORT
+    EVAL "cp \"$MODPATH/ksu-next/KernelSUNext.apk\" \"$WORK_DIR/system/system/preload/KernelSUNext/base.apk\"" || ABORT
 
     # Samsung PMS drops /system packages missing from this list
     KSU_LIST="$WORK_DIR/system/system/etc/sysconfig/allowed-system-preload-apps.xml"
