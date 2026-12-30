@@ -25,6 +25,22 @@ for f in "libPortraitDistortionCorrection.arcsoft.so" "libPortraitDistortionCorr
     ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/$f" 0 0 644 "u:object_r:system_lib_file:s0"
 done
 
+# -------------------------------------------------------------------------------------------- super resolution
+# High zoom pictures. platform/sm8250/patches/camera puts the p3qxxx engine over the one of this phone, and its GPU
+# program does not load here (clCreateProgramWithBinary -30, ARC_SR_Init fail): the picture is saved all green.
+# The engine and its wrapper belong together, so take both or none.
+_SR_DIR="$FW_DIR/$TARGET_FIRMWARE_PATH/system/system/lib64"
+if LC_ALL=C grep -qsaF "ARC_SR_Init" "$_SR_DIR/libsuperresolution.arcsoft.so" && \
+        LC_ALL=C grep -qsaF "_ZTVN15superResolution7arcsoft2v212ArcSRFactoryE" \
+            "$_SR_DIR/libsuperresolution_wrapper_v2.camera.samsung.so"; then
+    for f in "libsuperresolution.arcsoft.so" "libsuperresolution_wrapper_v2.camera.samsung.so"; do
+        ADD_TO_WORK_DIR "$TARGET_FIRMWARE" "system" "system/lib64/$f" 0 0 644 "u:object_r:system_lib_file:s0"
+    done
+else
+    LOGW "No matching super resolution libraries in the target firmware, high zoom pictures will be green"
+fi
+unset _SR_DIR
+
 # ---------------------------------------------------------------------------------------------------- app
 # Camera 17.0.00.43 of the source firmware, as is: platform/sm8250/patches/camera, unica/patches/legacy,
 # unica/patches/camera and unica/mods/rezoss leave the app alone on r8q (the last one only closes the scan
