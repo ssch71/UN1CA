@@ -56,3 +56,8 @@ framework/org.carconnectivity.android.digitalkey.rangingintent.jar
 framework/org.carconnectivity.android.digitalkey.secureelement.jar
 priv-app/com.qualcomm.qti.services.systemhelper
 "
+
+# Google Messages, Wi-Fi only tablet (Samsung Messages stays)
+PRODUCT_DEBLOAT+="
+priv-app/Messages
+"
