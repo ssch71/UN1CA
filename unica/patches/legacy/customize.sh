@@ -43,7 +43,15 @@ APPLY_CAMERA_PATCH()
     DECODE_APK "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" || return 1
 
     if LC_ALL=C patch -p1 -d "$CAMERA_APK" -N --forward -l --dry-run -s < "$1" &> /dev/null; then
-        APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" "$1"
+        # The code around a change can match while the obfuscated names in it belong to another build
+        local FITTED
+        FITTED="$(mktemp -d)"
+        if python3 -I "$MODPATH/camera/fit_patch.py" "$CAMERA_APK" "$1" "$FITTED/$(basename "$1")"; then
+            APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" "$FITTED/$(basename "$1")"
+        else
+            LOGW "Skipping \"$(basename "$1")\": it uses code this SamsungCamera does not have"
+        fi
+        rm -rf "$FITTED"
     else
         LOGW "Skipping \"$(basename "$1")\": SamsungCamera smali does not match"
     fi

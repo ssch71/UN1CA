@@ -1,8 +1,14 @@
 LOG_STEP_IN "- Fixing up /product/etc/build.prop"
 sed -i "/# Removed by /d" "$WORK_DIR/product/etc/build.prop" \
     && sed -i "s/#bluetooth./bluetooth./g" "$WORK_DIR/product/etc/build.prop" \
-    && sed -i "s/?=/=/g" "$WORK_DIR/product/etc/build.prop" \
-    && sed -i "$(sed -n "/provisioning.hostname/=" "$WORK_DIR/product/etc/build.prop" | sed "2p;d")d" "$WORK_DIR/product/etc/build.prop"
+    && sed -i "s/?=/=/g" "$WORK_DIR/product/etc/build.prop"
+# Drop the second hostname line. With only one there is no line number, and a bare "d" would empty the whole file:
+# that is how persist.wm.extensions.enabled (two panes in Settings) and 90 other props got lost.
+_LINE="$(sed -n "/provisioning.hostname/=" "$WORK_DIR/product/etc/build.prop" | sed "2p;d")"
+[ ! "$_LINE" ] || sed -i "${_LINE}d" "$WORK_DIR/product/etc/build.prop"
+unset _LINE
+grep -q "^persist.wm.extensions.enabled=true" "$WORK_DIR/product/etc/build.prop" || \
+    SET_PROP "product" "persist.wm.extensions.enabled" "true"
 LOG_STEP_OUT
 
 LOG_STEP_IN "- Device identity props inherited from UN1CA"

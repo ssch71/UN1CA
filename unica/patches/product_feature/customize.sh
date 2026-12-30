@@ -607,6 +607,39 @@ if [[ "$SOURCE_FINGERPRINT_CONFIG_SENSOR" != "$TARGET_FINGERPRINT_CONFIG_SENSOR"
                 # TODO handle this condition
                 LOG_MISSING_PATCHES "SOURCE_FINGERPRINT_CONFIG_SENSOR" "TARGET_FINGERPRINT_CONFIG_SENSOR"
             fi
+        elif [[ "$(GET_FINGERPRINT_SENSOR_TYPE "$SOURCE_FINGERPRINT_CONFIG_SENSOR")" == "optical" ]] && \
+                [[ "$(GET_FINGERPRINT_SENSOR_TYPE "$TARGET_FINGERPRINT_CONFIG_SENSOR")" == "side" ]]; then
+            LOG "- Switching the optical fingerprint sensor of the source to the side one"
+            for f in "framework:system:system/framework/framework.jar" \
+                    "services:system:system/framework/services.jar" \
+                    "systemui:system_ext:priv-app/SystemUI/SystemUI.apk" \
+                    "settings:system:system/priv-app/SecSettings/SecSettings.apk" \
+                    "biometricsetting:system:system/priv-app/BiometricSetting/BiometricSetting.apk"; do
+                IFS=":" read -r FP_PART FP_PARTITION FP_FILE <<< "$f"
+                DECODE_APK "$FP_PARTITION" "$FP_FILE" || return 1
+                python3 -I "$MODPATH/fingerprint/side_fp/side_from_optical.py" "$FP_PART" \
+                    "$APKTOOL_DIR/$FP_PARTITION/${FP_FILE#system/}" "$TARGET_FINGERPRINT_CONFIG_SENSOR" || \
+                    LOGW "Side fingerprint sensor: /$FP_PARTITION/$FP_FILE is not fully switched"
+            done
+
+            # The source only has empty placeholders for the enrollment clips of a side sensor
+            FP_APK="$FW_DIR/$(cut -d "/" -f 1 -s <<< "$TARGET_FIRMWARE")_$(cut -d "/" -f 2 -s <<< "$TARGET_FIRMWARE")/system/${FP_FILE}"
+            FP_RAW="$APKTOOL_DIR/$FP_PARTITION/${FP_FILE#system/}/res/raw"
+            FP_TMP="$(mktemp -d)"
+            for f in "$SRC_DIR/prebuilts/samsung/b4qxxx/system/$FP_FILE" "$FP_APK"; do
+                [ -f "$f" ] || continue
+                rm -rf "$FP_TMP/res"
+                unzip -qo "$f" "res/raw/sec_fingerprint_*.mp4" -d "$FP_TMP" 2> /dev/null || true
+                for c in "v_01" "v_02" "h_01" "h_02"; do
+                    if [ -f "$FP_RAW/sec_fingerprint_$c.mp4" ] && [ "$(wc -c 2> /dev/null < "$FP_TMP/res/raw/sec_fingerprint_$c.mp4")" -gt 4096 ] 2> /dev/null; then
+                        LOG "- Using sec_fingerprint_$c.mp4 from ${f//$SRC_DIR\//}"
+                        cp "$FP_TMP/res/raw/sec_fingerprint_$c.mp4" "$FP_RAW/sec_fingerprint_$c.mp4"
+                    fi
+                done
+            done
+            rm -rf "$FP_TMP"
+            unset f c FP_PART FP_PARTITION FP_FILE FP_APK FP_RAW FP_TMP
+            SOURCE_FINGERPRINT_CONFIG_SENSOR="$TARGET_FINGERPRINT_CONFIG_SENSOR"
         else
             # TODO handle this condition
             LOG_MISSING_PATCHES "SOURCE_FINGERPRINT_CONFIG_SENSOR" "TARGET_FINGERPRINT_CONFIG_SENSOR"
