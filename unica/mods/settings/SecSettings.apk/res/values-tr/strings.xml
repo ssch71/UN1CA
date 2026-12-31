@@ -56,6 +56,4 @@
     <string name="unica_updates_title">UN1CA Güncellemeleri</string>
     <string name="unica_vulkan_summary">Stabil değildir ve sorunlara sebep olabilir!</string>
     <string name="unica_vulkan_title">Vulkan işleyicisini etkinleştir</string>
-    <string name="unica_now_nudge_experimental_title">Now Nudge ve önerilen yanıtlar</string>
-    <string name="unica_now_nudge_experimental_summary">Now Nudge ile önerilen yanıtları birlikte açar veya kapatır. Samsung hesabı olmadan ve daha fazla uygulamada çalışır. Yalnızca önerilen yanıtları kapatmak için Samsung Klavye ayarlarını kullanın.</string>
 </resources>

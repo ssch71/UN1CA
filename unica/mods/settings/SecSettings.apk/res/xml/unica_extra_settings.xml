@@ -16,8 +16,6 @@
     <SecDropDownPreference android:title="@string/unica_mock_location_app_title" android:key="unica_mock_location_app" android:summary="%s" settings:controller="io.mesalabs.unica.settings.extra.MockLocationAppPreferenceController" />
     <SeslPreferenceCaption android:title="@string/unica_mock_location_summary" android:key="unica_mock_location_caption" />
     <SecPreferenceCategory android:key="unica_dash_adv_ai" android:title="@string/unica_dash_cat_ai" />
-    <SecSwitchPreference android:title="@string/unica_now_nudge_experimental_title" android:key="unica_now_nudge_experimental" settings:controller="io.mesalabs.unica.settings.extra.NowNudgeExperimentalPreferenceController" />
-    <SeslPreferenceCaption android:title="@string/unica_now_nudge_experimental_summary" android:key="unica_now_nudge_caption" />
     <Preference android:title="@string/unica_dash_ai_backend_title" android:key="unica_ai_backend" android:summary="@string/unica_dash_ai_backend_summary">
         <intent android:action="android.intent.action.MAIN" android:targetPackage="io.mesalabs.rezoss.qwen" android:targetClass="io.mesalabs.rezoss.qwen.SettingsActivity" />
     </Preference>

@@ -264,7 +264,7 @@ SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSugges
     'true' \
     > /dev/null
 APPLY_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
-    "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0035-Let-the-master-switch-turn-Now-Nudge-off.patch"
+    "$MODPATH/smartsuggestions/SamsungSmartSuggestions.apk/0035-Let-the-Now-nudge-switch-turn-nudges-off.patch"
 SMALI_PATCH "system" "system/priv-app/SamsungSmartSuggestions/SamsungSmartSuggestions.apk" \
     "smali_classes15/com/samsung/android/smartsuggestions/service/autofill/AutofillNudgeProvider.smali" "return" \
     'checkAutofillSupported()Z' \

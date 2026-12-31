@@ -56,6 +56,4 @@
     <string name="unica_updates_title">Pembaruan UN1CA</string>
     <string name="unica_vulkan_summary">Ini tidak stabil dan mungkin menyebabkan masalah!</string>
     <string name="unica_vulkan_title">Aktifkan perender Vulkan</string>
-    <string name="unica_now_nudge_experimental_title">Now Nudge dan saran balasan</string>
-    <string name="unica_now_nudge_experimental_summary">Mengaktifkan atau menonaktifkan Now Nudge dan saran balasan secara bersamaan. Berfungsi tanpa akun Samsung dan di lebih banyak aplikasi. Untuk menonaktifkan saran balasan saja, gunakan pengaturan Keyboard Samsung.</string>
 </resources>

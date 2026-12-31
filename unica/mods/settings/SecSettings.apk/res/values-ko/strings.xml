@@ -42,8 +42,6 @@
     <string name="unica_games_spoof_title">게임에서 더 높은 FPS를 잠금 해제</string>
     <string name="unica_gphotos_title">Google 포토 무제한 저장 공간</string>
     <string name="unica_noti_ai_json_title">NotiAI JSON 활성화 (재부팅 필요)</string>
-    <string name="unica_now_nudge_experimental_title">Now Nudge 및 답장 추천</string>
-    <string name="unica_now_nudge_experimental_summary">Now Nudge와 답장 추천을 한 번에 켜거나 끕니다. 삼성 계정이 없어도 되고 더 많은 앱에서 동작합니다. 답장 추천만 끄려면 삼성 키보드 설정에서 끄세요.</string>
     <string name="unica_scpm_allowlist_title">SCPM 허용 목록 (재부팅 필요)</string>
     <string name="unica_scpm_allowlist_summary">오디오 지우개, 알림 AI, 스마트 제안용 로컬 허용 목록입니다.</string>
     <string name="unica_scpm_allowlist_select_title">앱 선택</string>

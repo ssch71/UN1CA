@@ -1,6 +1,6 @@
 #!/system/bin/sh
 
-STATE_KEY="unica_now_nudge_experimental"
+OLD_KEY="unica_now_nudge_experimental"
 LOG_FILE="/data/system/unica_now_nudge_defaults.log"
 SMARTSUGGESTIONS_PREF_FILE="/data/user/0/com.samsung.android.smartsuggestions/shared_prefs/com.samsung.android.smartsuggestions_preferences.xml"
 
@@ -46,17 +46,18 @@ set_appop() {
     fi
 }
 
-STATE="$(settings get system "$STATE_KEY" 2>/dev/null)"
-case "$STATE" in
+# The old switch in UN1CA Settings is gone: Samsung's "Now nudge" and "Suggested
+# replies" switches cover it. Carry an off over to both, once.
+case "$(settings get system "$OLD_KEY" 2>/dev/null)" in
     0|false|FALSE)
-        settings put global "$STATE_KEY" 0 >/dev/null 2>&1
-        log_msg "skip: $STATE_KEY explicitly disabled"
-        exit 0
+        settings put global now_nudge_setting 0 >/dev/null 2>&1
+        settings put global suggestion_responses 0 >/dev/null 2>&1
+        log_msg "moved $OLD_KEY=0 to Samsung's switches"
         ;;
 esac
+settings delete system "$OLD_KEY" >/dev/null 2>&1
+settings delete global "$OLD_KEY" >/dev/null 2>&1
 
-settings put system "$STATE_KEY" 1 >/dev/null 2>&1
-settings put global "$STATE_KEY" 1 >/dev/null 2>&1
 settings put global sss_enabled 1 >/dev/null 2>&1
 # Samsung's own "Now nudge" switch: keep an explicit off across reboots
 [ "$(settings get global now_nudge_setting 2>/dev/null)" = "0" ] || \

@@ -56,6 +56,4 @@
     <string name="unica_updates_title">UN1CA Updates</string>
     <string name="unica_vulkan_summary">Das ist instabil und könnte Probleme verursachen!</string>
     <string name="unica_vulkan_title">Vulkan-Renderer aktivieren</string>
-    <string name="unica_now_nudge_experimental_title">Now Nudge und Antwortvorschläge</string>
-    <string name="unica_now_nudge_experimental_summary">Schaltet Now Nudge und Antwortvorschläge gemeinsam ein oder aus. Funktioniert ohne Samsung Account und in mehr Apps. Um nur die Antwortvorschläge auszuschalten, verwende die Einstellungen der Samsung-Tastatur.</string>
 </resources>

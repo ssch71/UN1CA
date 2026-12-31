@@ -52,7 +52,6 @@ public final class QuickTogglesController extends DashController implements Life
         {"mock_location", "io.mesalabs.unica.settings.extra.MockLocationPreferenceController", "unica_mock_location", "unica_dash_toggle_mock_location", "ic_unica_dash_location"},
         {"store_spoof", "io.mesalabs.unica.settings.extra.GalaxyStoreSpoofPreferenceController", "unica_galaxy_store_spoof", "unica_dash_toggle_store_spoof", "ic_unica_dash_store"},
         {"gphotos", "io.mesalabs.unica.settings.extra.GooglePhotosPreferenceController", "unica_gphotos", "unica_dash_toggle_gphotos", "ic_unica_dash_photo"},
-        {"now_nudge", "io.mesalabs.unica.settings.extra.NowNudgeExperimentalPreferenceController", "unica_now_nudge_experimental", "unica_dash_toggle_now_nudge", "ic_unica_dash_spark"},
     };
 
     private final Map<String, Object> controllers = new HashMap<>();

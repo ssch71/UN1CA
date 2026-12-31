@@ -56,6 +56,4 @@
     <string name="unica_updates_title">تحديثات UN1CA</string>
     <string name="unica_vulkan_summary">هذا غير مستقر وقد يسبب مشاكل!</string>
     <string name="unica_vulkan_title">تمكين مُصيِّر Vulkan</string>
-    <string name="unica_now_nudge_experimental_title">Now Nudge والردود المقترحة</string>
-    <string name="unica_now_nudge_experimental_summary">تشغيل Now Nudge والردود المقترحة أو إيقافهما معًا. تعمل الميزة دون حساب Samsung وفي تطبيقات أكثر. لإيقاف الردود المقترحة فقط، استخدم إعدادات لوحة مفاتيح Samsung.</string>
 </resources>

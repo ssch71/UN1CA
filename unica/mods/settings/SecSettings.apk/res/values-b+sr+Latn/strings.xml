@@ -56,6 +56,4 @@
     <string name="unica_updates_title">UN1CA Ažuriranje</string>
     <string name="unica_vulkan_summary">Ovo je nestabilno i može da izazove probleme!</string>
     <string name="unica_vulkan_title">Omogući Vulkan renderer</string>
-    <string name="unica_now_nudge_experimental_title">Now Nudge i predloženi odgovori</string>
-    <string name="unica_now_nudge_experimental_summary">Zajedno uključuje ili isključuje Now Nudge i predložene odgovore. Radi bez Samsung naloga i u više aplikacija. Da biste isključili samo predložene odgovore, koristite podešavanja Samsung tastature.</string>
 </resources>

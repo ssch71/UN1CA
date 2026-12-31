@@ -3,9 +3,8 @@ Subject: [PATCH] Respect the Now Nudge and Suggested replies switches
 
 The in-app and notification reply routes added by 0026 only looked at Samsung's
 Now Nudge settings, so replies were still generated with the keyboard's
-"Suggested replies" switch off. Stop them where they start, for that switch and
-for the master switch in UN1CA Settings. Samsung's own "Now nudge" switch only
-covers nudges, so replies no longer look at it.
+"Suggested replies" switch off. Stop them where they start. The "Now nudge"
+switch only covers nudges, so replies no longer look at it.
 
 --- a/smali_classes18/io/mesalabs/rezoss/ai/InAppReplies.smali
 +++ b/smali_classes18/io/mesalabs/rezoss/ai/InAppReplies.smali
@@ -30,7 +29,7 @@ covers nudges, so replies no longer look at it.
      move-result-object p0
  
 -    const-string v0, "now_nudge_setting"
-+    const-string v0, "unica_now_nudge_experimental"
++    const-string v0, "suggestion_responses"
  
      invoke-static {p0, v0, v1}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
  
@@ -57,7 +56,7 @@ covers nudges, so replies no longer look at it.
      move-result-object p0
  
 -    const-string v0, "now_nudge_setting"
-+    const-string v0, "unica_now_nudge_experimental"
++    const-string v0, "suggestion_responses"
  
      invoke-static {p0, v0, v2}, Landroid/provider/Settings$Global;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
  
@@ -78,15 +77,13 @@ covers nudges, so replies no longer look at it.
      invoke-static {p0, p1, v2}, Lio/mesalabs/rezoss/ai/QwenClient;->request(Landroid/content/Context;Ljava/lang/String;I)Ljava/lang/String;
 --- /dev/null
 +++ b/smali_classes18/io/mesalabs/rezoss/ai/NudgeSwitch.smali
-@@ -0,0 +1,102 @@
+@@ -0,0 +1,71 @@
 +.class public final Lio/mesalabs/rezoss/ai/NudgeSwitch;
 +.super Ljava/lang/Object;
 +
-+# unica_now_nudge_experimental: the master switch in UN1CA Settings, mirrored to
-+#   Global by its controller and by now_nudge_defaults.sh.
 +# now_nudge_setting: Samsung's "Now nudge" switch. Nudges only.
 +# suggestion_responses: Samsung Keyboard's "Suggested replies" switch. Replies only.
-+# All default to on; only an explicit 0 is off.
++# Both default to on; only an explicit 0 is off.
 +.method private static off(Landroid/content/Context;Ljava/lang/String;)Z
 +    .registers 4
 +
@@ -119,15 +116,7 @@ covers nudges, so replies no longer look at it.
 +.end method
 +
 +.method public static on(Landroid/content/Context;)Z
-+    .registers 3
-+
-+    const-string v0, "unica_now_nudge_experimental"
-+
-+    invoke-static {p0, v0}, Lio/mesalabs/rezoss/ai/NudgeSwitch;->off(Landroid/content/Context;Ljava/lang/String;)Z
-+
-+    move-result v0
-+
-+    if-nez v0, :cond_0
++    .registers 2
 +
 +    const-string v0, "now_nudge_setting"
 +
@@ -135,14 +124,7 @@ covers nudges, so replies no longer look at it.
 +
 +    move-result v0
 +
-+    if-nez v0, :cond_0
-+
-+    const/4 v0, 0x1
-+
-+    return v0
-+
-+    :cond_0
-+    const/4 v0, 0x0
++    xor-int/lit8 v0, v0, 0x1
 +
 +    return v0
 +.end method
@@ -150,34 +132,20 @@ covers nudges, so replies no longer look at it.
 +.method public static repliesOff(Landroid/content/Context;)Z
 +    .registers 3
 +
-+    const-string v0, "unica_now_nudge_experimental"
-+
-+    invoke-static {p0, v0}, Lio/mesalabs/rezoss/ai/NudgeSwitch;->off(Landroid/content/Context;Ljava/lang/String;)Z
-+
-+    move-result v0
-+
-+    if-nez v0, :cond_0
-+
 +    const-string v0, "suggestion_responses"
 +
 +    invoke-static {p0, v0}, Lio/mesalabs/rezoss/ai/NudgeSwitch;->off(Landroid/content/Context;Ljava/lang/String;)Z
 +
 +    move-result v0
 +
-+    if-nez v0, :cond_0
++    if-eqz v0, :cond_0
 +
-+    const/4 v0, 0x0
-+
-+    return v0
-+
-+    :cond_0
-+    const-string v0, "RezossQwen"
++    const-string p0, "RezossQwen"
 +
 +    const-string v1, "replies status=switched_off"
 +
-+    invoke-static {v0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
++    invoke-static {p0, v1}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
 +
-+    const/4 v0, 0x1
-+
++    :cond_0
 +    return v0
 +.end method

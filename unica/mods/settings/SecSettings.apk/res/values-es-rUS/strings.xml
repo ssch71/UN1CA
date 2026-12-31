@@ -56,6 +56,4 @@
     <string name="unica_updates_title">Actualizaciones de UN1CA</string>
     <string name="unica_vulkan_summary">¡Esto es inestable y puede causar errores!</string>
     <string name="unica_vulkan_title">Activar renderizador Vulkan</string>
-    <string name="unica_now_nudge_experimental_title">Now Nudge y respuestas sugeridas</string>
-    <string name="unica_now_nudge_experimental_summary">Activa o desactiva Now Nudge y las respuestas sugeridas al mismo tiempo. Funciona sin una cuenta Samsung y en más aplicaciones. Para desactivar solo las respuestas sugeridas, usa la configuración del Teclado Samsung.</string>
 </resources>

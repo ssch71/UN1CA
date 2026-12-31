@@ -3496,7 +3496,7 @@ diff --git a/smali_classes4/io/mesalabs/unica/dashboard/QuickTogglesController.s
 new file mode 100644
 --- /dev/null
 +++ b/smali_classes4/io/mesalabs/unica/dashboard/QuickTogglesController.smali
-@@ -0,0 +1,2212 @@
+@@ -0,0 +1,2198 @@
 +.class public final Lio/mesalabs/unica/dashboard/QuickTogglesController;
 +.super Lio/mesalabs/unica/dashboard/DashController;
 +.source "QuickTogglesController.java"
@@ -3547,7 +3547,7 @@ new file mode 100644
 +
 +# direct methods
 +.method static constructor <clinit>()V
-+    .registers 18
++    .registers 17
 +
 +    .line 34
 +    const-string v0, "content://com.llsl.viper4android.unica"
@@ -3727,21 +3727,7 @@ new file mode 100644
 +
 +    move-result-object v16
 +
-+    const-string v0, "unica_dash_toggle_now_nudge"
-+
-+    const-string v1, "ic_unica_dash_spark"
-+
-+    const-string v2, "now_nudge"
-+
-+    const-string v3, "io.mesalabs.unica.settings.extra.NowNudgeExperimentalPreferenceController"
-+
-+    const-string v4, "unica_now_nudge_experimental"
-+
-+    filled-new-array {v2, v3, v4, v0, v1}, [Ljava/lang/String;
-+
-+    move-result-object v17
-+
-+    filled-new-array/range {v5 .. v17}, [[Ljava/lang/String;
++    filled-new-array/range {v5 .. v16}, [[Ljava/lang/String;
 +
 +    move-result-object v0
 +
