@@ -196,15 +196,6 @@ elif part == "settings":
     invoke-interface {{{0}, v0}}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
 """, "search keys")
-    # "Improve accuracy" only repeats a normal scan, but it is hidden on everything launched before Android 16
-    path = load(base + "FingerprintSettings")
-    text = path.read_text(encoding="utf-8") if path else ""
-    new, count = re.subn(r"^    sget (v\d+), Landroid/os/Build\$VERSION;->DEVICE_INITIAL_SDK_INT:I$",
-                         r"    const/16 \1, 0x24", text, flags=re.M)
-    if count:
-        save(path, text, new, "improve accuracy")
-    elif "const/16 v0, 0x24" not in text:
-        missing.append("FingerprintSettings.improve accuracy")
     # Same options in the setup wizard, these are plain views
     cls = base + "SuwFingerprintUsefulFeature"
     path = load(cls)

@@ -1,0 +1,4 @@
+id=fingerprint-accuracy
+name=Improve fingerprint accuracy
+author=ssch71
+description=Shows the option to improve the accuracy of a registered fingerprint on devices launched before Android 16.
