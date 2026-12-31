@@ -25,6 +25,24 @@ LOG_STEP_IN "- Adding stock SoundBooster libs"
 LOG_STEP_OUT
 
 
+# Media is silent on the speaker through the 24-bit deep buffer output. Remove it
+# from every policy file, as not all targets load the base one (Tab S7). Keep
+# this above the separate app sound fix, which checks that the output is gone.
+LOG_STEP_IN "- Removing 24-bit deep_buffer output (fixes no media sound on speaker)"
+python3 - "$WORK_DIR/vendor/etc" <<'PY' || return 1
+import pathlib, re, sys
+port = re.compile(r'[ \t]*<mixPort\b[^>]*\bname="deep_buffer"[^>]*(?:(?<=/)>|(?<!/)>.*?</mixPort>)[ \t]*\r?\n?', re.S)
+for f in sorted(pathlib.Path(sys.argv[1]).rglob("audio_policy_configuration*.xml")):
+    old = f.read_bytes().decode()
+    new = port.sub("", old)
+    new = re.sub(r'(?<=sources=")[^"]*', lambda m: ",".join(
+        x for x in m[0].split(",") if x.strip() != "deep_buffer"), new)
+    print(f"  {f.name}: {'removed' if new != old else 'nothing to remove'}")
+    if new != old:
+        f.write_bytes(new.encode())
+PY
+LOG_STEP_OUT
+
 # Audio Eraser on playback (quick panel) is the VoiceBooster stage effect.
 # The source stage_policy.conf only puts it on the deep buffer (media) output,
 # which the SM8250 audio policy does not open: music plays on the primary
@@ -50,9 +68,8 @@ unset STAGE_POLICY
 # restart since AudioService restores the setting. Use mPrimaryOutput instead
 # of mDeepBufferOutput there. From GoRhanHee-World/UN1CA 56abd189f; the code is
 # the same in the S23 donor (S911NKSS8GZL2).
-AUDIO_POLICY="$WORK_DIR/vendor/etc/audio_policy_configuration_base.xml"
 AUDIO_POLICY_LIB="$WORK_DIR/system/system/lib64/libaudiopolicymanagerdefault.so"
-if [ -f "$AUDIO_POLICY" ] && [ -f "$AUDIO_POLICY_LIB" ] && ! grep -q "AUDIO_OUTPUT_FLAG_DEEP_BUFFER" "$AUDIO_POLICY"; then
+if [ -f "$AUDIO_POLICY_LIB" ]; then
     LOG_STEP_IN "- Fixing the separate app sound crash"
     # [ldr xN, [x20, #0x478]] -> [ldr xN, [x20, #0x68]]
     # The first three are in AudioPolicyManager::setMultiSoundEnabled(), the last one is in setLeakageProtectionEnabled()
@@ -77,4 +94,4 @@ if [ -f "$AUDIO_POLICY" ] && [ -f "$AUDIO_POLICY_LIB" ] && ! grep -q "AUDIO_OUTP
     fi
     LOG_STEP_OUT
 fi
-unset AUDIO_POLICY AUDIO_POLICY_LIB AUDIO_POLICY_PATCHES AUDIO_POLICY_HEX AUDIO_POLICY_FIT p
+unset AUDIO_POLICY_LIB AUDIO_POLICY_PATCHES AUDIO_POLICY_HEX AUDIO_POLICY_FIT p
