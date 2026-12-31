@@ -1,0 +1,203 @@
+From: ssch71 <ssch71@users.noreply.github.com>
+Subject: [PATCH] Deliver in-app replies the way Samsung does
+
+Replies went out as Now nudge items, three times each. The keyboard adds nudges
+to what is already on the toolbar, so old and repeated chips piled up, and each
+resend cut the animation short. Send Samsung's own sequence instead:
+PREPARE_SUGGESTED_REPLIES shows its loading chip and clears the old ones, and a
+single SUGGESTED_REPLIES turns that chip into the replies. Replies that a newer
+message has already overtaken are no longer shown first.
+
+--- a/smali_classes18/io/mesalabs/rezoss/ai/InAppReplies$3$1.smali
++++ b/smali_classes18/io/mesalabs/rezoss/ai/InAppReplies$3$1.smali
+@@ -159,6 +159,13 @@
+     # setter for: Lio/mesalabs/rezoss/ai/InAppReplies;->lastReplies:Ljava/util/ArrayList;
+     invoke-static {v0}, Lio/mesalabs/rezoss/ai/InAppReplies;->access$802(Ljava/util/ArrayList;)Ljava/util/ArrayList;
+ 
++    # a newer message is waiting: go straight to it instead of flashing these
++    invoke-static {}, Lio/mesalabs/rezoss/ai/InAppReplies;->access$500()Ljava/lang/String;
++
++    move-result-object v0
++
++    if-nez v0, :rezoss_next
++
+     iget-object v0, p0, Lio/mesalabs/rezoss/ai/InAppReplies$3$1;->this$0:Lio/mesalabs/rezoss/ai/InAppReplies$3;
+ 
+     iget-object v0, v0, Lio/mesalabs/rezoss/ai/InAppReplies$3;->val$app:Landroid/content/Context;
+@@ -235,6 +242,7 @@
+ 
+     invoke-static {v1, v0}, Landroid/util/Log;->i(Ljava/lang/String;Ljava/lang/String;)I
+ 
++    :rezoss_next
+     iget-object v0, p0, Lio/mesalabs/rezoss/ai/InAppReplies$3$1;->this$0:Lio/mesalabs/rezoss/ai/InAppReplies$3;
+ 
+     iget-object v0, v0, Lio/mesalabs/rezoss/ai/InAppReplies$3;->val$app:Landroid/content/Context;
+--- a/smali_classes18/io/mesalabs/rezoss/ai/InAppReplies.smali
++++ b/smali_classes18/io/mesalabs/rezoss/ai/InAppReplies.smali
+@@ -474,7 +474,7 @@
+ 
+     sget-boolean v0, Lio/mesalabs/rezoss/ai/InAppReplies;->hasReplies:Z
+ 
+-    if-nez v0, :cond_71
++    goto :cond_71
+ 
+     invoke-static {p0, p1, v4, v7}, Lio/mesalabs/rezoss/ai/InAppReplies;->send(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/util/ArrayList;)V
+ 
+@@ -522,7 +522,6 @@
+ 
+     move-result v1
+ 
+-    if-nez v1, :cond_9f
+ 
+     const/4 v1, 0x0
+ 
+@@ -908,7 +907,8 @@
+ .end method
+ 
+ .method private static rebroadcast(Landroid/content/Context;Ljava/lang/String;Ljava/util/ArrayList;)V
+-    .registers 13
++    .registers 4
++
+     .annotation system Ldalvik/annotation/Signature;
+         value = {
+             "(",
+@@ -920,96 +920,17 @@
+         }
+     .end annotation
+ 
+-    sget-wide v0, Lio/mesalabs/rezoss/ai/InAppReplies;->broadcastToken:J
+-
+-    const-wide/16 v2, 0x1
+-
+-    add-long v5, v0, v2
+-
+-    sput-wide v5, Lio/mesalabs/rezoss/ai/InAppReplies;->broadcastToken:J
+-
+-    const-string v0, "NOW_NUDGE"
++    const-string v0, "SUGGESTED_REPLIES"
+ 
+     invoke-static {p0, p1, v0, p2}, Lio/mesalabs/rezoss/ai/InAppReplies;->send(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/util/ArrayList;)V
+ 
+-    sget-object v0, Lio/mesalabs/rezoss/ai/InAppReplies;->MAIN:Landroid/os/Handler;
+-
+-    new-instance v4, Lio/mesalabs/rezoss/ai/InAppReplies$7;
+-
+-    move-object v7, p0
+-
+-    move-object v8, p1
+-
+-    move-object v9, p2
+-
+-    invoke-direct/range {v4 .. v9}, Lio/mesalabs/rezoss/ai/InAppReplies$7;-><init>(JLandroid/content/Context;Ljava/lang/String;Ljava/util/ArrayList;)V
+-
+-    const-wide/16 p0, 0x15e
+-
+-    invoke-virtual {v0, v4, p0, p1}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+-
+-    sget-object p0, Lio/mesalabs/rezoss/ai/InAppReplies;->MAIN:Landroid/os/Handler;
+-
+-    new-instance v4, Lio/mesalabs/rezoss/ai/InAppReplies$8;
+-
+-    invoke-direct/range {v4 .. v9}, Lio/mesalabs/rezoss/ai/InAppReplies$8;-><init>(JLandroid/content/Context;Ljava/lang/String;Ljava/util/ArrayList;)V
+-
+-    const-wide/16 p1, 0x4b0
+-
+-    invoke-virtual {p0, v4, p1, p2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+-
+     return-void
+ .end method
+ 
+ .method private static rebroadcastWaiting(Landroid/content/Context;Ljava/lang/String;)V
+-    .registers 9
+-
+-    new-instance v5, Ljava/util/ArrayList;
+-
+-    invoke-direct {v5}, Ljava/util/ArrayList;-><init>()V
+-
+-    const-string v0, "Generating reply, please wait..."
+-
+-    invoke-virtual {v5, v0}, Ljava/util/ArrayList;->add(Ljava/lang/Object;)Z
+-
+-    sget-wide v0, Lio/mesalabs/rezoss/ai/InAppReplies;->broadcastToken:J
+-
+-    const-wide/16 v2, 0x1
+-
+-    add-long v1, v0, v2
+-
+-    sput-wide v1, Lio/mesalabs/rezoss/ai/InAppReplies;->broadcastToken:J
+-
+-    const-string v0, "NOW_NUDGE"
+-
+-    const/4 v3, 0x1
+-
+-    invoke-static {p0, p1, v0, v5, v3}, Lio/mesalabs/rezoss/ai/InAppReplies;->send(Landroid/content/Context;Ljava/lang/String;Ljava/lang/String;Ljava/util/ArrayList;Z)V
+-
+-    sget-object v6, Lio/mesalabs/rezoss/ai/InAppReplies;->MAIN:Landroid/os/Handler;
+-
+-    new-instance v0, Lio/mesalabs/rezoss/ai/InAppReplies$0;
+-
+-    move-object v3, p0
+-
+-    move-object v4, p1
+-
+-    invoke-direct/range {v0 .. v5}, Lio/mesalabs/rezoss/ai/InAppReplies$0;-><init>(JLandroid/content/Context;Ljava/lang/String;Ljava/util/ArrayList;)V
+-
+-    const-wide/16 p0, 0x15e
+-
+-    invoke-virtual {v6, v0, p0, p1}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
+-
+-    sget-object p0, Lio/mesalabs/rezoss/ai/InAppReplies;->MAIN:Landroid/os/Handler;
+-
+-    new-instance v0, Lio/mesalabs/rezoss/ai/InAppReplies$6;
+-
+-    invoke-direct/range {v0 .. v5}, Lio/mesalabs/rezoss/ai/InAppReplies$6;-><init>(JLandroid/content/Context;Ljava/lang/String;Ljava/util/ArrayList;)V
+-
+-    const-wide/16 v1, 0x4b0
+-
+-    invoke-virtual {p0, v0, v1, v2}, Landroid/os/Handler;->postDelayed(Ljava/lang/Runnable;J)Z
++    .registers 2
+ 
++    # PREPARE_SUGGESTED_REPLIES already shows Samsung's loading chip
+     return-void
+ .end method
+ 
+@@ -1631,6 +1552,23 @@
+     :cond_55
+     if-eqz p3, :cond_95
+ 
++    # Samsung's replies are plain strings; only nudges are JSON
++    const-string p1, "SUGGESTED_REPLIES"
++
++    invoke-virtual {p2, p1}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result p1
++
++    if-eqz p1, :rezoss_nudge_items
++
++    const-string p1, "SUGGESTIONS"
++
++    invoke-virtual {v0, p1, p3}, Landroid/content/Intent;->putStringArrayListExtra(Ljava/lang/String;Ljava/util/ArrayList;)Landroid/content/Intent;
++
++    goto :cond_95
++
++    :rezoss_nudge_items
++
+     new-instance p1, Ljava/util/ArrayList;
+ 
+     invoke-direct {p1}, Ljava/util/ArrayList;-><init>()V
+@@ -1707,13 +1645,13 @@
+ 
+     if-eqz p1, :cond_a8
+ 
+-    const-string p1, "IS_REPLY_PREPARING"
++    const-string p1, "IS_NUDGE_PREPARING"
+ 
+     const/4 p2, 0x0
+ 
+     invoke-virtual {v0, p1, p2}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+ 
+-    const-string p1, "IS_NUDGE_PREPARING"
++    const-string p1, "IS_REPLY_PREPARING"
+ 
+     invoke-virtual {v0, p1, v1}, Landroid/content/Intent;->putExtra(Ljava/lang/String;Z)Landroid/content/Intent;
+ 
