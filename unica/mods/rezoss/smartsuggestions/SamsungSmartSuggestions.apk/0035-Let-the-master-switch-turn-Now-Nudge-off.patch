@@ -2,7 +2,7 @@ From: ssch71 <ssch71@users.noreply.github.com>
 Subject: [PATCH] Let the master switch turn Now Nudge off
 
 customize.sh makes both of these return true, so nudges kept coming with the
-switch in UN1CA Settings off. Ask that switch instead. Applies on top of the
+switch in UN1CA Settings off, or Samsung's own. Ask the switches instead. Applies on top of the
 "return true" edits.
 
 --- a/smali_classes15/com/samsung/android/smartsuggestions/service/screenintelligence/setting/NowNudgesSettingHelper.smali

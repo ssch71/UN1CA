@@ -58,7 +58,9 @@ esac
 settings put system "$STATE_KEY" 1 >/dev/null 2>&1
 settings put global "$STATE_KEY" 1 >/dev/null 2>&1
 settings put global sss_enabled 1 >/dev/null 2>&1
-settings put global now_nudge_setting 1 >/dev/null 2>&1
+# Samsung's own "Now nudge" switch: keep an explicit off across reboots
+[ "$(settings get global now_nudge_setting 2>/dev/null)" = "0" ] || \
+    settings put global now_nudge_setting 1 >/dev/null 2>&1
 settings put global now_nudge_enabled 1 >/dev/null 2>&1
 settings put global app_widget_brief_type 1 >/dev/null 2>&1
 settings put global brief_now_bar_need_to_unlock 0 >/dev/null 2>&1
