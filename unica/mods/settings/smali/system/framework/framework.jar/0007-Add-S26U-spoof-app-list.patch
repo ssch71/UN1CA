@@ -8,7 +8,7 @@ diff --git a/smali_classes7/io/mesalabs/unica/spoof/S26SpoofApps.smali b/smali_c
 new file mode 100644
 --- /dev/null
 +++ b/smali_classes7/io/mesalabs/unica/spoof/S26SpoofApps.smali
-@@ -0,0 +1,420 @@
+@@ -0,0 +1,428 @@
 +.class public final Lio/mesalabs/unica/spoof/S26SpoofApps;
 +.super Ljava/lang/Object;
 +.source "S26SpoofApps.java"
@@ -34,7 +34,7 @@ new file mode 100644
 +
 +# direct methods
 +.method static constructor <clinit>()V
-+    .registers 7
++    .registers 9
 +
 +    .line 25
 +    new-instance v0, Ljava/util/HashSet;
@@ -42,6 +42,10 @@ new file mode 100644
 +    const-string v5, "com.samsung.android.aicore"
 +
 +    const-string v6, "com.samsung.android.scloud"
++
++    const-string v7, "com.samsung.android.goodlock"
++
++    const-string v8, "com.samsung.android.bixby.agent"
 +
 +    const-string v1, "com.sec.android.app.samsungapps"
 +
@@ -51,7 +55,7 @@ new file mode 100644
 +
 +    const-string v4, "com.osp.app.signin"
 +
-+    filled-new-array/range {v1 .. v6}, [Ljava/lang/String;
++    filled-new-array/range {v1 .. v8}, [Ljava/lang/String;
 +
 +    move-result-object v1
 +
@@ -244,7 +248,9 @@ new file mode 100644
 +    :try_start_14
 +    const-string p0, "persist.sys.unica.galaxy_store_spoof"
 +
-+    invoke-static {p0, v0}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
++    const/4 v1, 0x1
++
++    invoke-static {p0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
 +
 +    move-result p0
 +    :try_end_1a
@@ -273,11 +279,13 @@ new file mode 100644
 +    :try_start_3
 +    const-string v0, "persist.sys.unica.galaxy_store_spoof"
 +
-+    const/4 v1, 0x0
++    const/4 v1, 0x1
 +
 +    invoke-static {v0, v1}, Landroid/os/SystemProperties;->getBoolean(Ljava/lang/String;Z)Z
 +
 +    move-result v0
++
++    const/4 v1, 0x0
 +
 +    if-nez v0, :cond_d
 +

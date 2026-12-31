@@ -18,8 +18,9 @@ public final class S26SpoofAppsTest {
     }
     public static void main(String[] args) throws Exception {
         // Storage
-        check(S26SpoofApps.parse(null).size() == 6, "missing key -> six defaults");
+        check(S26SpoofApps.parse(null).size() == 8, "missing key -> eight defaults");
         check(S26SpoofApps.parse(null).contains("com.osp.app.signin"), "Samsung Account is a default");
+        check(S26SpoofApps.parse(null).contains("com.samsung.android.bixby.agent"), "Bixby is a default");
         check(S26SpoofApps.parse("").isEmpty(), "empty value -> no apps");
         check(S26SpoofApps.parse("a.b\n../x\n\ncom.x").equals(new TreeSet<>(java.util.Arrays.asList("a.b", "com.x"))), "invalid names dropped");
         Set<String> s = new TreeSet<>(); s.add("z.z"); s.add("a.a"); s.add("bad name");

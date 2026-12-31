@@ -5,6 +5,7 @@ public final class SystemProperties {
     public static int reads;
     public static boolean getBoolean(String key, boolean def) {
         if (!"persist.sys.unica.galaxy_store_spoof".equals(key)) throw new AssertionError(key);
+        if (!def) throw new AssertionError("the switch must default to on");
         reads++;
         return enabled;
     }

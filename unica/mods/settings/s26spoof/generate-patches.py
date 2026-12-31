@@ -44,4 +44,4 @@ ui_files = sorted((ui / 'io/mesalabs/unica/spoof/ui').glob('*.smali'))
 write(here.parent / 'smali/system/framework/framework.jar/0007-Add-S26U-spoof-app-list.patch',
       header('Add per-user app list for the S26 Ultra spoof') + additions(fw_files, fw, 'smali_classes7'))
 write(here.parent / 'smali/system/priv-app/SecSettings/SecSettings.apk/0024-Add-S26U-spoof-app-selection.patch',
-      header('Add searchable S26 Ultra spoof app selection') + additions(ui_files, ui, 'smali_classes4'))
+      header('Add S26 Ultra spoof app selection') + additions(ui_files, ui, 'smali_classes4'))

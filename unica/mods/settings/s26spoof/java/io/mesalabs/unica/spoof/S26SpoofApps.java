@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Per-user app list for "Spoof Apps as S26 Ultra".
+ * Per-user app list for "Spoof Apps as S26 Ultra". The switch is on by default.
  *
  * The list is stored in Settings.Secure as newline-separated package names.
  * A missing key means the built-in defaults; an empty value means no apps.
@@ -28,7 +28,9 @@ public final class S26SpoofApps {
             "com.samsung.android.intellivoiceservice",
             "com.osp.app.signin",
             "com.samsung.android.aicore",
-            "com.samsung.android.scloud")));
+            "com.samsung.android.scloud",
+            "com.samsung.android.goodlock",
+            "com.samsung.android.bixby.agent")));
     /** -1 until this process resolved the saved list, then 0 or 1. */
     private static volatile int sTarget = -1;
 
@@ -69,7 +71,7 @@ public final class S26SpoofApps {
     public static void onAppInit(Context context) {
         if (context == null) return;
         try {
-            if (!SystemProperties.getBoolean(PROP, false)) return;
+            if (!SystemProperties.getBoolean(PROP, true)) return;
             String saved = Settings.Secure.getString(context.getContentResolver(), KEY);
             sTarget = parse(saved).contains(context.getPackageName()) ? 1 : 0;
         } catch (RuntimeException error) {
@@ -87,7 +89,7 @@ public final class S26SpoofApps {
         if (target == 0) return false;
         if (target < 0 && !DEFAULTS.contains(packageName)) return false;
         try {
-            return SystemProperties.getBoolean(PROP, false);
+            return SystemProperties.getBoolean(PROP, true);
         } catch (RuntimeException error) {
             return false;
         }

@@ -97,7 +97,7 @@
 
     const-string p0, "persist.sys.unica.galaxy_store_spoof"
 
-    const/4 v0, 0x0
+    const/4 v0, 0x1
 
     invoke-static {p0, v0}, Landroid/os/SemSystemProperties;->getBoolean(Ljava/lang/String;Z)Z
 
@@ -147,7 +147,7 @@
 
     iget-object p1, p0, Lcom/android/settingslib/core/AbstractPreferenceController;->mContext:Landroid/content/Context;
 
-    # Close every app in the S26 Ultra spoof list (S26SpoofAppsActivity) so it relaunches with the new state.
+    # Close every app in the S26 Ultra spoof list (S26SpoofSettingsFragment) so it relaunches with the new state.
     invoke-static {p1}, Lio/mesalabs/unica/spoof/ui/SpoofRestarter;->restartSelectedAsync(Landroid/content/Context;)V
 
     const/4 p0, 0x1
