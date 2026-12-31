@@ -56,4 +56,6 @@
     <string name="unica_updates_title">UN1CA 更新</string>
     <string name="unica_vulkan_summary">這不穩定，可能會出現問題！</string>
     <string name="unica_vulkan_title">啟用 Vulkan 算繪器</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge 與回覆建議</string>
+    <string name="unica_now_nudge_experimental_summary">同時開啟或關閉 Now Nudge 與回覆建議。無需三星帳號即可使用，並支援更多應用程式。如果只想關閉回覆建議，請使用三星鍵盤的設定。</string>
 </resources>

@@ -33,15 +33,15 @@
 
     const-string v0, "unica_now_nudge_experimental"
 
-    const/4 v1, 0x0
+    const/4 v1, 0x1
 
     invoke-static {p0, v0, v1}, Landroid/provider/Settings$System;->getInt(Landroid/content/ContentResolver;Ljava/lang/String;I)I
 
     move-result p0
 
-    if-eqz p0, :cond_0
+    if-nez p0, :cond_0
 
-    const/4 v1, 0x1
+    const/4 v1, 0x0
 
     :cond_0
     return v1
@@ -67,6 +67,10 @@
     const-string v0, "unica_now_nudge_experimental"
 
     invoke-static {p0, v0, p1}, Landroid/provider/Settings$System;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
+
+    # Smart Suggestions, Language Core and the reply bridge read this copy. Write
+    # it before the Samsung keys, whose observers check it.
+    invoke-static {p0, v0, p1}, Landroid/provider/Settings$Global;->putInt(Landroid/content/ContentResolver;Ljava/lang/String;I)Z
 
     if-eqz p1, :cond_disable
 

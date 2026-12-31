@@ -76,9 +76,13 @@ public final class NativeReplyBridge {
   }catch(Exception ignored){}
   return null;
  }
- /** Samsung Keyboard's "Suggested replies" switch; absent until it is first used. */
+ /** The master switch in UN1CA Settings and the keyboard's "Suggested replies" switch; absent means on. */
  private static boolean switchedOff(Context context){
-  try{return android.provider.Settings.Global.getInt(context.getContentResolver(),"suggestion_responses",1)==0;}
+  try{
+   for(String key:new String[]{"unica_now_nudge_experimental","suggestion_responses"})
+    if(android.provider.Settings.Global.getInt(context.getContentResolver(),key,1)==0)return true;
+   return false;
+  }
   catch(Exception e){return false;}
  }
  private static boolean throttled(Context context,Object param){

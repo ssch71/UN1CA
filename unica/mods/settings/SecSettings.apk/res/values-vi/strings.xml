@@ -56,4 +56,6 @@
     <string name="unica_updates_title">Cập nhật UN1CA</string>
     <string name="unica_vulkan_summary">Không ổn định và có thể gây ra vấn đề!</string>
     <string name="unica_vulkan_title">Bật trình kết xuất Vulkan</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge và gợi ý trả lời</string>
+    <string name="unica_now_nudge_experimental_summary">Bật hoặc tắt đồng thời Now Nudge và gợi ý trả lời. Hoạt động mà không cần tài khoản Samsung và trên nhiều ứng dụng hơn. Để chỉ tắt gợi ý trả lời, hãy dùng cài đặt Bàn phím Samsung.</string>
 </resources>

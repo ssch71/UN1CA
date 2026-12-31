@@ -56,4 +56,6 @@
     <string name="unica_updates_title">Обновления UN1CA</string>
     <string name="unica_vulkan_summary">Это нестабильно и может вызвать проблемы!</string>
     <string name="unica_vulkan_title">Включить рендерер Vulkan</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge и варианты ответов</string>
+    <string name="unica_now_nudge_experimental_summary">Одновременно включает или выключает Now Nudge и варианты ответов. Работает без аккаунта Samsung и в большем числе приложений. Чтобы выключить только варианты ответов, используйте настройки Клавиатуры Samsung.</string>
 </resources>

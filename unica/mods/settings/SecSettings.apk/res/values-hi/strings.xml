@@ -56,4 +56,6 @@
     <string name="unica_updates_title">UN1CA अपडेट</string>
     <string name="unica_vulkan_summary">यह अस्थिर है और इससे समस्याएं उत्पन्न हो सकती हैं!</string>
     <string name="unica_vulkan_title">वल्कन रेंडरर सक्षम करें</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge और सुझाए गए जवाब</string>
+    <string name="unica_now_nudge_experimental_summary">Now Nudge और सुझाए गए जवाबों को एक साथ चालू या बंद करता है। यह Samsung खाते के बिना और ज़्यादा ऐप्स में काम करता है। केवल सुझाए गए जवाब बंद करने के लिए Samsung कीबोर्ड की सेटिंग्स का उपयोग करें।</string>
 </resources>

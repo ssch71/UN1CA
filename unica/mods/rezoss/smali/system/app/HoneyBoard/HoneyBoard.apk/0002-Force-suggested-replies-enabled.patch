@@ -6,6 +6,10 @@ The switch defaults to on here (stock: off), so suggestion_responses stays 1
 for anyone who never touched it. An explicit off is kept: this used to write 1
 over it every time the Writing assist setting changed.
 
+Samsung also writes 0 whenever no Samsung account is signed in. Now that the
+switch is respected, that would turn replies off for everyone without one, so
+skip that rule. The child account rule stays.
+
 ---
 diff --git a/smali_classes2/tj/d.smali b/smali_classes2/tj/d.smali
 --- a/smali_classes2/tj/d.smali
@@ -21,3 +25,15 @@ diff --git a/smali_classes2/tj/d.smali b/smali_classes2/tj/d.smali
  
      move-result v0
  
+diff --git a/smali_classes3/w50/y0.smali b/smali_classes3/w50/y0.smali
+--- a/smali_classes3/w50/y0.smali
++++ b/smali_classes3/w50/y0.smali
+@@ -178,6 +178,8 @@
+ 
+     const-string v4, "[SuggestedReplies]"
+ 
++    if-eqz v3, :cond_1
++
+     if-nez v3, :cond_0
+ 
+     invoke-virtual {p0}, Lw50/a;->e()Llo/b;

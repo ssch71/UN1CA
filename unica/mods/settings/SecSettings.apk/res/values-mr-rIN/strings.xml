@@ -9,4 +9,6 @@
     <string name="unica_games_spoof_title">गेम्समध्ये उच्च FPS अनलॉक करा</string>
     <string name="unica_gphotos_title">Google Photos वर अमर्यादित स्टोरेज</string>
     <string name="unica_hma_summary">इतर स्थापित ॲप्स शोधण्यापासून (detecting) ॲप्सना प्रतिबंधित करा.</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge आणि सुचवलेली उत्तरे</string>
+    <string name="unica_now_nudge_experimental_summary">Now Nudge आणि सुचवलेली उत्तरे एकत्र चालू किंवा बंद करते. हे Samsung खात्याशिवाय आणि अधिक ॲप्समध्ये काम करते. फक्त सुचवलेली उत्तरे बंद करण्यासाठी Samsung कीबोर्डच्या सेटिंग्ज वापरा.</string>
 </resources>

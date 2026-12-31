@@ -56,4 +56,6 @@
     <string name="unica_updates_title">Оновлення UN1CA</string>
     <string name="unica_vulkan_summary">Це нестабільно і може спричинити проблеми!</string>
     <string name="unica_vulkan_title">Увімкнути рендерер Vulkan</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge і варіанти відповідей</string>
+    <string name="unica_now_nudge_experimental_summary">Одночасно вмикає або вимикає Now Nudge і варіанти відповідей. Працює без облікового запису Samsung і в більшій кількості програм. Щоб вимкнути лише варіанти відповідей, скористайтеся налаштуваннями Клавіатури Samsung.</string>
 </resources>

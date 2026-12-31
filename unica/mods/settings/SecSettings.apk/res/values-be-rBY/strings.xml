@@ -56,4 +56,6 @@
     <string name="unica_updates_title">Абнаўлення UN1CA</string>
     <string name="unica_vulkan_summary">Гэта нестабільнае і можа выклікаць праблемы!</string>
     <string name="unica_vulkan_title">Уключыць рэндэрар Vulkan</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge і прапанаваныя адказы</string>
+    <string name="unica_now_nudge_experimental_summary">Уключае або выключае Now Nudge і прапанаваныя адказы разам. Працуе без уліковага запісу Samsung і ў большай колькасці праграм. Каб выключыць толькі прапанаваныя адказы, скарыстайцеся наладамі клавіятуры Samsung.</string>
 </resources>

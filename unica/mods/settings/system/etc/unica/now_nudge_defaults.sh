@@ -49,12 +49,14 @@ set_appop() {
 STATE="$(settings get system "$STATE_KEY" 2>/dev/null)"
 case "$STATE" in
     0|false|FALSE)
+        settings put global "$STATE_KEY" 0 >/dev/null 2>&1
         log_msg "skip: $STATE_KEY explicitly disabled"
         exit 0
         ;;
 esac
 
 settings put system "$STATE_KEY" 1 >/dev/null 2>&1
+settings put global "$STATE_KEY" 1 >/dev/null 2>&1
 settings put global sss_enabled 1 >/dev/null 2>&1
 settings put global now_nudge_setting 1 >/dev/null 2>&1
 settings put global now_nudge_enabled 1 >/dev/null 2>&1

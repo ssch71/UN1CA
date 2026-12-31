@@ -43,8 +43,8 @@
     <string name="unica_games_spoof_title">Unlock higher FPS in games</string>
     <string name="unica_gphotos_title">Unlimited storage on Google Photos</string>
     <string name="unica_noti_ai_json_title">Enable NotiAI JSON (need reboot)</string>
-    <string name="unica_now_nudge_experimental_title">Now Nudge (experimental)</string>
-    <string name="unica_now_nudge_experimental_summary">Forces Now Nudge runtime settings and bypasses SmartSuggestions account/app gates. Disable if it causes issues.</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge and suggested replies</string>
+    <string name="unica_now_nudge_experimental_summary">Turns Now Nudge and suggested replies on or off together. Works without a Samsung account and in more apps. To turn off only suggested replies, use the Samsung Keyboard settings.</string>
     <string name="unica_scpm_allowlist_title">SCPM Allowlist (need to reboot)</string>
     <string name="unica_scpm_allowlist_summary">Local allowlists for Audio Eraser, Notification AI, and Smart Suggestions.</string>
     <string name="unica_scpm_allowlist_select_title">Select apps</string>

@@ -56,4 +56,6 @@
     <string name="unica_updates_title">به‌روزرسانی‌ها UN1CA</string>
     <string name="unica_vulkan_summary">این گزینه پایدار نیست و ممکن است باعث مشکل شود!</string>
     <string name="unica_vulkan_title">فعال کردن پردازش Vulkan</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge و پاسخ‌های پیشنهادی</string>
+    <string name="unica_now_nudge_experimental_summary">‏Now Nudge و پاسخ‌های پیشنهادی را با هم روشن یا خاموش می‌کند. بدون حساب Samsung و در برنامه‌های بیشتری کار می‌کند. برای خاموش کردن فقط پاسخ‌های پیشنهادی، از تنظیمات صفحه‌کلید Samsung استفاده کنید.</string>
 </resources>

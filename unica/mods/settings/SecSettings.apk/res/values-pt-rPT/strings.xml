@@ -35,4 +35,6 @@
     <string name="unica_spoof_settings_title">Definições de spoofing</string>
     <string name="unica_ui_settings_title">Definições da interface</string>
     <string name="unica_updates_title">Atualizações da UN1CA</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge e respostas sugeridas</string>
+    <string name="unica_now_nudge_experimental_summary">Ativa ou desativa em conjunto o Now Nudge e as respostas sugeridas. Funciona sem uma conta Samsung e em mais aplicações. Para desativar apenas as respostas sugeridas, utilize as definições do Teclado Samsung.</string>
 </resources>

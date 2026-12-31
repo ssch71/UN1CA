@@ -640,7 +640,7 @@ public final class PromptFit {
      * and every time the keyboard looks at a chat, so a busy group chat kept the
      * engine generating one n-best after another and the phone stuttered. Before
      * a reply request reaches the engine:
-     * - with the keyboard's "Suggested replies" switch off nothing runs at all;
+     * - with "Suggested replies" or the master switch off nothing runs at all;
      * - a notification reply is turned away while another reply runs (up to
      *   REPLY_BUSY_MS), for the same conversation within REPLY_SAME_MS, and
      *   until REPLY_GAP_MS after the last reply of the same app finished;
@@ -698,15 +698,19 @@ public final class PromptFit {
     }
 
     /**
-     * Samsung Keyboard writes its "Suggested replies" switch to
-     * Settings.Global suggestion_responses. Only an explicit 0 means off: the
-     * key does not exist until the switch is first used.
+     * Two switches in Settings.Global: suggestion_responses, written by Samsung
+     * Keyboard's "Suggested replies", and unica_now_nudge_experimental, the
+     * master switch in UN1CA Settings. Only an explicit 0 means off: the keys do
+     * not exist until something writes them.
      */
     static boolean repliesOff() {
         try {
             android.content.Context c = (android.content.Context) Class.forName("android.app.ActivityThread")
                     .getMethod("currentApplication").invoke(null);
-            return c != null && android.provider.Settings.Global.getInt(c.getContentResolver(), "suggestion_responses", 1) == 0;
+            if (c == null) return false;
+            for (String key : new String[] {"unica_now_nudge_experimental", "suggestion_responses"})
+                if (android.provider.Settings.Global.getInt(c.getContentResolver(), key, 1) == 0) return true;
+            return false;
         } catch (Throwable t) {
             return false;
         }

@@ -56,4 +56,6 @@
     <string name="unica_updates_title">UN1CA Frissítések</string>
     <string name="unica_vulkan_summary">Ez instabil és problémákat okozhat!</string>
     <string name="unica_vulkan_title">Vulkan renderer engedélyezése</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge és javasolt válaszok</string>
+    <string name="unica_now_nudge_experimental_summary">Együtt kapcsolja be vagy ki a Now Nudge funkciót és a javasolt válaszokat. Samsung-fiók nélkül és több alkalmazásban is működik. Ha csak a javasolt válaszokat szeretné kikapcsolni, használja a Samsung billentyűzet beállításait.</string>
 </resources>

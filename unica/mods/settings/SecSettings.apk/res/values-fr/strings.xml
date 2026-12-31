@@ -56,4 +56,6 @@
     <string name="unica_updates_title">Mises à jour UN1CA</string>
     <string name="unica_vulkan_summary">Ceci est instable et pourrait causer des problèmes !</string>
     <string name="unica_vulkan_title">Activer le moteur de rendu Vulkan</string>
+    <string name="unica_now_nudge_experimental_title">Now Nudge et réponses suggérées</string>
+    <string name="unica_now_nudge_experimental_summary">Active ou désactive ensemble Now Nudge et les réponses suggérées. Fonctionne sans compte Samsung et dans davantage d\'applications. Pour désactiver uniquement les réponses suggérées, utilisez les paramètres du Clavier Samsung.</string>
 </resources>
