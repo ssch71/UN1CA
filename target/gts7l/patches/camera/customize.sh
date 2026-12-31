@@ -3,15 +3,21 @@ MODEL=$(echo -n "$TARGET_FIRMWARE" | cut -d "/" -f 1)
 # shellcheck disable=SC2034
 REGION=$(echo -n "$TARGET_FIRMWARE" | cut -d "/" -f 2)
 
-if ! grep -q "Camera End" "$WORK_DIR/vendor/ueventd.rc"; then
-    echo -e "\n" >> "$WORK_DIR/vendor/ueventd.rc"
+# Android 17 only parses /vendor/etc/ueventd.rc, the sm8250 platform module
+# already moved the legacy /vendor/ueventd.rc there. Rules in the old file do
+# nothing: rear_flash stayed root:root and the flashlight did not turn on.
+_UEV="$WORK_DIR/vendor/etc/ueventd.rc"
+[ -f "$_UEV" ] || _UEV="$WORK_DIR/vendor/ueventd.rc"
+if ! grep -q "Camera End" "$_UEV"; then
+    echo -e "\n" >> "$_UEV"
     # $MODPATH, not a hardcoded target/gts7xlwifi path: this file is copied verbatim into every
     # device tree, so the literal made a new device read the T970 tree - or, once that tree is
     # gone, nothing at all. cat's failure would not stop the build, and the "Camera End" guard
     # above would then be satisfied by the bare newline, so the camera sysfs rules would be
     # missing and the build would still say it succeeded.
-    cat "$MODPATH/ueventd" >> "$WORK_DIR/vendor/ueventd.rc"
+    cat "$MODPATH/ueventd" >> "$_UEV"
 fi
+unset _UEV
 
 BLOBS_LIST="
 system/lib/libSemanticMap_v1.camera.samsung.so
