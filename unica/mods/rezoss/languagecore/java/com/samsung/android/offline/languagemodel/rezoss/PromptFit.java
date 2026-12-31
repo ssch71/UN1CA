@@ -577,8 +577,7 @@ public final class PromptFit {
 
     public static String fixRequest(String json) {
         if (json != null && json.indexOf(RECALL_TASK) >= 0) return recallRequest(json);
-        if (json != null && json.indexOf(REPLY_TASK) >= 0) return gateReply(replyRequest(json), true);
-        if (json != null && REPLY_TYPE.matcher(json).find()) return gateReply(json, false);
+        if (json != null && json.indexOf(REPLY_TASK) >= 0) return replyRequest(json);
         if (json == null || json.indexOf("action_point_summary") < 0) return json;
         String out = json.replaceAll("(\"type\"\\s*:\\s*\")action_point_summary\"", "$1summarize\"");
         if (out.equals(json)) return json;
@@ -641,26 +640,40 @@ public final class PromptFit {
      * and every time the keyboard looks at a chat, so a busy group chat kept the
      * engine generating one n-best after another and the phone stuttered. Before
      * a reply request reaches the engine:
-     * - one reply at a time: while one runs (up to REPLY_BUSY_MS), the next is
-     *   turned away, since its answer would be stale before it started anyway;
-     * - the same conversation again within REPLY_SAME_MS (keyboard: _KEY_MS) is
-     *   turned away;
-     * - notification replies (not the keyboard) wait REPLY_GAP_MS after the
-     *   last reply of the same app finished.
+     * - with the keyboard's "Suggested replies" switch off nothing runs at all;
+     * - a notification reply is turned away while another reply runs (up to
+     *   REPLY_BUSY_MS), for the same conversation within REPLY_SAME_MS, and
+     *   until REPLY_GAP_MS after the last reply of the same app finished;
+     * - the keyboard is someone waiting for chips, so it always runs. Turning it
+     *   away makes it drop the chips and ask again at once, several times a second.
      * A turned-away request becomes type "error", which the service answers at
      * once ("request is wrong") without running the model.
+     *
+     * OndevicePack parses every request twice, first on the binder thread to
+     * queue it and then on the worker to run it. Only the second one may take
+     * the slot (OndevicePack.inferenceModel calls gate), or each request finds
+     * its own first pass running and is refused.
      */
     static final java.util.regex.Pattern REPLY_TYPE =
             java.util.regex.Pattern.compile("\"type\"\\s*:\\s*\"(reply|reply_config)\"");
-    static final long REPLY_BUSY_MS = 15000, REPLY_SAME_MS = 30000, REPLY_SAME_KEY_MS = 3000, REPLY_GAP_MS = 10000;
+    static final long REPLY_BUSY_MS = 15000, REPLY_SAME_MS = 30000, REPLY_GAP_MS = 10000;
     private static long replyStart, replyLastAt;
-    private static boolean replyKeyboard;
     private static int replyLastKey;
     private static final java.util.Map<String, Long> REPLY_DONE = new java.util.HashMap<String, Long>();
 
-    static synchronized String gateReply(String json, boolean keyboard) {
-        if (json == null || !REPLY_TYPE.matcher(json).find()) return json;
-        if ("false".equals(prop("persist.rezoss.reply_gate"))) return json;
+    /** The raw request, or an "error" request when this reply must not run. */
+    public static String gate(String json) {
+        try {
+            if (json == null) return null;
+            boolean keyboard = json.indexOf(REPLY_TASK) >= 0;
+            if (!keyboard && !REPLY_TYPE.matcher(json).find()) return json;
+            return gateReply(json, keyboard, repliesOff());
+        } catch (Throwable t) {
+            return json;
+        }
+    }
+
+    static synchronized String gateReply(String json, boolean keyboard, boolean off) {
         long now = android.os.SystemClock.elapsedRealtime();
         String app = "?";
         java.util.regex.Matcher r = java.util.regex.Pattern.compile("\"requestedApp\"\\s*:\\s*\"([^\"]+)\"").matcher(json);
@@ -668,21 +681,35 @@ public final class PromptFit {
         int k = json.indexOf("\"content\"");
         int key = (app + (k < 0 ? json : json.substring(k))).hashCode();
         String why = null;
-        // the keyboard is someone waiting for chips: it only yields to another keyboard run
-        if (replyStart > 0 && now - replyStart < REPLY_BUSY_MS && (!keyboard || replyKeyboard))
-            why = "busy " + (now - replyStart) + " ms";
-        else if (key == replyLastKey && now - replyLastAt < (keyboard ? REPLY_SAME_KEY_MS : REPLY_SAME_MS)) why = "same conversation";
-        else if (!keyboard) {
+        if (off) why = "switched off";
+        else if (!keyboard && !"false".equals(prop("persist.rezoss.reply_gate"))) {
             Long done = REPLY_DONE.get(app);
-            if (done != null && now - done < REPLY_GAP_MS) why = "cooldown " + (now - done) + " ms";
+            if (replyStart > 0 && now - replyStart < REPLY_BUSY_MS) why = "busy " + (now - replyStart) + " ms";
+            else if (key == replyLastKey && now - replyLastAt < REPLY_SAME_MS) why = "same conversation";
+            else if (done != null && now - done < REPLY_GAP_MS) why = "cooldown " + (now - done) + " ms";
         }
         if (why != null) {
             android.util.Log.i("RezossPromptFit", "reply skipped (" + why + ") for " + app + (keyboard ? " keyboard" : ""));
             return "{\"type\":\"error\",\"content\":\"rezoss: reply skipped\"}";
         }
-        replyStart = now; replyKeyboard = keyboard; replyLastKey = key; replyLastAt = now;
+        replyStart = now; replyLastKey = key; replyLastAt = now;
         android.util.Log.i("RezossPromptFit", "reply run for " + app + (keyboard ? " keyboard" : ""));
         return json;
+    }
+
+    /**
+     * Samsung Keyboard writes its "Suggested replies" switch to
+     * Settings.Global suggestion_responses. Only an explicit 0 means off: the
+     * key does not exist until the switch is first used.
+     */
+    static boolean repliesOff() {
+        try {
+            android.content.Context c = (android.content.Context) Class.forName("android.app.ActivityThread")
+                    .getMethod("currentApplication").invoke(null);
+            return c != null && android.provider.Settings.Global.getInt(c.getContentResolver(), "suggestion_responses", 1) == 0;
+        } catch (Throwable t) {
+            return false;
+        }
     }
 
     static String prop(String name) {

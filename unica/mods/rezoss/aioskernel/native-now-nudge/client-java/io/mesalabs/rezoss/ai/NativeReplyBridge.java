@@ -76,8 +76,14 @@ public final class NativeReplyBridge {
   }catch(Exception ignored){}
   return null;
  }
+ /** Samsung Keyboard's "Suggested replies" switch; absent until it is first used. */
+ private static boolean switchedOff(Context context){
+  try{return android.provider.Settings.Global.getInt(context.getContentResolver(),"suggestion_responses",1)==0;}
+  catch(Exception e){return false;}
+ }
  private static boolean throttled(Context context,Object param){
   String reason=skipReason(context);
+  if(reason==null&&switchedOff(context))reason="switched_off";
   if(reason!=null){Log.i("RezossNudgeClient","Skipped reply request reason="+reason);return true;}
   String key=conversationKey(param);if(key==null)key="*";
   long now=android.os.SystemClock.elapsedRealtime();

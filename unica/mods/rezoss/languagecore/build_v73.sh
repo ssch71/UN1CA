@@ -469,6 +469,14 @@ glue = ('    move-object/from16 v0, p0\n\n'
         '    invoke-static {v0, v15, v13}, Lcom/samsung/android/offline/languagemodel/rezoss/PromptFit;'
         '->fit(Ljava/lang/Object;Ljava/lang/Object;Ljava/lang/Object;)V\n\n')
 s = s.replace(old, old.split('\n\n')[0] + '\n\n' + glue + old.split('\n\n')[1])
+# Reply limits and the "Suggested replies" switch (PromptFit.gate). Requests are
+# parsed twice; hook the worker's pass, which is the one that runs the model.
+m = '.method private final inferenceModel(Ljava/lang/String;Landroid/os/Bundle;[B)Ljava/lang/String;'
+i = s.index(m); e = s.index('.end method', i)
+old = '    invoke-virtual {v3, v0}, Lcom/samsung/android/offline/languagemodel/util/JsonUtil;->parseRequest('
+assert s.count(old, i, e) == 1, 'OndevicePack.inferenceModel: parseRequest not found'
+s = s[:i] + s[i:e].replace(old, '    invoke-static {v0}, Lcom/samsung/android/offline/languagemodel/rezoss/PromptFit;'
+    '->gate(Ljava/lang/String;)Ljava/lang/String;\n\n    move-result-object v0\n\n' + old) + s[e:]
 open(p, 'w').write(s)
 PY
 java -jar "$APKTOOL_JAR" b -o dex/rebuilt.apk dex/src > /dev/null
