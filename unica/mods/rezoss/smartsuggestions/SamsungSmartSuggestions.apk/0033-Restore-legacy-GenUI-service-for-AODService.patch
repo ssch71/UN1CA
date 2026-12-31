@@ -123,7 +123,7 @@ Author: ssch71
 +.end method
 --- a/smali_classes18/com/samsung/android/smartsuggestions/feature/aisuggestion/genui/service/UnicaGenUIBinder.smali
 +++ b/smali_classes18/com/samsung/android/smartsuggestions/feature/aisuggestion/genui/service/UnicaGenUIBinder.smali
-@@ -0,0 +1,254 @@
+@@ -0,0 +1,262 @@
 +.class public final Lcom/samsung/android/smartsuggestions/feature/aisuggestion/genui/service/UnicaGenUIBinder;
 +.super Landroid/os/Binder;
 +.source "UnicaGenUIBinder.smali"
@@ -231,9 +231,17 @@ Author: ssch71
 +
 +    invoke-virtual {v4, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
 +
-+    move-result v5
++    move-result v0
 +
-+    if-nez v5, :allow
++    if-nez v0, :allow
++
++    const-string v0, "com.samsung.android.app.clockpack"
++
++    invoke-virtual {v0, v5}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
++
++    move-result v0
++
++    if-nez v0, :allow
 +
 +    add-int/lit8 v3, v3, 0x1
 +
