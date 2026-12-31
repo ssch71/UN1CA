@@ -57,7 +57,8 @@ if [[ "$_OTA_KEY" == "ssch71_ota" ]]; then
     unset _OTA_URL _APK _DIR _CALL _CLASS _METHOD _SMALI
 fi
 
-grep -q "allow uncrypt userdata_block_device" "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil" || { echo; echo "(allow uncrypt userdata_block_device (blk_file (getattr)))"; } >> "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"
+# Match the whole rule: the stock policy already has another one for these two types, and it lacks getattr.
+grep -qF "(allow uncrypt userdata_block_device (blk_file (getattr)))" "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil" || { echo; echo "(allow uncrypt userdata_block_device (blk_file (getattr)))"; } >> "$WORK_DIR/system/system/etc/selinux/plat_sepolicy.cil"
 DECODE_APK "system" "system/priv-app/SecSettings/SecSettings.apk"
 _SETTINGS="$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk"
 
