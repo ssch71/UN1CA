@@ -621,9 +621,21 @@ if [[ "$SOURCE_FINGERPRINT_CONFIG_SENSOR" != "$TARGET_FINGERPRINT_CONFIG_SENSOR"
                     LOGW "Side fingerprint sensor: /$FP_PARTITION/$FP_FILE is not fully switched"
             done
 
-            # Same One UI version, made for a side sensor. Has the enrollment clips the source lacks
-            ADD_TO_WORK_DIR "b5qksx" "system" "system/priv-app/BiometricSetting/BiometricSetting.apk" 0 0 644 "u:object_r:system_file:s0" || return 1
-            unset f FP_PART FP_PARTITION FP_FILE
+            # Same One UI version, made for a side sensor. Has the enrollment clips the source lacks, but is made
+            # for a phone: keep the texts, sizes and orientation of the source
+            FP_FILE="system/priv-app/BiometricSetting/BiometricSetting.apk"
+            FP_DIR="$APKTOOL_DIR/system/${FP_FILE#system/}"
+            DECODE_APK "system" "$FP_FILE" || return 1
+            FP_TMP="$(mktemp -d)"
+            cp -a "$FP_DIR/res" "$FP_TMP/res" || return 1
+            rm -rf "$FP_DIR"
+            ADD_TO_WORK_DIR "b5qksx" "system" "$FP_FILE" 0 0 644 "u:object_r:system_file:s0" || return 1
+            DECODE_APK "system" "$FP_FILE" || return 1
+            python3 -I "$MODPATH/fingerprint/side_fp/side_from_optical.py" "biometricsetting" \
+                "$FP_DIR" "$TARGET_FINGERPRINT_CONFIG_SENSOR" "$FP_TMP/res" || \
+                LOGW "Side fingerprint sensor: /system/$FP_FILE is not fully switched"
+            rm -rf "$FP_TMP"
+            unset f FP_PART FP_PARTITION FP_FILE FP_DIR FP_TMP
             SOURCE_FINGERPRINT_CONFIG_SENSOR="$TARGET_FINGERPRINT_CONFIG_SENSOR"
         else
             # TODO handle this condition

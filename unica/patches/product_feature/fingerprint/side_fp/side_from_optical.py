@@ -5,20 +5,21 @@
 
 The smali patches in this folder are made for a source with an ultrasonic sensor and do not fit here. The code for
 side sensors is still in place in these files, the source only pins its own sensor type in a few flags. Set those.
-BiometricSetting is not handled here, it is taken from the Z Flip5 (prebuilts/samsung/b5qksx).
+BiometricSetting is taken from the Z Flip5 (prebuilts/samsung/b5qksx) and only gets what a tablet needs.
 
-side_from_optical.py <framework|services|systemui|settings> <decoded dir> <sensor string>
+side_from_optical.py <framework|services|systemui|settings|biometricsetting> <decoded dir> <sensor string>
 Prints what was changed. Exits with 1 when a flag the result depends on is missing.
 """
 import re
+import shutil
 import sys
 from pathlib import Path
 
 part, root, sensor = sys.argv[1], Path(sys.argv[2]), sys.argv[3]
 missing = []
 
-# Tab S7: the middle of the key is 300px (27.7 mm) from the top, see physical_power_button_center_screen_location_y
-POSITION = "20.2,15.0"
+# Tab S7: "distance from the top,length" of the key in mm, measured on a T870
+POSITION = "27.2,15.0"
 
 
 def load(cls):
@@ -195,6 +196,15 @@ elif part == "settings":
     invoke-interface {{{0}, v0}}, Ljava/util/List;->add(Ljava/lang/Object;)Z
 
 """, "search keys")
+    # "Improve accuracy" only repeats a normal scan, but it is hidden on everything launched before Android 16
+    path = load(base + "FingerprintSettings")
+    text = path.read_text(encoding="utf-8") if path else ""
+    new, count = re.subn(r"^    sget (v\d+), Landroid/os/Build\$VERSION;->DEVICE_INITIAL_SDK_INT:I$",
+                         r"    const/16 \1, 0x24", text, flags=re.M)
+    if count:
+        save(path, text, new, "improve accuracy")
+    elif "const/16 v0, 0x24" not in text:
+        missing.append("FingerprintSettings.improve accuracy")
     # Same options in the setup wizard, these are plain views
     cls = base + "SuwFingerprintUsefulFeature"
     path = load(cls)
@@ -225,6 +235,46 @@ elif part == "settings":
     # Enrolling was refused while the screen is shown on a TV, that is only about a sensor in the display
     returns("com/samsung/android/settings/security/SecurityUtils",
             "isDisableScreenForDisplayFingerprint(Landroid/content/Context;)Z", 0)
+elif part == "biometricsetting":
+    base = "com/samsung/android/biometrics/app/setting/face/"
+    # Texts, sizes and the orientation of the enrollment screens of the tablet. Both apps have the same resource names
+    res, tablet = Path(root, "res"), Path(sys.argv[4])
+    names = ("strings.xml", "dimens.xml", "integers.xml", "fractions.xml")
+    found = [f for f in sorted(tablet.glob("values*/*.xml")) if f.name in names]
+    if {"strings.xml", "dimens.xml", "integers.xml"} <= {f.name for f in found}:
+        for f in list(res.glob("values*/*.xml")):
+            if f.name in names:
+                f.unlink()
+        for f in found:
+            to = res / f.parent.name / f.name
+            to.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(f, to)
+        print("- BiometricSetting: %d resource files of the tablet" % len(found))
+    else:
+        missing.append("resources of the tablet")
+    # The face HAL of these devices sends the preview as frames, see UnicaFacePreview.smali
+    path = load(base + "FaceEnrollActivity$6")
+    text = path.read_text(encoding="utf-8") if path else ""
+    if ".super Landroid/hardware/face/FaceManager$EnrollmentCallback;" not in text \
+            or "FaceEnrollActivity;->mTextureView:Landroid/view/TextureView;" not in text:
+        missing.append("FaceEnrollActivity$6.preview")
+    elif "onImageProcessed" not in text:
+        shutil.copyfile(Path(__file__).with_name("UnicaFacePreview.smali"),
+                        path.with_name("UnicaFacePreview.smali"))
+        save(path, text, text.rstrip("\n") + """
+
+.method public final onImageProcessed([BIIIILandroid/os/Bundle;)V
+    .locals 1
+
+    iget-object v0, p0, L%sFaceEnrollActivity$6;->this$0:L%sFaceEnrollActivity;
+
+    iget-object v0, v0, L%sFaceEnrollActivity;->mTextureView:Landroid/view/TextureView;
+
+    invoke-static {v0, p2, p3, p4, p6}, L%sUnicaFacePreview;->onFrame(Landroid/view/TextureView;IIILandroid/os/Bundle;)V
+
+    return-void
+.end method
+""" % (base, base, base, base), "preview")
 else:
     sys.exit("unknown part " + part)
 

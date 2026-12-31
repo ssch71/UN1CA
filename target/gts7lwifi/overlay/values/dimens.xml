@@ -4,5 +4,5 @@
     <item type="dimen" name="config_screenBrightnessSettingDefaultFloat">0.49019608</item>
     <item type="dimen" name="config_screenBrightnessSettingMaximumFloat">1.0</item>
     <item type="dimen" name="config_screenBrightnessSettingMinimumFloat">0.007843138</item>
-    <dimen name="physical_power_button_center_screen_location_y">300.0px</dimen>
+    <dimen name="physical_power_button_center_screen_location_y">375.0px</dimen>
 </resources>
