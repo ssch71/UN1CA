@@ -176,3 +176,13 @@ if [[ "$TARGET_OS_SINGLE_SYSTEM_IMAGE" == "qssi" ]] && [[ "$TARGET_CODENAME" != 
     APPLY_PATCH "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" \
         "$MODPATH/qssi-patches/0001-Add-4032x1728-camera-resolution.patch" || return 1
 fi
+
+# The HAL of the Tab S7 counts the zoom of the ultra-wide from 1.0, the One UI 9
+# camera app expects 0.5. The buttons were one step off and the wide selfie angle
+# did nothing.
+if [[ "$TARGET_CODENAME" == "gts7"* ]]; then
+    LOG "- Fixing the zoom levels of SamsungCamera"
+    DECODE_APK "system" "system/priv-app/SamsungCamera/SamsungCamera.apk" || return 1
+    python3 -I "$MODPATH/wide_zoom.py" "$APKTOOL_DIR/system/priv-app/SamsungCamera/SamsungCamera.apk" \
+        || LOGW "SamsungCamera zoom fix does not fit this app, skipping it"
+fi
