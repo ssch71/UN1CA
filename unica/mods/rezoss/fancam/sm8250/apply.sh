@@ -10,7 +10,7 @@
 #   A16W8 DLC (fp16-safe virtual keypoints, 4D element-wise ops, no Split).
 # - libveframework: the analyzer decoder is created by name as a Codec2 software
 #   decoder, because the Android 11 OMX decoders hand MCA blank RGB frames.
-# - libauto-reframing: person boxes under 25% of the frame are not tracked.
+# - libauto-reframing: person boxes under 20% of the frame are not tracked.
 
 FC_DIR="$MODPATH/fancam/sm8250"
 

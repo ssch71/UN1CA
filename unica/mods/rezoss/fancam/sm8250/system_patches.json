@@ -60,17 +60,17 @@
  ],
  "libauto-reframing-arm64-v8a.so": {
   "sha256_in": "e8921a043f2050d69d11f906820a400054c835bebd0f743bff7a33405c42f835",
-  "sha256_out": "85f7b4dd6922c8d575037aadb9b4619c8123b6cddf4adef028495031c6c9bfc6",
+  "sha256_out": "d4790eb36efcb1cc030268a68f9017051b606a2367ff8a5057623e2d10faf06b",
   "patches": [
    {
     "off": 289112,
     "old": "48e19a5268b4",
-    "new": "0800805208d0"
+    "new": "a899995288c9"
    },
    {
     "off": 289824,
     "old": "48e19a5268b4",
-    "new": "0800805208d0"
+    "new": "a899995288c9"
    }
   ]
  }
