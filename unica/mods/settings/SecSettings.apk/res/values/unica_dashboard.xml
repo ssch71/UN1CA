@@ -4,7 +4,7 @@
     <string name="unica_dash_look_title">Look &amp; feel</string>
     <string name="unica_dash_look_summary">Dynamic Island, Quick Tiles, fonts, blur</string>
     <string name="unica_dash_sound_title">Sound</string>
-    <string name="unica_dash_sound_summary">ViPER4Android, speaker profile, PortROM audio</string>
+    <string name="unica_dash_sound_summary">Speaker profile, PortROM audio</string>
     <string name="unica_dash_battery_title">Battery &amp; performance</string>
     <string name="unica_dash_battery_summary">Battery Saving, power schedule, GPU, SDHMS</string>
     <string name="unica_dash_camera_title">Camera</string>

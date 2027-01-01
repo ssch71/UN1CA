@@ -3509,7 +3509,7 @@ new file mode 100644
 +# static fields
 +.field private static final CATALOG:[[Ljava/lang/String;
 +
-+.field private static final DEFAULT:Ljava/lang/String; = "blur,refresh,viper,games"
++.field private static final DEFAULT:Ljava/lang/String; = "blur,refresh,boot_sound,games"
 +
 +.field private static final PREF:Ljava/lang/String; = "quick_toggles"
 +
@@ -4762,7 +4762,7 @@ new file mode 100644
 +
 +    const-string v1, "quick_toggles"
 +
-+    const-string v2, "blur,refresh,viper,games"
++    const-string v2, "blur,refresh,boot_sound,games"
 +
 +    invoke-interface {v0, v1, v2}, Landroid/content/SharedPreferences;->getString(Ljava/lang/String;Ljava/lang/String;)Ljava/lang/String;
 +
@@ -5491,7 +5491,7 @@ new file mode 100644
 +    .line 136
 +    iget-object p1, p0, Lio/mesalabs/unica/dashboard/QuickTogglesController;->chosen:Ljava/util/List;
 +
-+    const-string p2, "blur,refresh,viper,games"
++    const-string p2, "blur,refresh,boot_sound,games"
 +
 +    const-string v0, ","
 +

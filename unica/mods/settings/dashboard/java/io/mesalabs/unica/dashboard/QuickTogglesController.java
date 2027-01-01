@@ -29,7 +29,7 @@ import java.util.Map;
 public final class QuickTogglesController extends DashController implements LifecycleObserver, OnStart {
     private static final String TAG = "UnicaDashboard";
     private static final String PREF = "quick_toggles";
-    private static final String DEFAULT = "blur,refresh,viper,games";
+    private static final String DEFAULT = "blur,refresh,boot_sound,games";
     private static final int SLOTS = 4;
     private static final Uri VIPER = Uri.parse("content://com.llsl.viper4android.unica");
 
