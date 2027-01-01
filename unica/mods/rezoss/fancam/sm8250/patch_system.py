@@ -10,10 +10,12 @@ spec_path, name, path = sys.argv[1:4]
 spec = json.load(open(spec_path))[name]
 data = bytearray(open(path, 'rb').read())
 digest = hashlib.sha256(data).hexdigest()
-if digest == spec['sha256_out']:
+specs = spec if isinstance(spec, list) else [spec]
+if digest in [s['sha256_out'] for s in specs]:
     print(f'{name}: already patched')
     sys.exit(0)
-if digest != spec['sha256_in']:
+spec = next((s for s in specs if s['sha256_in'] == digest), None)
+if spec is None:
     sys.exit(f'{name}: unexpected input {digest}')
 for p in spec['patches']:
     off, old, new = p['off'], bytes.fromhex(p['old']), bytes.fromhex(p['new'])

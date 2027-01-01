@@ -1863,6 +1863,12 @@ source "$MODPATH/feature-gate.sh" || return 1
 source "$MODPATH/genvideo/integrate.sh" || return 1
 source "$MODPATH/zoomenhancer/integrate.sh" || return 1
 source "$MODPATH/videoeditor95/integrate.sh" || return 1
+# videoeditor95 replaces libveframework after fancam/sm8250/apply.sh patched it, so patch the new one
+# as well. Without it My Fan Cam gets blank frames from the OMX decoder on SM8250.
+if [[ "$TARGET_PLATFORM" == "sm8250" ]]; then
+    EVAL "python3 \"$MODPATH/fancam/sm8250/patch_system.py\" \"$MODPATH/fancam/sm8250/system_patches.json\" \"libveframework.videoeditor.samsung.so\" \"$WORK_DIR/system/system/lib64/libveframework.videoeditor.samsung.so\"" \
+        || ABORT "Failed to patch the Video Editor 9.5 libveframework for My Fan Cam"
+fi
 source "$MODPATH/shorts/integrate.sh" || return 1
 # Gallery Scan menu: S26U 9.5 beta2 doc-scan stack + SM8550 ScannerFilter TFLite.
 source "$MODPATH/docscan/integrate.sh" || return 1
