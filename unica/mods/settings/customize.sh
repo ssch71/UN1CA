@@ -308,21 +308,6 @@ else
     DELETE_FROM_WORK_DIR "system" "system/etc/init/unica_movecert.rc"
 fi
 
-# dm3q-only GPU image editor and recovery backup policy. Other targets keep no
-# partition access or service; the shared Settings page reports unsupported.
-if [[ "$TARGET_CODENAME" == "dm3q" ]]; then
-    "$MODPATH/gpu/verify-firmware.sh" "$WORK_DIR/kernel/vendor_boot.img" \
-        "$WORK_DIR/vendor_dlkm/lib/modules/msm_kgsl.ko" || ABORT "GPU capability check failed; review the changed table/driver contract before shipping"
-    python3 "$MODPATH/gpu/install-policy.py" "$WORK_DIR" || ABORT "Failed to install GPU tuning service policy"
-else
-    DELETE_FROM_WORK_DIR "system" "system/bin/unica-gpu"
-    DELETE_FROM_WORK_DIR "system" "system/etc/init/unica_gpu.rc"
-    DELETE_FROM_WORK_DIR "system" "system/etc/unica/gpu"
-    # The KonaBess page only works with the dm3q backend above; hide its entry.
-    sed -i '/android:key="unica_gpu"/,/<\/\(io\.mesalabs\.unica\.settings\.preference\.IconPreference\|SecPreference\)>/d' \
-        "$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/res/xml/unica_battery_performance_settings.xml"
-fi
-
 # Troubleshooting is left out: Create problem report covers it.
 for f in bin/unica-troubleshooting etc/init/unica_troubleshooting.rc etc/unica/troubleshooting-{root-purposes.tsv,lsposed-purposes.json,lsposed-conflicts.json,registry-info.json}; do
     DELETE_FROM_WORK_DIR "system" "system/$f"

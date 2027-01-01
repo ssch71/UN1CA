@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:settings="http://schemas.android.com/apk/res-auto" android:title="@string/unica_battery_apps_title" settings:hierarchicalParentFragment="io.mesalabs.unica.battery.BatterySettingsFragment" settings:topLevelPreferenceKey="custom_mwgscg03_entry">
+    <androidx.preference.SecEditTextPreference android:title="@string/unica_battery_search_title" android:key="unica_battery_search" android:summary="@string/unica_battery_search_summary" android:persistent="false" />
+    <SecSwitchPreference android:title="@string/unica_battery_system_title" android:key="unica_battery_system" android:persistent="false" />
+    <SeslPreferenceCaption android:title="@string/unica_battery_apps_caption" android:key="unica_battery_apps_caption" />
+    <SecPreferenceCategory android:title="@string/unica_battery_cat_app_list" android:key="unica_battery_app_list" />
+</PreferenceScreen>

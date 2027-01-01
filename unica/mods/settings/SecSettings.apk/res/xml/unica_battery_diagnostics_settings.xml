@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:settings="http://schemas.android.com/apk/res-auto" android:title="@string/unica_battery_diagnostics_title" settings:hierarchicalParentFragment="io.mesalabs.unica.battery.BatterySettingsFragment" settings:topLevelPreferenceKey="custom_mwgscg03_entry">
+    <SecPreferenceCategory android:title="@string/unica_battery_cat_reports" android:key="unica_battery_reports" />
+    <SecPreferenceCategory android:title="@string/unica_battery_cat_capture" android:key="unica_battery_cat_capture" />
+    <SecPreference android:title="@string/unica_battery_capture_title" android:key="unica_battery_capture" android:summary="@string/unica_battery_capture_summary" android:persistent="false" />
+    <SecPreference android:title="@string/unica_battery_view_report_title" android:key="unica_battery_view_report" android:persistent="false" />
+    <SecPreference android:title="@string/unica_battery_export_report_title" android:key="unica_battery_export_report" android:persistent="false" />
+    <SecPreference android:title="@string/unica_battery_clear_title" android:key="unica_battery_clear" android:summary="@string/unica_battery_clear_summary" android:persistent="false" />
+    <SeslPreferenceCaption android:title="@string/unica_battery_diagnostics_caption" android:key="unica_battery_diagnostics_caption" />
+</PreferenceScreen>

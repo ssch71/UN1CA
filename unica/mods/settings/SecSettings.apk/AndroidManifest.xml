@@ -1,7 +1,6 @@
 /application>/i
         <activity android:name="io.mesalabs.unica.movecertificate.MoveCertificateActivity" android:exported="false" android:label="@string/unica_movecert_title"/>
-        <activity android:name="io.mesalabs.unica.gpu.GpuActivity" android:exported="false" android:configChanges="keyboardHidden|orientation|screenSize" android:label="@string/unica_gpu_title"/>
-        <activity android:name="io.mesalabs.unica.battery.BatteryActivity" android:exported="false" android:label="@string/unica_battery_title"/>
+        <activity android:name="io.mesalabs.unica.battery.BatteryActivity" android:exported="false" android:label="@string/unica_battery_title" android:excludeFromRecents="true" android:theme="@android:style/Theme.NoDisplay"/>
         <receiver android:name="io.mesalabs.unica.battery.BatteryBoot" android:exported="false">
             <intent-filter><action android:name="android.intent.action.BOOT_COMPLETED"/></intent-filter>
         </receiver>

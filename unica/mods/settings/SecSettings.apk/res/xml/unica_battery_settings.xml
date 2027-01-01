@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<PreferenceScreen xmlns:android="http://schemas.android.com/apk/res/android" xmlns:settings="http://schemas.android.com/apk/res-auto" android:title="@string/unica_battery_title" settings:hierarchicalParentFragment="io.mesalabs.unica.settings.design.BatteryPerformanceFragment" settings:topLevelPreferenceKey="custom_mwgscg03_entry">
+    <SecSwitchPreference android:title="@string/unica_battery_main_title" android:key="unica_battery_main" android:summary="@string/unica_battery_off_summary" android:persistent="false" />
+    <SecPreference android:title="@string/unica_battery_error_title" android:key="unica_battery_error" android:summary="@string/unica_battery_error_summary" android:persistent="false" />
+    <SeslPreferenceCaption android:title="@string/unica_battery_main_caption" android:key="unica_battery_main_caption" />
+    <SecPreferenceCategory android:title="@string/unica_battery_cat_apps" android:key="unica_battery_cat_apps" />
+    <SecPreference android:title="@string/unica_battery_apps_title" android:key="unica_battery_apps" android:summary="@string/unica_battery_apps_summary" android:persistent="false" android:fragment="io.mesalabs.unica.battery.BatteryAppsFragment$Monitored" />
+    <SecPreference android:title="@string/unica_battery_killApps_title" android:key="unica_battery_killApps" android:summary="@string/unica_battery_killApps_summary" android:persistent="false" android:fragment="io.mesalabs.unica.battery.BatteryAppsFragment$ForceStop" />
+    <SecPreference android:title="@string/unica_battery_disabledApps_title" android:key="unica_battery_disabledApps" android:summary="@string/unica_battery_disabledApps_summary" android:persistent="false" android:fragment="io.mesalabs.unica.battery.BatteryAppsFragment$Disabled" />
+    <SecPreferenceCategory android:title="@string/unica_battery_cat_rules" android:key="unica_battery_cat_rules" />
+    <SecDropDownPreference android:title="@string/unica_battery_delay_title" android:key="unica_battery_delay" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_recheck_title" android:key="unica_battery_recheck" android:summary="%s" android:persistent="false" />
+    <SecSwitchPreference android:title="@string/unica_battery_screenOffOnly_title" android:key="unica_battery_screenOffOnly" android:summary="@string/unica_battery_screenOffOnly_summary" android:persistent="false" />
+    <SecSwitchPreference android:title="@string/unica_battery_protectActivity_title" android:key="unica_battery_protectActivity" android:summary="@string/unica_battery_protectActivity_summary" android:persistent="false" />
+    <SecSwitchPreference android:title="@string/unica_battery_pauseCharging_title" android:key="unica_battery_pauseCharging" android:summary="@string/unica_battery_pauseCharging_summary" android:persistent="false" />
+    <SecPreferenceCategory android:title="@string/unica_battery_cat_controls" android:key="unica_battery_cat_controls" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_cpu_policy0" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_cpu_policy1" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_cpu_policy2" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_cpu_policy3" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_cpu_policy4" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_cpu_policy5" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_cpu_policy6" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_cpu_policy7" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_cpu_policy8" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_cpu_policy9" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_gpu" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_swappiness" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_window_animation" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_transition_animation" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_animator" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_timeout" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_wifi_scan" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_ble_scan" android:summary="%s" android:persistent="false" />
+    <SecDropDownPreference android:title="@string/unica_battery_unchanged" android:key="unica_battery_control_sync" android:summary="%s" android:persistent="false" />
+    <SeslPreferenceCaption android:title="@string/unica_battery_controls_caption" android:key="unica_battery_controls_caption" />
+    <SecPreferenceCategory android:title="@string/unica_battery_cat_manage" android:key="unica_battery_cat_manage" />
+    <SecPreference android:title="@string/unica_battery_export_title" android:key="unica_battery_export" android:summary="@string/unica_battery_export_summary" android:persistent="false" />
+    <SecPreference android:title="@string/unica_battery_import_title" android:key="unica_battery_import" android:summary="@string/unica_battery_import_summary" android:persistent="false" />
+    <SecPreference android:title="@string/unica_battery_diagnostics_title" android:key="unica_battery_diagnostics" android:summary="@string/unica_battery_diagnostics_summary" android:persistent="false" android:fragment="io.mesalabs.unica.battery.BatteryDiagnosticsFragment" />
+    <SecPreference android:title="@string/unica_battery_restore_title" android:key="unica_battery_restore" android:summary="@string/unica_battery_restore_summary" android:persistent="false" />
+    <com.samsung.android.settings.widget.SecInsetCategoryPreference />
+    <SecPreference android:title="AutoRestrict45" android:key="unica_battery_credit" android:summary="@string/unica_battery_credit_summary">
+        <intent android:action="android.intent.action.VIEW" android:data="https://t.me/Noslen004" />
+    </SecPreference>
+</PreferenceScreen>

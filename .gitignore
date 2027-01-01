@@ -150,7 +150,6 @@ security/ssch71_ota.pk8
 !/unica/mods/rezoss/qwen-llm/tests/**/
 /unica/mods/rezoss/scheduled-power-on/tests/**
 !/unica/mods/rezoss/scheduled-power-on/tests/**/
-/unica/mods/settings/battery/java/**
 !/unica/mods/settings/battery/java/**/
 /unica/mods/settings/battery/native/**
 !/unica/mods/settings/battery/native/**/
@@ -226,8 +225,6 @@ security/ssch71_ota.pk8
 /unica/mods/rezoss/wondertap/source/provenance.json
 /unica/mods/rezoss/wondertap/source/rebuild.sh
 /unica/mods/rezoss/wondertap/source/stock-vendor-exports.symvers
-/unica/mods/settings/battery/build.sh
-/unica/mods/settings/battery/generate-patch.py
 /unica/mods/settings/gpu/build.sh
 /unica/mods/settings/gpu/compatibility.txt
 /unica/mods/settings/gpu/generate-patch.py
