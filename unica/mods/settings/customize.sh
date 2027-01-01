@@ -60,6 +60,16 @@ if [ -f "$WORK_DIR/system/system/priv-app/SamsungCamera/SamsungCamera.apk" ]; th
     fi
 fi
 
+# Hook SoundAlive for the Audio Tweaks toggles. Its classes are obfuscated too.
+SOUNDALIVE_APK="system/priv-app/SoundAlive_C/SoundAlive_C.apk"
+if [ -f "$WORK_DIR/system/$SOUNDALIVE_APK" ]; then
+    DECODE_APK "system" "$SOUNDALIVE_APK" || return 1
+    if ! python3 "$MODPATH/sound/inject-soundalive.py" "$APKTOOL_DIR/$SOUNDALIVE_APK"; then
+        LOGW "Skipping SoundAlive toggles: SoundAlive layout not recognized"
+    fi
+fi
+unset SOUNDALIVE_APK
+
 # SoftwareUpdateUtils no longer exposes isOTAUpgradeAllowed(Context) on One UI 9.
 
 # Always show One UI minor version. The controller is not in the same dex on

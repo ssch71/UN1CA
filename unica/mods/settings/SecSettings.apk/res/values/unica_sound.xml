@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="unica_sound_eq_category">Equalizer and effects</string>
+    <string name="unica_sound_call_category">Calls</string>
+    <string name="unica_eq_open_title">Open equalizer</string>
+    <string name="unica_eq_open_summary">Go to the Samsung equalizer.</string>
+    <string name="unica_eq_low_band_title">Unlock low frequency bands</string>
+    <string name="unica_eq_low_band_summary">Adjust 63 and 125 Hz on the phone speaker. High levels can distort the sound.</string>
+    <string name="unica_concert_hall_title">Concert hall</string>
+    <string name="unica_concert_hall_summary">Adds reverb. Only works while Dolby Atmos is off.</string>
+    <string name="unica_uhq_level_title">UHQ upscaler levels</string>
+    <string name="unica_uhq_level_summary">Choose the upscaling mode in Sound quality and effects. May not work on every device.</string>
+    <string name="unica_bt_swb_title">Super wideband speech</string>
+    <string name="unica_bt_swb_summary">Shows the super wideband option for Galaxy Buds3 and later. Turn it off if calls have no sound.</string>
+    <string name="unica_anti_howling_title">Reduce howling in calls</string>
+    <string name="unica_anti_howling_summary">Adds the quick panel button. May not work on every device.</string>
+</resources>

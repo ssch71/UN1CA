@@ -1,0 +1,3 @@
+# Super wideband speech (HFP LC3) toggle in UN1CA Settings. Off keeps the stock value.
+on zygote-start && property:persist.sys.unica.bt_swb=true
+    setprop bluetooth.hfp.swb.supported true
