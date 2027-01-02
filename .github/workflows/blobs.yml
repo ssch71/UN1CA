@@ -48,6 +48,32 @@ jobs:
           - module: "Galaxy S21 FE 5G (Exynos) (r9sxxx)"
             device: "r9sxxx"
             firmware: "SM-G990E/THL/355798871234563"
+          # Signed vendor firmware for platform/sm8550/patches/variants
+          - module: "Galaxy S23 (SM-S911B)"
+            device: "SM-S911B"
+            firmware: "SM-S911B/EUX/352404911234563"
+          - module: "Galaxy S23 Hong Kong (SM-S9110)"
+            device: "SM-S9110"
+            firmware: "SM-S9110/TGY/RFCW2198XNF"
+          - module: "Galaxy S23+ (SM-S916B)"
+            device: "SM-S916B"
+            firmware: "SM-S916B/EUX/356761461234566"
+          - module: "Galaxy S23+ Hong Kong (SM-S9160)"
+            device: "SM-S9160"
+            firmware: "SM-S9160/TGY/R5CW22FT58F"
+          - module: "Galaxy S23 Ultra (SM-S918B)"
+            device: "SM-S918B"
+            firmware: "SM-S918B/EUX/350196551234562"
+          - module: "Galaxy S23 Ultra Hong Kong (SM-S9180)"
+            device: "SM-S9180"
+            firmware: "SM-S9180/TGY/R5CW613B3ME"
+          - module: "Galaxy Z Fold5 (SM-F946B)"
+            device: "SM-F946B"
+            firmware: "SM-F946B/EUX/353227411097621"
+          # Needs the first 8 digits of an SM-F731B IMEI (TAC) to download from FUS
+          # - module: "Galaxy Z Flip5 (SM-F731B)"
+          #   device: "SM-F731B"
+          #   firmware: "SM-F731B/EUX/<TAC>"
 
     steps:
       - name: Checkout repo
