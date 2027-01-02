@@ -1848,7 +1848,7 @@ PY_CACHE
 # Kernel - local Edgar kernel and KernelSU-Next CI cache, with online updates
 # =============================================================================
 # The cached GKI 5.15 kernel/KSU bundle is only validated on dm3q upstream.
-if [[ "$TARGET_CODENAME" != "dm3q" ]]; then
+if [[ "$TARGET_CODENAME" != "dm3q" || -f "$MODPATH/ksu-next/disable" ]]; then
   LOG "- Skipping cached kernel/KSU replacement on $TARGET_CODENAME"
 elif ! _REZOSS_ARCHIVE_KERNEL; then
   ABORT "Failed to archive original boot.img and init_boot.img"
