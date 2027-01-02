@@ -318,6 +318,14 @@ else
     DELETE_FROM_WORK_DIR "system" "system/etc/init/unica_movecert.rc"
 fi
 
+# Super wideband speech needs an audio HAL that handles bt_lc3_swb. Without it
+# the DSP plays the LC3 frames as 8 kHz PCM and Buds calls are only noise.
+if ! find "$WORK_DIR/vendor/lib64" -name "*audio*.so" -exec grep -lq "bt_lc3_swb" {} + 2> /dev/null; then
+    LOG "- Hiding super wideband speech: not supported by the vendor audio HAL"
+    DELETE_FROM_WORK_DIR "system" "system/etc/init/unica_bt_swb.rc"
+    EVAL "sed -i '/android:key=\"unica_bt_swb\"/d' \"$APKTOOL_DIR/system/priv-app/SecSettings/SecSettings.apk/res/xml/unica_audio_tweaks_settings.xml\"" || return 1
+fi
+
 # Troubleshooting is left out: Create problem report covers it.
 for f in bin/unica-troubleshooting etc/init/unica_troubleshooting.rc etc/unica/troubleshooting-{root-purposes.tsv,lsposed-purposes.json,lsposed-conflicts.json,registry-info.json}; do
     DELETE_FROM_WORK_DIR "system" "system/$f"
