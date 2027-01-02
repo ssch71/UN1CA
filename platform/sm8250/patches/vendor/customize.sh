@@ -34,6 +34,11 @@ if [[ "$TARGET_CODENAME" == "x1q" || \
     LOG_STEP_IN "- Adding dm3qxxx light blobs"
     ADD_TO_WORK_DIR "dm3qxxx" "vendor" "bin/hw/vendor.samsung.hardware.light-service"
     ADD_TO_WORK_DIR "dm3qxxx" "vendor" "lib64/vendor.samsung.hardware.light-V1-ndk_platform.so"
+    # The One UI 9 binary links against the renamed "-ndk" AIDL libraries, this vendor only has "-ndk_platform"
+    for f in "android.hardware.light-V1-ndk" "vendor.samsung.hardware.light-V1-ndk"; do
+        EVAL "patchelf --replace-needed \"$f.so\" \"${f}_platform.so\" \"$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service\"" || return 1
+    done
+    unset f
     LOG_STEP_OUT
 fi
 

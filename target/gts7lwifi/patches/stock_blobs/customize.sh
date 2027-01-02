@@ -21,6 +21,11 @@ LOG_STEP_OUT
 LOG_STEP_IN "- Fixing brightness [Light HAL from DM3Q, as on the SM8250 phones]"
 ADD_TO_WORK_DIR "dm3qxxx" "vendor" "bin/hw/vendor.samsung.hardware.light-service"
 ADD_TO_WORK_DIR "dm3qxxx" "vendor" "lib64/vendor.samsung.hardware.light-V1-ndk_platform.so"
+# The One UI 9 binary links against the renamed "-ndk" AIDL libraries, this vendor only has "-ndk_platform"
+for f in "android.hardware.light-V1-ndk" "vendor.samsung.hardware.light-V1-ndk"; do
+    EVAL "patchelf --replace-needed \"$f.so\" \"${f}_platform.so\" \"$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service\"" || return 1
+done
+unset f
 LOG_STEP_OUT
 
 DELETE_FROM_WORK_DIR "system" "system/etc/permissions/com.sec.feature.cover.flip.xml"
