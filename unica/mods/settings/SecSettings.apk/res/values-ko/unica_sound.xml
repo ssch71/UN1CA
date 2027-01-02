@@ -5,7 +5,7 @@
     <string name="unica_eq_open_title">EQ 조절로 이동</string>
     <string name="unica_eq_open_summary">삼성 이퀄라이저를 엽니다.</string>
     <string name="unica_eq_low_band_title">저음역대 EQ 조절 활성화</string>
-    <string name="unica_eq_low_band_summary">내장 스피커에서도 63, 125Hz를 조절합니다. 많이 올리면 소리가 찢어질 수 있습니다.</string>
+    <string name="unica_eq_low_band_summary">내장 스피커에서도 63, 125Hz를 조절합니다. 스피커가 작아 차이가 크지 않으며, 많이 올리면 소리가 찢어질 수 있습니다.</string>
     <string name="unica_concert_hall_title">콘서트홀</string>
     <string name="unica_concert_hall_summary">소리에 울림을 더합니다. 돌비 애트모스가 꺼져 있을 때만 적용됩니다.</string>
     <string name="unica_uhq_level_title">UHQ 업스케일러 조절</string>
