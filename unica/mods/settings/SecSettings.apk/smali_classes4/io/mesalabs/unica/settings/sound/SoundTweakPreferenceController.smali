@@ -209,13 +209,7 @@
     return v2
 
     :cond_1
-    const-string v1, "unica_uhq_level"
-
-    invoke-virtual {v1, v0}, Ljava/lang/String;->equals(Ljava/lang/Object;)Z
-
-    move-result v1
-
-    if-eqz v1, :cond_3
+    goto :cond_3
 
     :goto_0
     iget-object v0, p0, Lio/mesalabs/unica/settings/sound/SoundTweakPreferenceController;->mRebootDialog:Landroidx/appcompat/app/AlertDialog;
