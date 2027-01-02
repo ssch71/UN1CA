@@ -282,7 +282,7 @@ public final class PromptFit {
      * message itself, so such output is not shown.
      */
     static final java.util.regex.Pattern ASKS = java.util.regex.Pattern.compile(
-            "[?？]|(나요|까요|가요|어때|는지|을까|ㄹ까|니|냐|래)[ㅋㅎㅠㅜ~.! ]*$|분[ㅋㅎㅠㅜ~.! ]*$|왜|언제|어디|누가|누구|뭐|뭘|무슨|어떻|어떤|얼마|몇|혹시|부탁|주세|주실|줘|주라");
+            "[?？]|(나요|까요|가요|어때|어떠세요|는지|(?<!니)까|니|냐|래)[ㅋㅎㅠㅜ~.! ]*$|분[ㅋㅎㅠㅜ~.! ]*$|왜|언제|어디|누가|누구|뭐|뭘|무슨|어떻|어떤|얼마|몇|혹시|부탁|주세|주실|줘|주라");
     static final java.util.regex.Pattern ASKED = java.util.regex.Pattern.compile(
             "묻|물었|물어|물으|궁금|찾았|부탁|요청|제안|달라|자고|냐고|는지|을지|할지|말지|확인|구했|구한|모집|추천");
 
@@ -298,6 +298,36 @@ public final class PromptFit {
                     || in.indexOf(c) < 0 && u != Character.UnicodeScript.HAN) return true;
         }
         return false;
+    }
+
+    /* {word in the summary, its root, the opposite}: saying one where only the other was said */
+    private static final java.util.regex.Pattern[][] OPPOSITE = opposites(
+            "살이? ?.{0,8}쪘", "쪘|쪄|찌|찐|찔", "빠졌|빠지|빠진|빠짐|줄었",
+            "올랐", "올랐|올라|오르|올린|올렸|인상", "내렸|내려|떨어|인하",
+            "내렸|떨어졌", "내렸|내려|내린|떨어|인하", "올랐|올라|오르|인상",
+            "늘었", "늘었|늘어|늘린", "줄었|줄어|줄인",
+            "줄었", "줄었|줄어|줄인|빠", "늘었|늘어|늘린|쪘",
+            "(아직|이걸|그걸|것을) 사는지", "사요|사나|살까|사도|사는", "팔아|파나|팔까|파는|팔려");
+
+    private static java.util.regex.Pattern[][] opposites(String... r) {
+        java.util.regex.Pattern[][] p = new java.util.regex.Pattern[r.length / 3][3];
+        for (int i = 0; i < r.length; i++) p[i / 3][i % 3] = java.util.regex.Pattern.compile(r[i]);
+        return p;
+    }
+
+    /**
+     * Mistakes seen when one person splits a thought over two messages: the
+     * opposite verb ("살 빠졌어" / "3키로" -> "3키로 쪘다"), an invitation
+     * nobody made ("302호로" -> "302호로 오라고"), and a correction read as a
+     * denial ("아니다 교환했어" -> "아니라고 했다").
+     */
+    static boolean turned(String out, String said, String lines) {
+        for (java.util.regex.Pattern[] p : OPPOSITE)
+            if (p[0].matcher(out).find() && !p[1].matcher(said).find() && p[2].matcher(said).find()) return true;
+        if (java.util.regex.Pattern.compile("(^|\\s)오라고").matcher(out).find()
+                && !java.util.regex.Pattern.compile("와|오[세라셔시면]|왔|올래|오렴|오도록|come", java.util.regex.Pattern.CASE_INSENSITIVE)
+                        .matcher(said).find()) return true;
+        return out.contains("아니라고 했") && java.util.regex.Pattern.compile("(?m)^(?:[^:\n]{1,40}: )?아니(다|야|,)?\\s+\\S").matcher(lines).find();
     }
 
     static boolean misread(String out, String lines) {
@@ -318,6 +348,7 @@ public final class PromptFit {
         boolean ko = out.matches("(?s).*[가-힣]{2}.*다[.!]?\\s*");   // the wording checks only know Korean
         if (ko && everyAsks && !ASKED.matcher(out).find()) return true;
         if (ko && !anyAsks && java.util.regex.Pattern.compile("물었|물으|묻").matcher(out).find()) return true;
+        if (ko && turned(out, said, lines)) return true;
         String digits = lines.replaceAll("(?<=\\d),(?=\\d)", "");
         java.util.regex.Matcher m = java.util.regex.Pattern.compile("\\d+").matcher(out.replaceAll("(?<=\\d),(?=\\d)", ""));
         while (m.find()) if (!digits.contains(m.group())) return true;
