@@ -70,10 +70,9 @@ jobs:
           - module: "Galaxy Z Fold5 (SM-F946B)"
             device: "SM-F946B"
             firmware: "SM-F946B/EUX/353227411097621"
-          # Needs the first 8 digits of an SM-F731B IMEI (TAC) to download from FUS
-          # - module: "Galaxy Z Flip5 (SM-F731B)"
-          #   device: "SM-F731B"
-          #   firmware: "SM-F731B/EUX/<TAC>"
+          - module: "Galaxy Z Flip5 (SM-F731B)"
+            device: "SM-F731B"
+            firmware: "SM-F731B/EUX/351798162201424"
 
     steps:
       - name: Checkout repo
