@@ -53,6 +53,7 @@ on early-boot
     chmod 660 /sys/class/timed_output/vibrator/haptic_intensities
     chmod 660 /sys/class/timed_output/vibrator/fifo
     chmod 660 /sys/class/timed_output/vibrator/hybrid_haptic_engine
+    chmod 220 /sys/class/timed_output/vibrator/use_sep_index
 
     chmod 660 /sys/class/leds/vibrator/intensity
     chmod 660 /sys/class/leds/vibrator/force_touch_intensity
@@ -70,6 +71,8 @@ on early-boot
     chmod 660 /sys/class/leds/vibrator/haptic_intensities
     chmod 660 /sys/class/leds/vibrator/fifo
     chmod 660 /sys/class/leds/vibrator/hybrid_haptic_engine
+
+    chmod 220 /sys/class/sec_vib_inputff/control/use_sep_index
 
 service sec-vibrator-aidl /vendor/bin/hw/vendor.samsung.hardware.vibrator-service
     class hal

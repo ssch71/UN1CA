@@ -5,20 +5,27 @@ service irsc_util_oem /vendor/bin/irsc_util "/vendor/etc/sec_config_oem"
 
 # Avoid running ril-daemon services on qualcomm model
 service vendor.ril-daemon /vendor/bin/hw/rild-dummy
+    user radio
+    group radio
     override
 
 service vendor.ril-daemon1 /vendor/bin/hw/rild-dummy
+    user radio
+    group radio
     override
 
 service vendor.ril-daemon2 /vendor/bin/hw/rild-dummy
+    user radio
+    group radio
     override
 
 service vendor.ril-daemon3 /vendor/bin/hw/rild-dummy
+    user radio
+    group radio
     override
 
-# Disable vendor.embmsslServer to fix VTS failure
-# as vendor.embmsslServer is not running even though it has interface
-service vendor.embmsslServer /vendor/bin/embmsslServer
+service vendor.dataqti /vendor/bin/dataqti-dummy
+    user root
     override
 
 on property:init.svc.vendor.netmgrd=running && property:ro.vendor.use_data_netmgrd=false
@@ -32,3 +39,7 @@ on post-fs-data
     mkdir /data/vendor/qms_logs/config 0775 radio system
     copy /vendor/etc/qms_log_config /data/vendor/qms_logs/config/qms_log_config
     chmod 0666 /data/vendor/qms_logs/config/qms_log_config
+
+on boot
+    write /proc/sys/net/core/rmem_max 33554432
+    write /proc/sys/net/core/wmem_max 16777216
