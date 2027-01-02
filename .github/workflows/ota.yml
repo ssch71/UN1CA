@@ -38,6 +38,14 @@ on:
         description: dm1q
         type: boolean
         default: false
+      dm2q:
+        description: dm2q
+        type: boolean
+        default: false
+      dm3q:
+        description: dm3q
+        type: boolean
+        default: false
       b5q:
         description: b5q
         type: boolean
@@ -64,6 +72,10 @@ on:
         default: false
       c2q:
         description: c2q
+        type: boolean
+        default: false
+      r8q:
+        description: r8q
         type: boolean
         default: false
       mode:
