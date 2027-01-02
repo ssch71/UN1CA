@@ -26,6 +26,12 @@ for f in "android.hardware.light-V1-ndk" "vendor.samsung.hardware.light-V1-ndk";
     EVAL "patchelf --replace-needed \"$f.so\" \"${f}_platform.so\" \"$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service\"" || return 1
 done
 unset f
+# It also dropped the x100 brightness scale the SM8250 panels (0-25500) need: "ccmp w19, w8, #0, eq" -> "cmp w19, w8"
+# The main and sub display paths both have it, and HEX_PATCH only changes the first match
+for _ in 1 2; do
+    HEX_PATCH "$WORK_DIR/vendor/bin/hw/vendor.samsung.hardware.light-service" \
+        "08008012350000f06002487a" "08008012350000f07f02086b" || return 1
+done
 LOG_STEP_OUT
 
 DELETE_FROM_WORK_DIR "system" "system/etc/permissions/com.sec.feature.cover.flip.xml"
