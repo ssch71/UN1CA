@@ -237,6 +237,19 @@
       "incremental": 0
     },
     {
+      "datetime": 1798893525,
+      "device": "dm2q",
+      "filename": "UN1CA_OneUI9.0_3.2.1_UnOfficial_by_ssch71-bf3b9ab_020127-141432_dm2q-sign_GZL2.zip",
+      "id": "2dabae85dac49cd3b677d14c2326213d0c2ac26dcd93e0ca0abe96a1655df175",
+      "patch": "2026-12-05",
+      "size": 9357524287,
+      "urls": [
+        "https://huggingface.co/datasets/ssch11/ssch71rom/resolve/main/dm2q/UN1CA_OneUI9.0_3.2.1_UnOfficial_by_ssch71-bf3b9ab_020127-141432_dm2q-sign_GZL2.zip"
+      ],
+      "version": "OneUI9.0_3.2.1_UnOfficial_by_ssch71-bf3b9ab",
+      "incremental": 0
+    },
+    {
       "datetime": 1798893476,
       "device": "dm3q",
       "filename": "UN1CA_OneUI9.0_3.2.1_UnOfficial_by_ssch71-bf3b9ab_020127-135203_dm3q-sign_GZL2.zip",
