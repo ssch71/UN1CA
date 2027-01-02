@@ -10,7 +10,7 @@ DOWNLOAD_FILE "$(GET_GALAXY_STORE_DOWNLOAD_URL "com.sec.android.app.sbrowser")" 
 # first boot) and keep its original signature.
 # Samsung keeps the file name of a preload app in /data/app and the kernel only checks base.apk, so name it so.
 if [ -f "$SRC_DIR/target/$TARGET_CODENAME/patches/kernel/customize.sh" ] || \
-        [[ "$TARGET_CODENAME" =~ ^(dm1q|dm3q|b5q)$ ]]; then
+        [[ "$TARGET_CODENAME" =~ ^(dm1q|dm2q|dm3q|b5q|q5q)$ ]]; then
     LOG "- Adding KernelSU-Next manager"
     EVAL "mkdir -p \"$WORK_DIR/system/system/preload/KernelSUNext\"" || ABORT
     EVAL "cp \"$MODPATH/ksu-next/KernelSUNext.apk\" \"$WORK_DIR/system/system/preload/KernelSUNext/base.apk\"" || ABORT

@@ -9,8 +9,9 @@
 
 SKIPUNZIP=1
 
-if [[ ! "$TARGET_CODENAME" =~ ^(dm1q|b5q)$ ]]; then
-    LOG "- Skipping GoRhanHee Kernel: only enabled for dm1q and b5q"
+# One universal kernel for every kalama phone, the DTB and DTBO stay those of the device
+if [[ ! "$TARGET_CODENAME" =~ ^(dm1q|dm2q|dm3q|b5q|q5q)$ ]]; then
+    LOG "- Skipping GoRhanHee Kernel: $TARGET_CODENAME is not supported"
     return 0
 fi
 
