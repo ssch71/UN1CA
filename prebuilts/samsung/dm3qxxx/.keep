@@ -1,3 +1,4 @@
 system/app/SamsungSans/SamsungSans.apk
 system/priv-app/OfflineLanguageModel_stub/OfflineLanguageModel_stub.apk
 system/priv-app/OfflineLanguageModel_stub/OfflineLanguageModel_stub.apk.idsig
+vendor/bin/hw/wpa_supplicant
