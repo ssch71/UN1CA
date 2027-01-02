@@ -1,0 +1,30 @@
+Highlights
+• Added support for dm2q and dm3q (not boot-tested)
+• Added support for global models SM-S91xB / S91x0 and SM-F731B (not boot-tested)
+• KernelSU-Next manager preinstalled
+• S26U spoof: One UI 9.0 values, on by default, redesigned app list screen
+• Redesigned Battery Saving screens in One UI style
+• Sound settings: added Samsung EQ (low bands), sound effects and call toggles
+
+AI (Language Core · Now Nudge)
+• Notification summaries: retrained, 8 more languages, simple notifications handled without the model, fewer made-up details
+• Fixed suggested replies not showing, reduced stutter caused by excessive requests
+• Now Nudge and suggested replies can be toggled separately with Samsung's stock switches
+
+Camera
+• Forced smooth zoom
+• Improved document scan by @Rezoss-Reza
+• Horizontal Lock: added Flip5, improved fast rolls and jitter on S23
+• Optional eased lens-switch zoom (S23) by @Rezoss-Reza
+
+Others
+• No automatic lockdown when opening the power menu, no permanent lock after failed unlock attempts by @GoRhanHee
+• Added Restart System UI to the reboot menu by MinsOS
+• Added fingerprint accuracy option
+• Re-enabled TEE Simulator, replaced keybox buttons with Manage Keybox by @Rezoss-Reza
+• Ported One UI 9.5 video editor and media apps by @Rezoss-Reza
+• Added generative video editing and Gemini video integration by @Rezoss-Reza
+• Custom Bixby wake-up phrase for all languages by @Rezoss-Reza
+
+Removed
+• PrivateLM (Ask AI)
