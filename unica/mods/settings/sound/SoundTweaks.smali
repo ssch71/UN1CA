@@ -92,24 +92,6 @@
     return p0
 .end method
 
-# Off / bit / bit and bandwidth, instead of a switch between the last two
-.method public static version(Ljava/lang/String;)Ljava/lang/String;
-    .locals 2
-
-    if-eqz p0, :cond_0
-
-    const-string v0, "uhq_onoff"
-
-    const-string v1, "uhq_switch,uhq_level"
-
-    invoke-virtual {p0, v0, v1}, Ljava/lang/String;->replace(Ljava/lang/CharSequence;Ljava/lang/CharSequence;)Ljava/lang/String;
-
-    move-result-object p0
-
-    :cond_0
-    return-object p0
-.end method
-
 # Enable the stock (disabled by default) tile while the toggle is on
 .method private static tile()V
     .locals 4

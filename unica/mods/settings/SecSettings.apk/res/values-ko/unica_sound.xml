@@ -8,8 +8,6 @@
     <string name="unica_eq_low_band_summary">내장 스피커에서도 63, 125Hz를 조절합니다. 스피커가 작아 차이가 크지 않으며, 많이 올리면 소리가 찢어질 수 있습니다.</string>
     <string name="unica_concert_hall_title">콘서트홀</string>
     <string name="unica_concert_hall_summary">소리에 울림을 더합니다. 돌비 애트모스가 꺼져 있을 때만 적용됩니다.</string>
-    <string name="unica_uhq_level_title">UHQ 업스케일러 조절</string>
-    <string name="unica_uhq_level_summary">이어폰을 연결한 뒤 UHQ 업스케일러를 눌러 끄거나 비트, 비트+대역폭 중에서 고릅니다.</string>
     <string name="unica_bt_swb_title">초광대역 음성</string>
     <string name="unica_bt_swb_summary">버즈3 이후 모델의 설정에 초광대역 음성 메뉴를 표시합니다. 통화 소리가 안 들리면 끄세요.</string>
     <string name="unica_anti_howling_title">통화 하울링 감소</string>

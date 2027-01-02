@@ -6,9 +6,6 @@
         </Preference>
         <SecSwitchPreference android:title="@string/unica_eq_low_band_title" android:key="unica_eq_low_band" android:persistent="false" android:summary="@string/unica_eq_low_band_summary" settings:controller="io.mesalabs.unica.settings.sound.SoundTweakPreferenceController" />
         <SecSwitchPreference android:title="@string/unica_concert_hall_title" android:key="unica_concert_hall" android:persistent="false" android:summary="@string/unica_concert_hall_summary" settings:controller="io.mesalabs.unica.settings.sound.SoundTweakPreferenceController" />
-        <Preference android:title="@string/unica_uhq_level_title" android:key="unica_uhq_level" android:summary="@string/unica_uhq_level_summary">
-            <intent android:targetPackage="com.sec.android.app.soundalive" android:targetClass="com.sec.android.app.soundalive.activity.SoundAliveMainActivity" />
-        </Preference>
     </PreferenceCategory>
     <PreferenceCategory android:title="@string/unica_sound_call_category">
         <SecSwitchPreference android:title="@string/unica_bt_swb_title" android:key="unica_bt_swb" android:persistent="false" android:summary="@string/unica_bt_swb_summary" settings:controller="io.mesalabs.unica.settings.sound.SoundTweakPreferenceController" />

@@ -66,10 +66,6 @@ edit(r"\(I\[S\)V$", "setEffectEqualizerPreset() : earbuds are connected",
      r"(:goto_\w+\s+)(invoke-virtual \{p0, (v\d+)\}, L[^;]+;->\w+\(I\)V)",
      lambda m: m[1] + call("concert", m[3]).strip() + "\n\n    " + m[2])
 # Features
-edit(r"<init>\(\)V$", '"SEC_FLOATING_FEATURE_AUDIO_CONFIG_SOUNDALIVE_VERSION"',
-     rf'"SEC_FLOATING_FEATURE_AUDIO_CONFIG_SOUNDALIVE_VERSION"{GAP}'
-     rf"invoke-virtual \{{[^}}]+\}}, \S+->getString\(\S+{GAP}move-result-object (v\d+)",
-     lambda m: m[0] + call("version", m[1], "(Ljava/lang/String;)Ljava/lang/String;"))
 edit(r"\(\)Z$", '"SEC_FLOATING_FEATURE_AUDIO_SUPPORT_ANTI_HOWLING"',
      rf"->getBoolean\(Ljava/lang/String;\)Z{GAP}move-result (\w+)",
      lambda m: m[0] + call("howling", m[1], "(Z)Z"))
