@@ -45,6 +45,12 @@ UPDATE_BLOBS()
         fi
         FILE_PATH="$PREBUILTS_DIR/${i//system\/system\//system/}"
 
+        # Modified files listed in .keep must not go back to stock
+        if [ -f "$PREBUILTS_DIR/.keep" ] && grep -q -x -F "${FILE_PATH#"$PREBUILTS_DIR/"}" "$PREBUILTS_DIR/.keep"; then
+            LOG "- Keeping prebuilts/samsung/$DEVICE/${FILE_PATH#"$PREBUILTS_DIR/"}"
+            continue
+        fi
+
         if [ ! -f "$FW_DIR/${MODEL}_${CSC}/$i" ]; then
             # Dropped from the new firmware: keep the copy we already have, since
             # targets may still use it.
@@ -56,7 +62,7 @@ UPDATE_BLOBS()
 
         if [ ! -L "$FW_DIR/${MODEL}_${CSC}/$i" ] && \
                 [ "$(wc -c "$FW_DIR/${MODEL}_${CSC}/$i" | cut -d " " -f 1)" -gt "52428800" ]; then
-            EVAL "rm \"$FILE_PATH.\"*" || exit 1
+            EVAL "rm -f \"$FILE_PATH\" \"$FILE_PATH.\"*" || exit 1
             EVAL "split -d -b 52428800 \"$FW_DIR/${MODEL}_${CSC}/$i\" \"$FILE_PATH.\"" || exit 1
         else
             EVAL "cp -a \"$FW_DIR/${MODEL}_${CSC}/$i\" \"$FILE_PATH\"" || exit 1
