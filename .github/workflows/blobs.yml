@@ -69,7 +69,7 @@ jobs:
             firmware: "SM-S9180/TGY/R5CW613B3ME"
           - module: "Galaxy Z Fold5 (q5qxxx)"
             device: "q5qxxx"
-            firmware: "SM-F946B/EUX/353227411097621"
+            firmware: "SM-F946B/EUX/356725760370017"
           - module: "Galaxy Z Flip5 (b5qxxx)"
             device: "b5qxxx"
             firmware: "SM-F731B/EUX/351798162201424"
